@@ -966,10 +966,10 @@
 						"schema": {
 							"type": "string",
 							"maxLength": 128,
-							"description": "Fallback accounting revision for unlabeled records in a minimal traffic envelope"
+							"description": "Explicit accounting revision for records without a per-record label"
 						},
 						"required": false,
-						"description": "Fallback accounting revision for unlabeled records in a minimal traffic envelope",
+						"description": "Explicit accounting revision for records without a per-record label",
 						"name": "x-traffic-revision",
 						"in": "header"
 					},

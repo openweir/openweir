@@ -2097,7 +2097,7 @@
 							"admin",
 							null
 						],
-						"description": "For cancelled withdrawals: user (withdrawn by the user) or admin (rejected); null when it isn't cancelled, or was cancelled before this was recorded. Either way the commission went back"
+						"description": "For cancelled withdrawals: user (withdrawn by the user) or admin (rejected); null when no cancellation actor is recorded. Cancelling restores the commission"
 					}
 				},
 				"required": [
