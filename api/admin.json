@@ -13371,11 +13371,9 @@
 								"hidden",
 								"public",
 								"signed_in"
-							],
-							"description": "As shown on each record: hidden includes items scheduled for later; total counts the same filter"
+							]
 						},
 						"required": false,
-						"description": "As shown on each record: hidden includes items scheduled for later; total counts the same filter",
 						"name": "visibility",
 						"in": "query"
 					},
