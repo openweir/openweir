@@ -954,15 +954,9 @@
 			"AllocationTarget": {
 				"type": "object",
 				"properties": {
-					"kind": {
-						"type": "string",
-						"enum": [
-							"landing",
-							"relay"
-						]
-					},
 					"serverId": {
-						"type": "integer"
+						"type": "integer",
+						"description": "A landing server"
 					},
 					"groupId": {
 						"type": [
@@ -973,7 +967,6 @@
 					}
 				},
 				"required": [
-					"kind",
 					"serverId",
 					"groupId"
 				]
@@ -1494,7 +1487,7 @@
 					"account_exhausted",
 					null
 				],
-				"description": "full: every candidate is full (a limit of 0 pauses one); no_candidates: no server the rule picks serves the plan's nodes; account_exhausted: the account already holds every candidate"
+				"description": "full: every candidate is full (a limit of 0 pauses one); no_candidates: no landing the rule picks serves nodes; account_exhausted: the account already holds every candidate"
 			},
 			"BillingOrderQuote": {
 				"type": "object",

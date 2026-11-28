@@ -2384,6 +2384,7 @@
 							"POST /billing/referral/withdrawals/{id}/pay",
 							"POST /billing/referral/withdrawals/{id}/reject",
 							"POST /billing/subscriptions",
+							"POST /billing/subscriptions/evacuate",
 							"POST /billing/subscriptions/{id}/reassign",
 							"POST /billing/subscriptions/{id}/reset-token",
 							"POST /billing/wallet/{userId}/adjust",
@@ -3961,29 +3962,15 @@
 						"type": "string",
 						"enum": [
 							"normal",
-							"fixed"
+							"landing_server",
+							"landing_group"
 						],
-						"default": "normal"
+						"default": "normal",
+						"description": "normal: grants the nodes it selects. landing_server: each subscription of its plans takes a place on one landing server and gets that landing's nodes, direct and through relays. landing_group: the same on one published address group of a landing, whose direct nodes it gets along with the landing's relayed ones"
 					},
 					"allocation": {
 						"type": "object",
 						"properties": {
-							"target": {
-								"type": "string",
-								"enum": [
-									"landing",
-									"relay"
-								],
-								"description": "landing: landing servers; relay: relay entries"
-							},
-							"unit": {
-								"type": "string",
-								"enum": [
-									"server",
-									"group"
-								],
-								"description": "What one subscription takes: a whole server, or one of its published address groups"
-							},
 							"servers": {
 								"type": [
 									"object",
@@ -4011,13 +3998,13 @@
 									}
 								},
 								"default": null,
-								"description": "Candidate servers: named ids, plus servers with any of the tags (the server's, an address group's, or region:<region>). null: every server of the kind. New servers that match become candidates by themselves"
+								"description": "Candidate landing servers: named ids, plus servers with any of the tags (the server's, an address group's, or region:<region>). null: every landing server. New servers that match become candidates by themselves"
 							},
 							"limit": {
 								"type": "integer",
 								"minimum": 0,
 								"maximum": 100000,
-								"description": "Places on each candidate server (unit server) or address group (unit group), counted for this rule only. 0 gives no new places; held ones stay"
+								"description": "Places on each candidate server (landing_server) or address group (landing_group), counted for this rule only. 0 gives no new places; held ones stay"
 							},
 							"overrides": {
 								"type": "array",
@@ -4030,12 +4017,10 @@
 							}
 						},
 						"required": [
-							"target",
-							"unit",
 							"limit"
 						],
 						"additionalProperties": false,
-						"description": "Fixed rules only"
+						"description": "landing_server and landing_group rules only"
 					}
 				},
 				"required": [
@@ -4093,7 +4078,7 @@
 						"minLength": 1,
 						"maxLength": 64,
 						"default": null,
-						"description": "An address group of the server (unit group only); null: the whole server, or each of its groups"
+						"description": "An address group of the server (landing_group only); null: the whole server, or each of its groups"
 					},
 					"limit": {
 						"type": "integer",
@@ -8842,18 +8827,11 @@
 								"enabled": {
 									"type": "boolean"
 								},
-								"kind": {
+								"mode": {
 									"type": "string",
 									"enum": [
-										"landing",
-										"relay"
-									]
-								},
-								"unit": {
-									"type": "string",
-									"enum": [
-										"server",
-										"group"
+										"landing_server",
+										"landing_group"
 									]
 								},
 								"plans": {
@@ -8868,7 +8846,8 @@
 										"type": "object",
 										"properties": {
 											"serverId": {
-												"type": "integer"
+												"type": "integer",
+												"description": "A landing server"
 											},
 											"serverName": {
 												"type": [
@@ -8950,8 +8929,7 @@
 								"id",
 								"name",
 								"enabled",
-								"kind",
-								"unit",
+								"mode",
 								"plans",
 								"targets",
 								"freePlaces",
@@ -9580,15 +9558,9 @@
 			"AllocationTarget": {
 				"type": "object",
 				"properties": {
-					"kind": {
-						"type": "string",
-						"enum": [
-							"landing",
-							"relay"
-						]
-					},
 					"serverId": {
-						"type": "integer"
+						"type": "integer",
+						"description": "A landing server"
 					},
 					"groupId": {
 						"type": [
@@ -9599,7 +9571,6 @@
 					}
 				},
 				"required": [
-					"kind",
 					"serverId",
 					"groupId"
 				]
@@ -9827,6 +9798,121 @@
 					]
 				},
 				"description": "Days with reported traffic, oldest first. A day without an entry had nothing reported; an entry can still be 0 bytes"
+			},
+			"Evacuation": {
+				"type": "object",
+				"properties": {
+					"moved": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"subscriptionId": {
+									"type": "integer"
+								},
+								"user": {
+									"$ref": "#/components/schemas/UserRef"
+								},
+								"from": {
+									"$ref": "#/components/schemas/AllocationTarget"
+								},
+								"to": {
+									"$ref": "#/components/schemas/AllocationTarget"
+								}
+							},
+							"required": [
+								"subscriptionId",
+								"user",
+								"from",
+								"to"
+							]
+						}
+					},
+					"notMoved": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"subscriptionId": {
+									"type": "integer"
+								},
+								"user": {
+									"$ref": "#/components/schemas/UserRef"
+								},
+								"reason": {
+									"type": "string",
+									"enum": [
+										"full",
+										"no_candidates",
+										"account_exhausted"
+									],
+									"description": "full: every other candidate is full; no_candidates: no other candidate, or the plan is now under another rule; account_exhausted: the account already holds every other candidate"
+								}
+							},
+							"required": [
+								"subscriptionId",
+								"user",
+								"reason"
+							]
+						},
+						"description": "They keep their place on the target"
+					},
+					"remaining": {
+						"type": "integer",
+						"description": "Subscriptions on the target that this request didn't try yet"
+					},
+					"next": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Send as afterId to try the remaining ones; null when every one was tried"
+					}
+				},
+				"required": [
+					"moved",
+					"notMoved",
+					"remaining",
+					"next"
+				]
+			},
+			"EvacuateInput": {
+				"type": "object",
+				"properties": {
+					"ruleId": {
+						"type": "string",
+						"minLength": 1,
+						"description": "An enabled fixed rule"
+					},
+					"target": {
+						"type": "object",
+						"properties": {
+							"serverId": {
+								"type": "integer"
+							},
+							"groupId": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "null: the whole server, every address group on it included"
+							}
+						},
+						"required": [
+							"serverId",
+							"groupId"
+						],
+						"description": "A landing server, or one of its address groups"
+					},
+					"afterId": {
+						"type": "integer",
+						"description": "Continue after this subscription id: the previous response's next"
+					}
+				},
+				"required": [
+					"ruleId",
+					"target"
+				]
 			},
 			"BillingWalletEntryAdmin": {
 				"allOf": [
@@ -32414,6 +32500,86 @@
 					},
 					"409": {
 						"description": "No place on that target, or the plan isn't sold with fixed allocation (ALLOCATION_UNAVAILABLE, NOT_FIXED_PLAN)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/billing/subscriptions/evacuate": {
+			"post": {
+				"tags": [
+					"billing-subscriptions"
+				],
+				"summary": "Move every place a fixed rule holds on a server or address group to its other candidates",
+				"description": "Tries each subscription of the rule that holds a place on the target (a whole server: its address groups too), oldest first, as reassign does: among the rule's other candidates with a free place the lowest share of places in use wins, one landing per account. Those without a place keep it and are listed with the reason. Up to 50 per request: send next as afterId for the rest. New places can still go to the target unless its limit is 0. Nodes follow at their next poll",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/EvacuateInput"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Evacuation"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No enabled fixed rule has this id (NOT_FIXED_RULE)",
 						"content": {
 							"application/json": {
 								"schema": {
