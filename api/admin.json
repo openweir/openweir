@@ -312,6 +312,411 @@
 					"servers"
 				]
 			},
+			"SettingsPatch": {
+				"type": "object",
+				"properties": {
+					"footer": {
+						"type": "object",
+						"properties": {
+							"enabled": {
+								"type": "boolean"
+							},
+							"text": {
+								"type": "object",
+								"properties": {
+									"en-US": {
+										"type": "string",
+										"maxLength": 300
+									},
+									"zh-CN": {
+										"type": "string",
+										"maxLength": 300
+									}
+								}
+							},
+							"socialLinks": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"label": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 80
+										},
+										"url": {
+											"type": "string",
+											"maxLength": 2048
+										},
+										"logoFileId": {
+											"type": "string",
+											"format": "uuid"
+										}
+									},
+									"required": [
+										"label",
+										"url"
+									]
+								},
+								"maxItems": 32
+							}
+						}
+					},
+					"site": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"description": {
+								"type": "object",
+								"properties": {
+									"en-US": {
+										"type": "string",
+										"maxLength": 500
+									},
+									"zh-CN": {
+										"type": "string",
+										"maxLength": 500
+									}
+								}
+							},
+							"timezone": {
+								"type": "string"
+							},
+							"defaultLocale": {
+								"type": "string",
+								"enum": [
+									"en-US",
+									"zh-CN"
+								]
+							}
+						}
+					},
+					"audit": {
+						"type": "object",
+						"properties": {
+							"retentionDays": {
+								"type": "integer",
+								"minimum": 1
+							}
+						}
+					},
+					"billing": {
+						"type": "object",
+						"properties": {
+							"currency": {
+								"type": "string",
+								"pattern": "^[A-Z]{3}$"
+							},
+							"currencySymbol": {
+								"type": [
+									"string",
+									"null"
+								],
+								"minLength": 1,
+								"maxLength": 8
+							},
+							"orderTimeoutMinutes": {
+								"type": "integer",
+								"minimum": 5,
+								"maximum": 1440
+							},
+							"levels": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string",
+											"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+										},
+										"names": {
+											"type": "object",
+											"properties": {
+												"en-US": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 32
+												},
+												"zh-CN": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 32
+												}
+											}
+										},
+										"minSpent": {
+											"type": [
+												"integer",
+												"null"
+											],
+											"minimum": 0,
+											"default": null
+										},
+										"minDays": {
+											"type": [
+												"integer",
+												"null"
+											],
+											"minimum": 0,
+											"default": null
+										},
+										"discountPercent": {
+											"type": "integer",
+											"minimum": 0,
+											"maximum": 100,
+											"default": 0
+										},
+										"commissionPercent": {
+											"type": [
+												"number",
+												"null"
+											],
+											"minimum": 0,
+											"maximum": 100,
+											"default": null
+										}
+									},
+									"required": [
+										"id",
+										"names"
+									]
+								},
+								"maxItems": 20
+							},
+							"trial": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"planId": {
+										"type": "string",
+										"minLength": 1
+									},
+									"days": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 365
+									}
+								},
+								"required": [
+									"planId",
+									"days"
+								]
+							},
+							"referral": {
+								"type": "object",
+								"properties": {
+									"enabled": {
+										"type": "boolean",
+										"default": false
+									},
+									"percent": {
+										"type": "number",
+										"minimum": 0,
+										"maximum": 100,
+										"default": 10
+									},
+									"scope": {
+										"type": "string",
+										"enum": [
+											"all",
+											"first"
+										],
+										"default": "all"
+									},
+									"bindDays": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 365,
+										"default": 7
+									},
+									"holdDays": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 365,
+										"default": 7
+									},
+									"withdraw": {
+										"type": "object",
+										"properties": {
+											"minAmount": {
+												"type": "integer",
+												"minimum": 0,
+												"default": 0
+											},
+											"methods": {
+												"type": "array",
+												"items": {
+													"type": "object",
+													"properties": {
+														"id": {
+															"type": "string",
+															"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+														},
+														"names": {
+															"type": "object",
+															"properties": {
+																"en-US": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 32
+																},
+																"zh-CN": {
+																	"type": "string",
+																	"minLength": 1,
+																	"maxLength": 32
+																}
+															}
+														}
+													},
+													"required": [
+														"id",
+														"names"
+													]
+												},
+												"maxItems": 10,
+												"default": []
+											}
+										},
+										"default": {}
+									}
+								}
+							},
+							"points": {
+								"type": "object",
+								"properties": {
+									"earnPerUnit": {
+										"type": "number",
+										"minimum": 0,
+										"maximum": 10000,
+										"default": 0
+									},
+									"valuePerPoint": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 1000000,
+										"default": 1
+									},
+									"maxRatio": {
+										"type": "number",
+										"minimum": 0,
+										"maximum": 1,
+										"default": 0
+									}
+								}
+							}
+						}
+					}
+				},
+				"example": {
+					"billing": {
+						"orderTimeoutMinutes": 30
+					}
+				}
+			},
+			"DomainSettingsError": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string",
+						"enum": [
+							"BAD_REQUEST"
+						]
+					},
+					"message": {
+						"type": "string"
+					},
+					"details": {
+						"type": "object",
+						"properties": {
+							"fields": {
+								"type": "object",
+								"additionalProperties": {
+									"type": "string"
+								},
+								"description": "Field path (such as subscriptionDomains.1) → English reason"
+							},
+							"codes": {
+								"type": "object",
+								"additionalProperties": {
+									"type": "string",
+									"enum": [
+										"server_not_found",
+										"version_unknown",
+										"protocol_not_found",
+										"routing_item_not_found",
+										"duplicate_id",
+										"duplicate_name",
+										"field_not_overridable",
+										"invalid_value",
+										"invalid_template",
+										"already_attached",
+										"not_attached",
+										"already_excluded",
+										"port_in_use",
+										"port_out_of_range",
+										"port_range_invalid",
+										"address_required",
+										"landing_not_found",
+										"exit_not_found",
+										"exit_is_self",
+										"exit_duplicate",
+										"address_duplicate",
+										"exit_in_use",
+										"tunnel_port_missing",
+										"listen_port_required",
+										"private_target",
+										"target_exists",
+										"no_target",
+										"invalid_domain",
+										"duplicate_domain",
+										"domain_is_panel",
+										"invalid_path",
+										"path_reserved",
+										"reality_transport",
+										"invalid_origin",
+										"duplicate_origin",
+										"endpoint_limit",
+										"target_limit",
+										"required",
+										"upload_speed_required",
+										"hop_ports_required",
+										"hop_interval_too_short",
+										"plugin_multiplexes"
+									]
+								},
+								"description": "Field path → issue code: invalid_origin, duplicate_origin (trustedOrigins.N); invalid_domain, duplicate_domain, domain_is_panel (subscriptionDomains.N); invalid_path, path_reserved (subscriptionPath)"
+							}
+						},
+						"required": [
+							"fields",
+							"codes"
+						]
+					}
+				},
+				"required": [
+					"code",
+					"message",
+					"details"
+				],
+				"example": {
+					"code": "BAD_REQUEST",
+					"message": "Invalid addresses",
+					"details": {
+						"fields": {
+							"subscriptionDomains.1": "Listed twice",
+							"subscriptionPath": "Paths under /api are taken by the API"
+						},
+						"codes": {
+							"subscriptionDomains.1": "duplicate_domain",
+							"subscriptionPath": "path_reserved"
+						}
+					}
+				}
+			},
 			"ProviderType": {
 				"type": "object",
 				"properties": {
@@ -367,6 +772,33 @@
 								"max": {
 									"type": "number"
 								},
+								"integer": {
+									"type": "boolean",
+									"description": "Whole numbers only (step 1)"
+								},
+								"requiredWhen": {
+									"type": "object",
+									"properties": {
+										"field": {
+											"type": "string"
+										},
+										"in": {
+											"type": "array",
+											"items": {}
+										}
+									},
+									"required": [
+										"field",
+										"in"
+									],
+									"description": "Required only while the named field of the same account has one of these values; saving without it returns VALIDATION_ERROR with details.<key>",
+									"example": {
+										"field": "sandbox",
+										"in": [
+											true
+										]
+									}
+								},
 								"description": {
 									"type": "string"
 								}
@@ -388,6 +820,64 @@
 					"label",
 					"multiple",
 					"fields"
+				]
+			},
+			"AuthProviderAccount": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ProviderAccount"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"$ref": "#/components/schemas/AuthProviderStatus"
+							}
+						}
+					}
+				]
+			},
+			"LocalizedName": {
+				"type": "object",
+				"properties": {
+					"en-US": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"zh-CN": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					}
+				},
+				"required": [
+					"en-US",
+					"zh-CN"
+				]
+			},
+			"AuthProviderStatus": {
+				"type": "object",
+				"properties": {
+					"redirectUri": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Callback URL for this request's sign-in origin; null for methods without a third-party callback",
+						"example": "https://example.com/api/auth/callback/github"
+					},
+					"redirectUris": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "redirectUri first, then the same callback on each trusted origin users may sign in from through a proxied front end. Register the ones in use"
+					}
+				},
+				"required": [
+					"redirectUri",
+					"redirectUris"
 				]
 			},
 			"ProviderAccount": {
@@ -435,25 +925,6 @@
 					"enabled",
 					"names",
 					"builtin"
-				]
-			},
-			"LocalizedName": {
-				"type": "object",
-				"properties": {
-					"en-US": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64
-					},
-					"zh-CN": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64
-					}
-				},
-				"required": [
-					"en-US",
-					"zh-CN"
 				]
 			},
 			"CaptchaScenes": {
@@ -568,6 +1039,10 @@
 					},
 					"position": {
 						"type": "integer"
+					},
+					"revision": {
+						"type": "string",
+						"description": "Changes with every edit; send it as expectedRevision when saving or deleting to act only on the version shown"
 					}
 				},
 				"required": [
@@ -576,7 +1051,8 @@
 					"id",
 					"policyType",
 					"kind",
-					"position"
+					"position",
+					"revision"
 				]
 			},
 			"AdminUserListItem": {
@@ -1130,6 +1606,37 @@
 					"updatedAt"
 				]
 			},
+			"TicketCounts": {
+				"type": "object",
+				"properties": {
+					"byStatus": {
+						"type": "object",
+						"properties": {
+							"unverified": {
+								"type": "integer"
+							},
+							"pending": {
+								"type": "integer"
+							},
+							"in_progress": {
+								"type": "integer"
+							},
+							"closed": {
+								"type": "integer"
+							}
+						},
+						"description": "Every filter except status"
+					},
+					"needsReply": {
+						"type": "integer",
+						"description": "Every filter except needsReply; a pending ticket awaiting a reply counts here and under byStatus.pending"
+					}
+				},
+				"required": [
+					"byStatus",
+					"needsReply"
+				]
+			},
 			"AdminTicketDetail": {
 				"allOf": [
 					{
@@ -1143,6 +1650,11 @@
 									"string",
 									"null"
 								]
+							},
+							"version": {
+								"type": "string",
+								"description": "Changes with every message, image or status change; send it in If-Match when closing or deleting to act only on the conversation shown",
+								"example": "pending:3:41"
 							},
 							"messages": {
 								"type": "array",
@@ -1163,12 +1675,23 @@
 											]
 										}
 									]
-								}
+								},
+								"description": "Oldest first"
+							},
+							"olderMessagesCursor": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "uuid",
+								"description": "Pass as before to load the messages before the oldest one returned; null when there are none"
 							}
 						},
 						"required": [
 							"sourceIp",
-							"messages"
+							"version",
+							"messages",
+							"olderMessagesCursor"
 						]
 					}
 				]
@@ -1248,6 +1771,67 @@
 					"createdAt"
 				]
 			},
+			"NotifyProviderAccount": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ProviderAccount"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"$ref": "#/components/schemas/NotifyProviderStatus"
+							}
+						}
+					}
+				]
+			},
+			"NotifyProviderStatus": {
+				"type": "object",
+				"properties": {
+					"paused": {
+						"type": "boolean",
+						"description": "Paused after 5 consecutive failures: business sends skip this account until pausedUntil. Provider tests ignore the pause; template test sends respect it"
+					},
+					"pausedUntil": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"sent24h": {
+						"type": "integer",
+						"description": "Business deliveries this account completed in the last 24 hours. Provider tests and template test sends aren't counted and don't appear in jobs"
+					},
+					"lastError": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"error": {
+								"type": "string"
+							},
+							"at": {
+								"type": "string",
+								"format": "date-time"
+							}
+						},
+						"required": [
+							"error",
+							"at"
+						],
+						"description": "Last failure in the past 7 days, from any send including tests"
+					}
+				},
+				"required": [
+					"paused",
+					"pausedUntil",
+					"sent24h",
+					"lastError"
+				]
+			},
 			"TestSendResult": {
 				"type": "object",
 				"properties": {
@@ -1302,15 +1886,72 @@
 									"type": "string"
 								},
 								"templateId": {
-									"type": "string"
+									"type": [
+										"string",
+										"null"
+									],
+									"description": "null when this account has no platform template for the key; it's skipped when sending"
 								},
-								"params": {}
+								"params": {
+									"anyOf": [
+										{
+											"type": "object",
+											"additionalProperties": {
+												"type": "string"
+											}
+										},
+										{
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										},
+										{
+											"type": "null"
+										}
+									],
+									"description": "Named parameters (Aliyun) or positional parameters in {1}, {2}… order (Tencent Cloud)"
+								},
+								"sources": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"param": {
+												"type": "string",
+												"description": "Platform parameter name, or its 1-based position"
+											},
+											"variable": {
+												"type": "string"
+											},
+											"value": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"missing": {
+												"type": "boolean",
+												"description": "The variable has no value; a real send skips this account"
+											}
+										},
+										"required": [
+											"param",
+											"variable",
+											"value",
+											"missing"
+										]
+									}
+								}
 							},
 							"required": [
 								"provider",
-								"templateId"
+								"templateId",
+								"params",
+								"sources"
 							]
-						}
+						},
+						"description": "SMS only: what each template-mode account would send, in priority order"
 					}
 				},
 				"required": [
@@ -1476,6 +2117,71 @@
 					"filters"
 				]
 			},
+			"TemplateError": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Error"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"details": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/TemplateIssue"
+								}
+							}
+						}
+					}
+				]
+			},
+			"TemplateIssue": {
+				"type": "object",
+				"properties": {
+					"field": {
+						"type": "string",
+						"enum": [
+							"subject",
+							"body"
+						]
+					},
+					"code": {
+						"type": "string",
+						"enum": [
+							"too_long",
+							"file_tag",
+							"syntax",
+							"unknown_variable"
+						]
+					},
+					"message": {
+						"type": "string"
+					},
+					"variable": {
+						"type": "string"
+					},
+					"start": {
+						"type": "integer",
+						"description": "UTF-16 code unit offset, inclusive"
+					},
+					"end": {
+						"type": "integer",
+						"description": "UTF-16 code unit offset, exclusive"
+					},
+					"line": {
+						"type": "integer"
+					},
+					"column": {
+						"type": "integer",
+						"description": "1-based, in UTF-16 code units"
+					}
+				},
+				"required": [
+					"field",
+					"code",
+					"message"
+				]
+			},
 			"Job": {
 				"type": "object",
 				"properties": {
@@ -1535,8 +2241,28 @@
 							"null"
 						]
 					},
+					"version": {
+						"type": "integer",
+						"description": "Goes up on every retry or abandon; send it in expectedVersions to abandon only the run you saw"
+					},
 					"canAbandon": {
 						"type": "boolean"
+					},
+					"canRetry": {
+						"type": "boolean",
+						"description": "POST /{id}/retry applies: failed or dead, and the job type can be rebuilt. Retry checks again and may still refuse a job whose payload held a code or link"
+					},
+					"retryBlockedBy": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"status",
+							"not_rebuildable",
+							null
+						],
+						"description": "Why canRetry is false: status (not failed or dead) or not_rebuildable (this job type can't be queued again); null when it's true"
 					},
 					"finishedAt": {
 						"type": [
@@ -1561,7 +2287,10 @@
 					"provider",
 					"resultId",
 					"lastError",
+					"version",
 					"canAbandon",
+					"canRetry",
+					"retryBlockedBy",
 					"finishedAt",
 					"createdAt"
 				]
@@ -1655,6 +2384,7 @@
 							"POST /billing/referral/withdrawals/{id}/pay",
 							"POST /billing/referral/withdrawals/{id}/reject",
 							"POST /billing/subscriptions",
+							"POST /billing/subscriptions/{id}/reassign",
 							"POST /billing/subscriptions/{id}/reset-token",
 							"POST /billing/wallet/{userId}/adjust",
 							"POST /captcha/providers",
@@ -1761,6 +2491,34 @@
 							"null"
 						]
 					},
+					"details": {
+						"type": [
+							"object",
+							"null"
+						],
+						"additionalProperties": {},
+						"description": "What the operation changed, for routes that record it: a reassignment's previous and new targets. null for the others"
+					},
+					"target": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"type": {
+								"type": "string",
+								"description": "Route prefix before the id, like jobs or billing/orders"
+							},
+							"id": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"id"
+						],
+						"description": "The record the operation acted on, from the route's first {param}: POST /jobs/{id}/retry on /jobs/abc/retry gives { type: jobs, id: abc }. null for routes without one and system actions"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1776,6 +2534,8 @@
 					"path",
 					"status",
 					"ip",
+					"details",
+					"target",
 					"createdAt"
 				]
 			},
@@ -1840,6 +2600,67 @@
 					"uploadedBy",
 					"uploader",
 					"createdAt"
+				]
+			},
+			"DnsZoneStatus": {
+				"type": "object",
+				"properties": {
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"name"
+							]
+						}
+					},
+					"fetchedAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"error": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"pending": {
+						"type": "boolean"
+					},
+					"requestId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "The latest refresh this cache belongs to; null before the first one"
+					},
+					"jobId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Its job; null before the first refresh or for refreshes queued before job ids were recorded"
+					}
+				},
+				"required": [
+					"items",
+					"fetchedAt",
+					"error",
+					"pending",
+					"requestId",
+					"jobId"
 				]
 			},
 			"ProxyProtocolType": {
@@ -1969,6 +2790,30 @@
 								},
 								"overridable": {
 									"type": "boolean"
+								},
+								"constraints": {
+									"type": "object",
+									"properties": {
+										"min": {
+											"type": "number"
+										},
+										"max": {
+											"type": "number"
+										},
+										"integer": {
+											"type": "boolean"
+										},
+										"maxItems": {
+											"type": "integer"
+										},
+										"maxItemLength": {
+											"type": "integer"
+										},
+										"maxLength": {
+											"type": "integer"
+										}
+									},
+									"description": "Limits checked on save: numbers (min, max, integer), lists (maxItems, maxItemLength), text and JSON text (maxLength). A failing field gets code invalid_value, a missing required one required"
 								}
 							},
 							"required": [
@@ -1980,16 +2825,88 @@
 								"secret",
 								"generated",
 								"derived",
-								"overridable"
+								"overridable",
+								"constraints"
 							]
 						}
+					},
+					"rules": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"type": "string",
+									"enum": [
+										"server_not_found",
+										"version_unknown",
+										"protocol_not_found",
+										"routing_item_not_found",
+										"duplicate_id",
+										"duplicate_name",
+										"field_not_overridable",
+										"invalid_value",
+										"invalid_template",
+										"already_attached",
+										"not_attached",
+										"already_excluded",
+										"port_in_use",
+										"port_out_of_range",
+										"port_range_invalid",
+										"address_required",
+										"landing_not_found",
+										"exit_not_found",
+										"exit_is_self",
+										"exit_duplicate",
+										"address_duplicate",
+										"exit_in_use",
+										"tunnel_port_missing",
+										"listen_port_required",
+										"private_target",
+										"target_exists",
+										"no_target",
+										"invalid_domain",
+										"duplicate_domain",
+										"domain_is_panel",
+										"invalid_path",
+										"path_reserved",
+										"reality_transport",
+										"invalid_origin",
+										"duplicate_origin",
+										"endpoint_limit",
+										"target_limit",
+										"required",
+										"upload_speed_required",
+										"hop_ports_required",
+										"hop_interval_too_short",
+										"plugin_multiplexes"
+									]
+								},
+								"fields": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"message": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"code",
+								"fields",
+								"message"
+							]
+						},
+						"description": "Cross-field rules checked on save; a broken rule puts its code under details.codes for the field it names last"
 					}
 				},
 				"required": [
 					"type",
 					"label",
 					"groups",
-					"fields"
+					"fields",
+					"rules"
 				]
 			},
 			"ProxyProtocolListItem": {
@@ -2070,6 +2987,85 @@
 					"updatedAt"
 				]
 			},
+			"ProxyProtocolRotation": {
+				"type": "object",
+				"properties": {
+					"fields": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Setting keys that got new values (names only)",
+						"example": [
+							"reality_private_key",
+							"reality_short_ids"
+						]
+					},
+					"rotatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"serverCount": {
+						"type": "integer"
+					},
+					"inboundCount": {
+						"type": "integer"
+					},
+					"referencesRevision": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"fields",
+					"rotatedAt",
+					"serverCount",
+					"inboundCount",
+					"referencesRevision"
+				]
+			},
+			"ProxyProtocolReferences": {
+				"type": "object",
+				"properties": {
+					"protocolId": {
+						"type": "string"
+					},
+					"revision": {
+						"type": "string",
+						"description": "Changes whenever the set of servers or entries using the protocol changes; send it as expectedReferences when confirming a key rotation"
+					},
+					"servers": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "integer"
+								},
+								"name": {
+									"type": "string"
+								},
+								"endpointIds": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									},
+									"description": "Its inbounds of this protocol (attached, or the global default's)"
+								}
+							},
+							"required": [
+								"id",
+								"name",
+								"endpointIds"
+							]
+						}
+					}
+				},
+				"required": [
+					"protocolId",
+					"revision",
+					"servers"
+				]
+			},
 			"ProxyTransfer": {
 				"type": "object",
 				"properties": {
@@ -2082,7 +3078,7 @@
 					"version": {
 						"type": "number",
 						"enum": [
-							5
+							6
 						]
 					},
 					"exportedAt": {
@@ -2138,14 +3134,14 @@
 								"items": {
 									"$ref": "#/components/schemas/ProxyAccessRule"
 								},
-								"maxItems": 500
+								"maxItems": 200
 							},
 							"distributionRules": {
 								"type": "array",
 								"items": {
 									"$ref": "#/components/schemas/ProxyRule"
 								},
-								"maxItems": 500
+								"maxItems": 200
 							},
 							"clientRouting": {
 								"$ref": "#/components/schemas/NullableClientRouting"
@@ -2903,6 +3899,10 @@
 					"select": {
 						"$ref": "#/components/schemas/ProxyNodeSelector"
 					},
+					"needsReconfigure": {
+						"type": "boolean",
+						"description": "Set on rules that matched user tags, which no longer exist: they were turned off and need new conditions. Cleared when the rule is turned on again"
+					},
 					"when": {
 						"type": "object",
 						"properties": {
@@ -2952,17 +3952,90 @@
 										"type": "number"
 									}
 								}
-							},
-							"userTags": {
-								"type": "array",
-								"items": {
-									"type": "string"
-								},
-								"maxItems": 32
 							}
 						},
 						"default": {},
 						"additionalProperties": false
+					},
+					"mode": {
+						"type": "string",
+						"enum": [
+							"normal",
+							"fixed"
+						],
+						"default": "normal"
+					},
+					"allocation": {
+						"type": "object",
+						"properties": {
+							"target": {
+								"type": "string",
+								"enum": [
+									"landing",
+									"relay"
+								],
+								"description": "landing: landing servers; relay: relay entries"
+							},
+							"unit": {
+								"type": "string",
+								"enum": [
+									"server",
+									"group"
+								],
+								"description": "What one subscription takes: a whole server, or one of its published address groups"
+							},
+							"servers": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"ids": {
+										"type": "array",
+										"items": {
+											"type": "integer",
+											"exclusiveMinimum": 0
+										},
+										"maxItems": 500,
+										"default": []
+									},
+									"tags": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 64
+										},
+										"maxItems": 32,
+										"default": []
+									}
+								},
+								"default": null,
+								"description": "Candidate servers: named ids, plus servers with any of the tags (the server's, an address group's, or region:<region>). null: every server of the kind. New servers that match become candidates by themselves"
+							},
+							"limit": {
+								"type": "integer",
+								"minimum": 0,
+								"maximum": 100000,
+								"description": "Places on each candidate server (unit server) or address group (unit group), counted for this rule only. 0 gives no new places; held ones stay"
+							},
+							"overrides": {
+								"type": "array",
+								"items": {
+									"$ref": "#/components/schemas/ProxyAllocationOverride"
+								},
+								"maxItems": 500,
+								"default": [],
+								"description": "Places for particular servers or groups instead of limit. A group's own override wins over its server's"
+							}
+						},
+						"required": [
+							"target",
+							"unit",
+							"limit"
+						],
+						"additionalProperties": false,
+						"description": "Fixed rules only"
 					}
 				},
 				"required": [
@@ -3005,6 +4078,36 @@
 				},
 				"default": {}
 			},
+			"ProxyAllocationOverride": {
+				"type": "object",
+				"properties": {
+					"serverId": {
+						"type": "integer",
+						"exclusiveMinimum": 0
+					},
+					"groupId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"minLength": 1,
+						"maxLength": 64,
+						"default": null,
+						"description": "An address group of the server (unit group only); null: the whole server, or each of its groups"
+					},
+					"limit": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 100000,
+						"description": "0 gives no new places there; held ones stay"
+					}
+				},
+				"required": [
+					"serverId",
+					"limit"
+				],
+				"additionalProperties": false
+			},
 			"ProxyRule": {
 				"type": "object",
 				"properties": {
@@ -3024,6 +4127,10 @@
 					},
 					"select": {
 						"$ref": "#/components/schemas/ProxyNodeSelector"
+					},
+					"needsReconfigure": {
+						"type": "boolean",
+						"description": "Set on rules that matched user tags, which no longer exist: they were turned off and need new conditions. Cleared when the rule is turned on again"
 					},
 					"when": {
 						"type": "object",
@@ -3112,13 +4219,6 @@
 										"type": "number"
 									}
 								}
-							},
-							"userTags": {
-								"type": "array",
-								"items": {
-									"type": "string"
-								},
-								"maxItems": 32
 							}
 						},
 						"default": {},
@@ -3437,7 +4537,21 @@
 									],
 									"additionalProperties": {}
 								}
-							]
+							],
+							"description": "Credential fields (user, username, password, uuid, settings, stream_settings, plugin_opts…) come back as ******** and can be sent back as ******** to keep the stored value, but only for the same outbound id with the same protocol. A new outbound or a changed protocol needs the real values, otherwise 400 with details.codes[\"outbounds.N.<field>\"] = invalid_value. Field errors use paths like outbounds.0.rules.2",
+							"example": {
+								"id": "out-hk",
+								"name": "hk-socks",
+								"protocol": "socks",
+								"address": "203.0.113.10",
+								"port": 1080,
+								"username": "relay",
+								"password": "********",
+								"rules": [
+									"geosite:netflix",
+									"port:6881-6889"
+								]
+							}
 						}
 					},
 					"block": {
@@ -3518,7 +4632,9 @@
 					"name": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 64
+						"maxLength": 64,
+						"description": "Unique among outbounds, 1–64 characters after trimming. direct and block are reserved (they're the built-in outbounds)",
+						"example": "hk-socks"
 					},
 					"protocol": {
 						"type": "string",
@@ -3545,7 +4661,8 @@
 						"type": "integer",
 						"minimum": 0,
 						"maximum": 65535,
-						"default": 0
+						"default": 0,
+						"description": "0–65535; 0 for protocols without an endpoint (direct, block)"
 					},
 					"rules": {
 						"type": "array",
@@ -3556,14 +4673,34 @@
 							"pattern": "^((full|suffix|domain|keyword|plain|regex|regexp|geosite|geoip|ip|cidr):)?[^\\s]+$"
 						},
 						"maxItems": 10000,
-						"default": []
+						"default": [],
+						"description": "Traffic matching any rule goes out through this outbound. Selectors: domain:, suffix:, keyword:, regex:, geosite:, geoip:, ip:, cidr:, a full domain, port:<n> or port:<n>-<m> (1–65535, n ≤ m), and protocol:bittorrent",
+						"example": [
+							"geosite:netflix",
+							"port:6881-6889",
+							"protocol:bittorrent"
+						]
 					}
 				},
 				"required": [
 					"name",
 					"protocol"
 				],
-				"additionalProperties": {}
+				"additionalProperties": {},
+				"description": "Credential fields (user, username, password, uuid, settings, stream_settings, plugin_opts…) come back as ******** and can be sent back as ******** to keep the stored value, but only for the same outbound id with the same protocol. A new outbound or a changed protocol needs the real values, otherwise 400 with details.codes[\"outbounds.N.<field>\"] = invalid_value. Field errors use paths like outbounds.0.rules.2",
+				"example": {
+					"id": "out-hk",
+					"name": "hk-socks",
+					"protocol": "socks",
+					"address": "203.0.113.10",
+					"port": 1080,
+					"username": "relay",
+					"password": "********",
+					"rules": [
+						"geosite:netflix",
+						"port:6881-6889"
+					]
+				}
 			},
 			"ProxyAddressGroup": {
 				"type": "object",
@@ -3597,7 +4734,7 @@
 							"null"
 						],
 						"maxLength": 253,
-						"pattern": "^(?=.{1,253}$)([a-z0-9-]{1,63}\\.)+[a-z]{2,63}$/i"
+						"pattern": "^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\\.)+[a-zA-Z]{2,63}$"
 					},
 					"tags": {
 						"type": "array",
@@ -3980,6 +5117,66 @@
 						"items": {
 							"type": "string"
 						}
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"type": {
+									"type": "string",
+									"enum": [
+										"protocol",
+										"server",
+										"relayServer",
+										"template"
+									]
+								},
+								"id": {
+									"type": "string"
+								},
+								"action": {
+									"type": "string",
+									"enum": [
+										"create",
+										"overwrite",
+										"skip"
+									]
+								}
+							},
+							"required": [
+								"type",
+								"id",
+								"action"
+							]
+						},
+						"description": "What happens to each object in the file"
+					},
+					"defaultTemplate": {
+						"type": "object",
+						"properties": {
+							"before": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"after": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"before",
+							"after"
+						],
+						"description": "The default subscription template now, and after the import"
+					},
+					"preflightToken": {
+						"type": "string",
+						"description": "Identifies this plan and the state it was made against (existing objects' versions included). Send it back with the real import: if anything it depends on changed, nothing is written and 409 IMPORT_CHANGED returns the new plan in details"
 					}
 				},
 				"required": [
@@ -3989,7 +5186,10 @@
 					"relayServers",
 					"templates",
 					"settings",
-					"warnings"
+					"warnings",
+					"items",
+					"defaultTemplate",
+					"preflightToken"
 				]
 			},
 			"ProxyImportTransfer": {
@@ -4000,6 +5200,155 @@
 					{
 						"type": "object",
 						"properties": {
+							"version": {
+								"anyOf": [
+									{
+										"type": "number",
+										"enum": [
+											5
+										]
+									},
+									{
+										"type": "number",
+										"enum": [
+											6
+										]
+									}
+								],
+								"description": "5 is read with its old meaning: no enabled access rule meant all nodes, so the initial All nodes rule is added"
+							},
+							"settings": {
+								"type": "object",
+								"properties": {
+									"addressPriority": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"domain",
+												"ipv4",
+												"ipv6"
+											]
+										}
+									},
+									"ipStrategy": {
+										"type": "string",
+										"enum": [
+											"prefer_ipv4",
+											"prefer_ipv6",
+											"only_ipv4",
+											"only_ipv6"
+										]
+									},
+									"pullInterval": {
+										"type": "integer",
+										"minimum": 10,
+										"maximum": 3600
+									},
+									"pushInterval": {
+										"type": "integer",
+										"minimum": 10,
+										"maximum": 3600
+									},
+									"trafficReportThreshold": {
+										"type": "integer",
+										"minimum": 0
+									},
+									"onlineReportThreshold": {
+										"type": "integer",
+										"minimum": 0
+									},
+									"accessRules": {
+										"type": "array",
+										"items": {},
+										"maxItems": 200,
+										"description": "ProxyAccessRule objects; rules from v5 backups with userTags are converted"
+									},
+									"distributionRules": {
+										"type": "array",
+										"items": {},
+										"maxItems": 200,
+										"description": "ProxyRule objects; rules from v5 backups with userTags are converted"
+									},
+									"clientRouting": {
+										"$ref": "#/components/schemas/NullableClientRouting"
+									},
+									"subscriptionAccess": {
+										"type": "string",
+										"enum": [
+											"link",
+											"both",
+											"app"
+										]
+									},
+									"subscriptionDomains": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										},
+										"maxItems": 10
+									},
+									"subscriptionPath": {
+										"type": [
+											"string",
+											"null"
+										],
+										"maxLength": 128
+									},
+									"nodeName": {
+										"type": [
+											"string",
+											"null"
+										],
+										"maxLength": 1024
+									},
+									"nodeLabelNames": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 64
+										}
+									},
+									"routing": {
+										"$ref": "#/components/schemas/ProxyRouting"
+									},
+									"latestVersions": {
+										"type": "object",
+										"properties": {
+											"proxy": {
+												"type": [
+													"string",
+													"null"
+												],
+												"default": null
+											},
+											"relay": {
+												"type": [
+													"string",
+													"null"
+												],
+												"default": null
+											}
+										}
+									},
+									"panelUrl": {
+										"type": [
+											"string",
+											"null"
+										],
+										"format": "uri"
+									},
+									"releasesUrl": {
+										"type": "string",
+										"format": "uri"
+									},
+									"versionsUrl": {
+										"type": "string",
+										"format": "uri"
+									}
+								}
+							},
 							"servers": {
 								"type": "array",
 								"items": {
@@ -4367,7 +5716,7 @@
 														"null"
 													],
 													"maxLength": 253,
-													"pattern": "^(?=.{1,253}$)([a-z0-9-]{1,63}\\.)+[a-z]{2,63}$/i"
+													"pattern": "^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\\.)+[a-zA-Z]{2,63}$"
 												}
 											},
 											"required": [
@@ -4809,7 +6158,7 @@
 														"null"
 													],
 													"maxLength": 253,
-													"pattern": "^(?=.{1,253}$)([a-z0-9-]{1,63}\\.)+[a-z]{2,63}$/i"
+													"pattern": "^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\\.)+[a-zA-Z]{2,63}$"
 												}
 											},
 											"required": [
@@ -4954,7 +6303,16 @@
 					"domain_is_panel",
 					"invalid_path",
 					"path_reserved",
-					"reality_transport"
+					"reality_transport",
+					"invalid_origin",
+					"duplicate_origin",
+					"endpoint_limit",
+					"target_limit",
+					"required",
+					"upload_speed_required",
+					"hop_ports_required",
+					"hop_interval_too_short",
+					"plugin_multiplexes"
 				]
 			},
 			"ProxyAddressPreview": {
@@ -5298,11 +6656,13 @@
 													"type": "string"
 												},
 												"count": {
-													"type": "integer"
+													"type": "integer",
+													"description": "Refusals summed since this source and inbound first appeared in the history, not a 24-hour count: a source that keeps being refused keeps growing past a day"
 												},
 												"lastSeenAt": {
 													"type": "string",
-													"format": "date-time"
+													"format": "date-time",
+													"description": "When the panel received the last report with this source and inbound (UTC). The entry is dropped 24 hours after this, and the count starts over if it comes back"
 												}
 											},
 											"required": [
@@ -5311,7 +6671,16 @@
 												"count",
 												"lastSeenAt"
 											]
-										}
+										},
+										"description": "Relay-only: connections refused per source IP and inbound, as reported by the node. Entries not seen for 24 hours are dropped; sorted by lastSeenAt then count, newest first; at most 100",
+										"example": [
+											{
+												"ip": "203.0.113.7",
+												"inboundId": "vless-1",
+												"count": 1840,
+												"lastSeenAt": "2026-11-28T09:15:00Z"
+											}
+										]
 									}
 								},
 								"required": [
@@ -6829,6 +8198,36 @@
 					"address": {
 						"type": "string"
 					},
+					"address_source": {
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": [
+									"address_group",
+									"public_host",
+									"relay_entry"
+								]
+							},
+							"server_id": {
+								"type": "integer",
+								"description": "The server whose address is used: the landing (address_group, public_host) or the entry relay (relay_entry)"
+							},
+							"group_id": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "Address group on that server; null for public_host. Read the group with that server's read permission"
+							}
+						},
+						"required": [
+							"kind",
+							"server_id",
+							"group_id"
+						],
+						"description": "Where address comes from, so two groups with the same domain can be told apart. Missing on nodes generated before this field existed, until the next rebuild"
+					},
 					"port": {
 						"type": "integer"
 					},
@@ -7426,6 +8825,177 @@
 					"filters"
 				]
 			},
+			"ProxyAllocationOverview": {
+				"type": "object",
+				"properties": {
+					"rules": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"enabled": {
+									"type": "boolean"
+								},
+								"kind": {
+									"type": "string",
+									"enum": [
+										"landing",
+										"relay"
+									]
+								},
+								"unit": {
+									"type": "string",
+									"enum": [
+										"server",
+										"group"
+									]
+								},
+								"plans": {
+									"type": "array",
+									"items": {
+										"type": "string"
+									}
+								},
+								"targets": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"serverId": {
+												"type": "integer"
+											},
+											"serverName": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"region": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"groupId": {
+												"type": [
+													"string",
+													"null"
+												],
+												"description": "null: the whole server"
+											},
+											"groupName": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"ipv4": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"limit": {
+												"type": "integer"
+											},
+											"used": {
+												"type": "integer"
+											},
+											"remaining": {
+												"type": "integer"
+											},
+											"candidate": {
+												"type": "boolean",
+												"description": "false: the rule no longer picks it, but subscriptions still hold places there"
+											},
+											"servesNodes": {
+												"type": "boolean",
+												"description": "false: subscriptions holding places here get no nodes from it"
+											}
+										},
+										"required": [
+											"serverId",
+											"serverName",
+											"region",
+											"groupId",
+											"groupName",
+											"ipv4",
+											"limit",
+											"used",
+											"remaining",
+											"candidate",
+											"servesNodes"
+										]
+									},
+									"description": "Each target the rule may use or still holds, by server name"
+								},
+								"freePlaces": {
+									"type": "integer"
+								},
+								"waitingOrders": {
+									"type": "integer"
+								},
+								"shortfall": {
+									"type": "integer",
+									"description": "Places the paid orders waiting lack: waiting orders beyond the free places"
+								}
+							},
+							"required": [
+								"id",
+								"name",
+								"enabled",
+								"kind",
+								"unit",
+								"plans",
+								"targets",
+								"freePlaces",
+								"waitingOrders",
+								"shortfall"
+							]
+						}
+					},
+					"warnings": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ProxyAllocationWarning"
+						}
+					}
+				},
+				"required": [
+					"rules",
+					"warnings"
+				]
+			},
+			"ProxyAllocationWarning": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string",
+						"enum": [
+							"pool_shared",
+							"fixed_overlap"
+						],
+						"description": "pool_shared: an ordinary rule (ruleId) also grants nodes of the fixed rule's candidates, whose subscribers use them without taking places; fixed_overlap: two fixed rules share a server, each counting its own places there"
+					},
+					"fixedRuleId": {
+						"type": "string"
+					},
+					"ruleId": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"code",
+					"fixedRuleId",
+					"ruleId"
+				]
+			},
 			"ProxySubscriptionPreview": {
 				"type": "object",
 				"properties": {
@@ -7892,6 +9462,19 @@
 							"none"
 						]
 					},
+					"nextResetAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When the daily job (UTC 00:00) will next zero usage and start a new period: the first run at or after the period boundary. null for resetMode none, inactive subscriptions and ones that expire first. A manual reset by an admin happens immediately instead"
+					},
+					"carryOverBytes": {
+						"type": "integer",
+						"description": "Extra bytes the next automatic reset would keep at current usage: usage over the period limit is taken from extraBytes first. Equals extraBytes when nextResetAt is null or the limit is unlimited; a manual reset keeps all of extraBytes",
+						"example": 7450000001
+					},
 					"autoRenew": {
 						"type": "boolean"
 					},
@@ -7912,6 +9495,13 @@
 						"items": {
 							"type": "string"
 						}
+					},
+					"version": {
+						"type": "integer",
+						"description": "Goes up with every change; send it in If-Match on PATCH and DELETE, or as expectedVersion when resetting the token"
+					},
+					"allocation": {
+						"$ref": "#/components/schemas/SubscriptionAllocation"
 					},
 					"createdAt": {
 						"type": "string",
@@ -7942,12 +9532,76 @@
 					"speedLimit",
 					"deviceLimit",
 					"resetMode",
+					"nextResetAt",
+					"carryOverBytes",
 					"autoRenew",
 					"onlineDevices",
 					"url",
 					"urls",
+					"version",
+					"allocation",
 					"createdAt",
 					"updatedAt"
+				]
+			},
+			"SubscriptionAllocation": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"ruleId": {
+						"type": "string"
+					},
+					"target": {
+						"$ref": "#/components/schemas/AllocationTarget"
+					},
+					"allocatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"retainedUntil": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When the place is given back if the subscription isn't renewed: 72 hours after it expires. null never expires"
+					}
+				},
+				"required": [
+					"ruleId",
+					"target",
+					"allocatedAt",
+					"retainedUntil"
+				],
+				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans and subscriptions from before fixed allocation"
+			},
+			"AllocationTarget": {
+				"type": "object",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"landing",
+							"relay"
+						]
+					},
+					"serverId": {
+						"type": "integer"
+					},
+					"groupId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "null: the whole server"
+					}
+				},
+				"required": [
+					"kind",
+					"serverId",
+					"groupId"
 				]
 			},
 			"BillingSubscriptionToken": {
@@ -7980,6 +9634,88 @@
 					"token",
 					"url",
 					"urls"
+				]
+			},
+			"GrantSubscriptionInput": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"userId": {
+								"type": "string"
+							},
+							"planId": {
+								"type": "string"
+							},
+							"period": {
+								"type": "string",
+								"enum": [
+									"month",
+									"quarter",
+									"half_year",
+									"year"
+								],
+								"description": "Runs for one period of the plan from now"
+							},
+							"overCapacity": {
+								"type": "boolean",
+								"description": "Fixed-allocation plans: take the least used server even when all are full (needs billing.subscriptions: override). One place per account and server still applies"
+							}
+						},
+						"required": [
+							"userId",
+							"planId",
+							"period"
+						],
+						"additionalProperties": false
+					},
+					{
+						"type": "object",
+						"properties": {
+							"userId": {
+								"type": "string"
+							},
+							"planId": {
+								"type": "string"
+							},
+							"expireAt": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date-time",
+								"description": "Runs until this UTC time; null never expires (send it explicitly)"
+							},
+							"overCapacity": {
+								"type": "boolean",
+								"description": "Fixed-allocation plans: take the least used server even when all are full (needs billing.subscriptions: override). One place per account and server still applies"
+							}
+						},
+						"required": [
+							"userId",
+							"planId",
+							"expireAt"
+						],
+						"additionalProperties": false
+					}
+				],
+				"description": "Give exactly one of period or expireAt; both or neither is a 400 VALIDATION_ERROR",
+				"examples": [
+					{
+						"userId": "u_1",
+						"planId": "pro",
+						"period": "monthly"
+					},
+					{
+						"userId": "u_1",
+						"planId": "pro",
+						"expireAt": "2027-01-01T00:00:00Z"
+					},
+					{
+						"userId": "u_1",
+						"planId": "pro",
+						"expireAt": null
+					}
 				]
 			},
 			"BillingSubscriptionDevices": {
@@ -8072,13 +9808,16 @@
 					"type": "object",
 					"properties": {
 						"day": {
-							"type": "string"
+							"type": "string",
+							"description": "Calendar date in the site's time zone (YYYY-MM-DD)"
 						},
 						"upload": {
-							"type": "number"
+							"type": "integer",
+							"description": "Bytes, after ratios"
 						},
 						"download": {
-							"type": "number"
+							"type": "integer",
+							"description": "Bytes, after ratios"
 						}
 					},
 					"required": [
@@ -8086,7 +9825,8 @@
 						"upload",
 						"download"
 					]
-				}
+				},
+				"description": "Days with reported traffic, oldest first. A day without an entry had nothing reported; an entry can still be 0 bytes"
 			},
 			"BillingWalletEntryAdmin": {
 				"allOf": [
@@ -8118,7 +9858,17 @@
 							"actor"
 						]
 					}
-				]
+				],
+				"example": {
+					"id": 812,
+					"asset": "balance",
+					"amount": 150,
+					"after": 4150,
+					"kind": "adjust",
+					"refId": "3f8e2c1a-6b0d-4c4e-9a57-0d2e8b1f6c3a",
+					"note": "Compensation for the outage on Nov 2",
+					"createdAt": "2026-11-28T09:15:00.000Z"
+				}
 			},
 			"BillingWalletEntry": {
 				"type": "object",
@@ -8132,13 +9882,16 @@
 							"balance",
 							"points",
 							"commission"
-						]
+						],
+						"description": "balance and commission are in minor units of billing.currency (150 is 1.50 in a two-decimal currency); points are whole points (150 is 150 points)"
 					},
 					"amount": {
-						"type": "integer"
+						"type": "integer",
+						"description": "Signed change, in the asset's unit"
 					},
 					"after": {
-						"type": "integer"
+						"type": "integer",
+						"description": "The asset's total right after this entry"
 					},
 					"kind": {
 						"type": "string",
@@ -8178,7 +9931,17 @@
 					"refId",
 					"note",
 					"createdAt"
-				]
+				],
+				"example": {
+					"id": 812,
+					"asset": "balance",
+					"amount": 150,
+					"after": 4150,
+					"kind": "adjust",
+					"refId": "3f8e2c1a-6b0d-4c4e-9a57-0d2e8b1f6c3a",
+					"note": "Compensation for the outage on Nov 2",
+					"createdAt": "2026-11-28T09:15:00.000Z"
+				}
 			},
 			"BillingWallet": {
 				"type": "object",
@@ -8215,6 +9978,39 @@
 					},
 					"nextLevel": {
 						"$ref": "#/components/schemas/BillingLevel"
+					},
+					"referral": {
+						"type": "object",
+						"properties": {
+							"enabled": {
+								"type": "boolean",
+								"description": "Referrals on site-wide: new bindings and commission"
+							},
+							"commissionPercent": {
+								"type": "number",
+								"description": "Percent of what invitees pay that this account earns when referrals are on"
+							},
+							"source": {
+								"type": "string",
+								"enum": [
+									"personal",
+									"level",
+									"default"
+								],
+								"description": "Where commissionPercent comes from: a personal rate an admin set, the level's rate, or the site default"
+							}
+						},
+						"required": [
+							"enabled",
+							"commissionPercent",
+							"source"
+						],
+						"description": "Read-only referral terms; reading them doesn't issue an invite code (GET /billing/referral does)",
+						"example": {
+							"enabled": true,
+							"commissionPercent": 14,
+							"source": "personal"
+						}
 					}
 				},
 				"required": [
@@ -8227,7 +10023,8 @@
 					"paidDays",
 					"level",
 					"levelOverride",
-					"nextLevel"
+					"nextLevel",
+					"referral"
 				]
 			},
 			"BillingLevel": {
@@ -8344,6 +10141,19 @@
 					}
 				]
 			},
+			"AllocationReason": {
+				"type": [
+					"string",
+					"null"
+				],
+				"enum": [
+					"full",
+					"no_candidates",
+					"account_exhausted",
+					null
+				],
+				"description": "Why a waiting order has no place yet"
+			},
 			"BillingOrder": {
 				"allOf": [
 					{
@@ -8364,11 +10174,64 @@
 									"refunded"
 								]
 							},
+							"delivery": {
+								"type": [
+									"string",
+									"null"
+								],
+								"enum": [
+									"waiting",
+									"allocated",
+									null
+								],
+								"description": "Fixed-allocation plans: waiting (paid, no free server yet: don't pay again; it opens by itself and its term starts then) or allocated. null for orders that need no place. status stays completed while waiting"
+							},
+							"deliveryReason": {
+								"$ref": "#/components/schemas/AllocationReason"
+							},
 							"planName": {
 								"type": [
 									"string",
 									"null"
 								]
+							},
+							"planTerms": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"trafficBytes": {
+										"type": [
+											"integer",
+											"null"
+										],
+										"description": "Bytes per traffic period (null is unlimited); for traffic packs, the bytes added once"
+									},
+									"resetMode": {
+										"type": "string",
+										"description": "How the traffic period starts over, copied to the subscription"
+									},
+									"speedLimit": {
+										"type": "integer"
+									},
+									"deviceLimit": {
+										"type": "integer"
+									}
+								},
+								"required": [
+									"trafficBytes",
+									"resetMode",
+									"speedLimit",
+									"deviceLimit"
+								],
+								"description": "The plan's terms as when ordered, kept even after the plan or subscription changes. A yearly price still gives trafficBytes per period. null for top-ups",
+								"example": {
+									"trafficBytes": 100000000000,
+									"resetMode": "purchase_day",
+									"speedLimit": 0,
+									"deviceLimit": 3
+								}
 							},
 							"paidAmount": {
 								"type": "integer"
@@ -8387,7 +10250,8 @@
 							},
 							"expiresAt": {
 								"type": "string",
-								"format": "date-time"
+								"format": "date-time",
+								"description": "Payment deadline: an unpaid order is cancelled after it. Not the subscription's expiry (see the subscription)"
 							},
 							"paidAt": {
 								"type": [
@@ -8408,7 +10272,10 @@
 						"required": [
 							"id",
 							"status",
+							"delivery",
+							"deliveryReason",
 							"planName",
+							"planTerms",
 							"paidAmount",
 							"pointsEarned",
 							"paidDays",
@@ -8592,19 +10459,26 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 100
+										"maximum": 100,
+										"description": "Percent off the price after the level discount, 1–100"
 									},
 									"minimum": {
 										"type": "integer",
 										"minimum": 0,
 										"maximum": 1000000000000,
-										"default": 0
+										"default": 0,
+										"description": "Order amount after the level discount needed to use the code, in minor units of billing.currency; 0 is none"
 									}
 								},
 								"required": [
 									"type",
 									"value"
-								]
+								],
+								"example": {
+									"type": "percent",
+									"value": 15,
+									"minimum": 0
+								}
 							},
 							{
 								"type": "object",
@@ -8618,19 +10492,26 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 1000000000000
+										"maximum": 1000000000000,
+										"description": "Amount off in minor units of billing.currency (150 is 1.50 in a two-decimal currency)"
 									},
 									"minimum": {
 										"type": "integer",
 										"minimum": 0,
 										"maximum": 1000000000000,
-										"default": 0
+										"default": 0,
+										"description": "Order amount after the level discount needed to use the code, in minor units of billing.currency; 0 is none"
 									}
 								},
 								"required": [
 									"type",
 									"value"
-								]
+								],
+								"example": {
+									"type": "fixed",
+									"value": 500,
+									"minimum": 2000
+								}
 							},
 							{
 								"type": "object",
@@ -8644,13 +10525,18 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 1000000000000
+										"maximum": 1000000000000,
+										"description": "Balance credited, in minor units of billing.currency"
 									}
 								},
 								"required": [
 									"type",
 									"value"
-								]
+								],
+								"example": {
+									"type": "balance",
+									"value": 1000
+								}
 							},
 							{
 								"type": "object",
@@ -8664,13 +10550,18 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 1000000000000
+										"maximum": 1000000000000,
+										"description": "Points credited (whole points)"
 									}
 								},
 								"required": [
 									"type",
 									"value"
-								]
+								],
+								"example": {
+									"type": "points",
+									"value": 150
+								}
 							},
 							{
 								"type": "object",
@@ -8684,13 +10575,18 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 1000000000000
+										"maximum": 1000000000000,
+										"description": "Bytes added to the chosen subscription's extra traffic (1 GB = 1,000,000,000); redeeming needs subscriptionId"
 									}
 								},
 								"required": [
 									"type",
 									"value"
-								]
+								],
+								"example": {
+									"type": "traffic",
+									"value": 50000000000
+								}
 							},
 							{
 								"type": "object",
@@ -8704,7 +10600,8 @@
 									"value": {
 										"type": "integer",
 										"minimum": 1,
-										"maximum": 36500
+										"maximum": 36500,
+										"description": "Days. Extends the chosen subscription when it's on planId, otherwise opens a new subscription of planId"
 									},
 									"planId": {
 										"type": "string",
@@ -8715,7 +10612,12 @@
 									"type",
 									"value",
 									"planId"
-								]
+								],
+								"example": {
+									"type": "subscription",
+									"value": 30,
+									"planId": "pro"
+								}
 							}
 						]
 					},
@@ -8746,6 +10648,66 @@
 					"used",
 					"createdAt",
 					"revokedAt"
+				]
+			},
+			"PaymentProviderAccount": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ProviderAccount"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"$ref": "#/components/schemas/PaymentProviderStatus"
+							}
+						}
+					}
+				]
+			},
+			"PaymentProviderStatus": {
+				"type": "object",
+				"properties": {
+					"callbackUrl": {
+						"type": "string",
+						"description": "Notification URL to enter at the provider",
+						"example": "https://example.com/api/v1/app/billing/payments/callback/stripe-1"
+					},
+					"logoVersion": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"description": "Set when an admin uploaded a logo: /api/v1/app/logos/payment/{id}?v={logoVersion}"
+					},
+					"currency": {
+						"type": "string",
+						"description": "Currency the channel charges in (ISO 4217)"
+					},
+					"payable": {
+						"type": "boolean",
+						"description": "Listed at checkout: enabled, configured and with an exchange rate"
+					},
+					"unusable": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"disabled",
+							"incomplete",
+							"no_rate",
+							null
+						],
+						"description": "Why customers can't pick it: disabled; incomplete (a required field is missing); no_rate (no exchange rate for its currency yet). null when payable"
+					}
+				},
+				"required": [
+					"callbackUrl",
+					"logoVersion",
+					"currency",
+					"payable",
+					"unusable"
 				]
 			},
 			"BillingExchange": {
@@ -8896,7 +10858,22 @@
 							"user"
 						]
 					}
-				]
+				],
+				"example": {
+					"id": "20261128000000123456",
+					"currency": "CNY",
+					"amount": 5000,
+					"status": "cancelled",
+					"method": {
+						"id": "alipay",
+						"name": "Alipay"
+					},
+					"account": "user@example.com",
+					"note": null,
+					"createdAt": "2026-11-27T10:00:00.000Z",
+					"processedAt": "2026-11-28T09:00:00.000Z",
+					"cancelledBy": "admin"
+				}
 			},
 			"BillingWithdrawal": {
 				"type": "object",
@@ -8953,6 +10930,18 @@
 							"null"
 						],
 						"format": "date-time"
+					},
+					"cancelledBy": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"user",
+							"admin",
+							null
+						],
+						"description": "For cancelled withdrawals: user (withdrawn by the user) or admin (rejected); null when it isn't cancelled, or was cancelled before this was recorded. Either way the commission went back"
 					}
 				},
 				"required": [
@@ -8964,8 +10953,24 @@
 					"account",
 					"note",
 					"createdAt",
-					"processedAt"
-				]
+					"processedAt",
+					"cancelledBy"
+				],
+				"example": {
+					"id": "20261128000000123456",
+					"currency": "CNY",
+					"amount": 5000,
+					"status": "cancelled",
+					"method": {
+						"id": "alipay",
+						"name": "Alipay"
+					},
+					"account": "user@example.com",
+					"note": null,
+					"createdAt": "2026-11-27T10:00:00.000Z",
+					"processedAt": "2026-11-28T09:00:00.000Z",
+					"cancelledBy": "admin"
+				}
 			},
 			"BillingReferralUser": {
 				"type": "object",
@@ -9663,324 +11668,13 @@
 				"tags": [
 					"settings"
 				],
-				"summary": "Update system settings (partial, by group); trusted origins go through /domains",
+				"summary": "Update system settings field by field; trusted origins go through /domains",
+				"description": "Only the fields sent change, merged into what is stored at the moment of writing, so two admins editing different fields of a group both keep their change. Nested objects and lists inside a group (billing.points, billing.levels) are replaced whole",
 				"requestBody": {
 					"content": {
 						"application/json": {
 							"schema": {
-								"type": "object",
-								"properties": {
-									"footer": {
-										"type": "object",
-										"properties": {
-											"enabled": {
-												"type": "boolean",
-												"default": true
-											},
-											"text": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string",
-														"maxLength": 300
-													},
-													"zh-CN": {
-														"type": "string",
-														"maxLength": 300
-													}
-												},
-												"default": {}
-											},
-											"socialLinks": {
-												"type": "array",
-												"items": {
-													"type": "object",
-													"properties": {
-														"label": {
-															"type": "string",
-															"minLength": 1,
-															"maxLength": 80
-														},
-														"url": {
-															"type": "string",
-															"maxLength": 2048
-														},
-														"logoFileId": {
-															"type": "string",
-															"format": "uuid"
-														}
-													},
-													"required": [
-														"label",
-														"url"
-													]
-												},
-												"maxItems": 32,
-												"default": []
-											}
-										}
-									},
-									"site": {
-										"type": "object",
-										"properties": {
-											"name": {
-												"type": "string",
-												"default": "OpenWeir"
-											},
-											"description": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string",
-														"maxLength": 500
-													},
-													"zh-CN": {
-														"type": "string",
-														"maxLength": 500
-													}
-												},
-												"default": {}
-											},
-											"timezone": {
-												"type": "string",
-												"default": "UTC"
-											},
-											"defaultLocale": {
-												"type": "string",
-												"enum": [
-													"en-US",
-													"zh-CN"
-												],
-												"default": "en-US"
-											}
-										}
-									},
-									"audit": {
-										"type": "object",
-										"properties": {
-											"retentionDays": {
-												"type": "integer",
-												"minimum": 1,
-												"default": 90
-											}
-										}
-									},
-									"billing": {
-										"type": "object",
-										"properties": {
-											"currency": {
-												"type": "string",
-												"pattern": "^[A-Z]{3}$",
-												"default": "USD"
-											},
-											"currencySymbol": {
-												"type": [
-													"string",
-													"null"
-												],
-												"minLength": 1,
-												"maxLength": 8,
-												"default": null
-											},
-											"orderTimeoutMinutes": {
-												"type": "integer",
-												"minimum": 5,
-												"maximum": 1440,
-												"default": 30
-											},
-											"levels": {
-												"type": "array",
-												"items": {
-													"type": "object",
-													"properties": {
-														"id": {
-															"type": "string",
-															"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
-														},
-														"names": {
-															"type": "object",
-															"properties": {
-																"en-US": {
-																	"type": "string",
-																	"minLength": 1,
-																	"maxLength": 32
-																},
-																"zh-CN": {
-																	"type": "string",
-																	"minLength": 1,
-																	"maxLength": 32
-																}
-															}
-														},
-														"minSpent": {
-															"type": [
-																"integer",
-																"null"
-															],
-															"minimum": 0,
-															"default": null
-														},
-														"minDays": {
-															"type": [
-																"integer",
-																"null"
-															],
-															"minimum": 0,
-															"default": null
-														},
-														"discountPercent": {
-															"type": "integer",
-															"minimum": 0,
-															"maximum": 100,
-															"default": 0
-														},
-														"commissionPercent": {
-															"type": [
-																"number",
-																"null"
-															],
-															"minimum": 0,
-															"maximum": 100,
-															"default": null
-														}
-													},
-													"required": [
-														"id",
-														"names"
-													]
-												},
-												"maxItems": 20,
-												"default": []
-											},
-											"trial": {
-												"type": [
-													"object",
-													"null"
-												],
-												"properties": {
-													"planId": {
-														"type": "string",
-														"minLength": 1
-													},
-													"days": {
-														"type": "integer",
-														"minimum": 1,
-														"maximum": 365
-													}
-												},
-												"default": null,
-												"required": [
-													"planId",
-													"days"
-												]
-											},
-											"referral": {
-												"type": "object",
-												"properties": {
-													"enabled": {
-														"type": "boolean",
-														"default": false
-													},
-													"percent": {
-														"type": "number",
-														"minimum": 0,
-														"maximum": 100,
-														"default": 10
-													},
-													"scope": {
-														"type": "string",
-														"enum": [
-															"all",
-															"first"
-														],
-														"default": "all"
-													},
-													"bindDays": {
-														"type": "integer",
-														"minimum": 0,
-														"maximum": 365,
-														"default": 7
-													},
-													"holdDays": {
-														"type": "integer",
-														"minimum": 0,
-														"maximum": 365,
-														"default": 7
-													},
-													"withdraw": {
-														"type": "object",
-														"properties": {
-															"minAmount": {
-																"type": "integer",
-																"minimum": 0,
-																"default": 0
-															},
-															"methods": {
-																"type": "array",
-																"items": {
-																	"type": "object",
-																	"properties": {
-																		"id": {
-																			"type": "string",
-																			"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
-																		},
-																		"names": {
-																			"type": "object",
-																			"properties": {
-																				"en-US": {
-																					"type": "string",
-																					"minLength": 1,
-																					"maxLength": 32
-																				},
-																				"zh-CN": {
-																					"type": "string",
-																					"minLength": 1,
-																					"maxLength": 32
-																				}
-																			}
-																		}
-																	},
-																	"required": [
-																		"id",
-																		"names"
-																	]
-																},
-																"maxItems": 10,
-																"default": []
-															}
-														},
-														"default": {}
-													}
-												},
-												"default": {}
-											},
-											"points": {
-												"type": "object",
-												"properties": {
-													"earnPerUnit": {
-														"type": "number",
-														"minimum": 0,
-														"maximum": 10000,
-														"default": 0
-													},
-													"valuePerPoint": {
-														"type": "integer",
-														"minimum": 0,
-														"maximum": 1000000,
-														"default": 1
-													},
-													"maxRatio": {
-														"type": "number",
-														"minimum": 0,
-														"maximum": 1,
-														"default": 0
-													}
-												},
-												"default": {}
-											}
-										}
-									}
-								}
+								"$ref": "#/components/schemas/SettingsPatch"
 							}
 						}
 					}
@@ -10389,7 +12083,12 @@
 												"type": "string",
 												"format": "uri"
 											},
-											"default": []
+											"default": [],
+											"description": "Front-end origins allowed to call the API with a session: scheme://host[:port] exactly as the browser sends Origin, with no path or trailing slash. A different port is a different origin (http://localhost:5173 and http://localhost:4173 are two entries)",
+											"example": [
+												"https://admin.example.com",
+												"http://localhost:5173"
+											]
 										},
 										"panelUrl": {
 											"type": [
@@ -10414,7 +12113,12 @@
 												"type": "string"
 											},
 											"maxItems": 10,
-											"default": []
+											"default": [],
+											"description": "Up to 10 https origins without a path; the first is the default link domain. http is allowed only for localhost, 127.0.0.1 and [::1]. Not the panel's own origin, no repeats",
+											"example": [
+												"https://sub.example.com",
+												"http://localhost:8787"
+											]
 										},
 										"subscriptionPath": {
 											"type": [
@@ -10422,7 +12126,9 @@
 												"null"
 											],
 											"maxLength": 128,
-											"default": null
+											"default": null,
+											"description": "null uses the built-in path. Otherwise starts with / and uses only letters, digits, -, _ and /; not / itself and not under /api",
+											"example": "/s"
 										}
 									}
 								}
@@ -10537,7 +12243,12 @@
 												"type": "string",
 												"format": "uri"
 											},
-											"default": []
+											"default": [],
+											"description": "Front-end origins allowed to call the API with a session: scheme://host[:port] exactly as the browser sends Origin, with no path or trailing slash. A different port is a different origin (http://localhost:5173 and http://localhost:4173 are two entries)",
+											"example": [
+												"https://admin.example.com",
+												"http://localhost:5173"
+											]
 										},
 										"panelUrl": {
 											"type": [
@@ -10562,7 +12273,12 @@
 												"type": "string"
 											},
 											"maxItems": 10,
-											"default": []
+											"default": [],
+											"description": "Up to 10 https origins without a path; the first is the default link domain. http is allowed only for localhost, 127.0.0.1 and [::1]. Not the panel's own origin, no repeats",
+											"example": [
+												"https://sub.example.com",
+												"http://localhost:8787"
+											]
 										},
 										"subscriptionPath": {
 											"type": [
@@ -10570,7 +12286,9 @@
 												"null"
 											],
 											"maxLength": 128,
-											"default": null
+											"default": null,
+											"description": "null uses the built-in path. Otherwise starts with / and uses only letters, digits, -, _ and /; not / itself and not under /api",
+											"example": "/s"
 										}
 									}
 								}
@@ -10578,11 +12296,11 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid addresses; every problem is listed by field",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Error"
+									"$ref": "#/components/schemas/DomainSettingsError"
 								}
 							}
 						}
@@ -10626,6 +12344,7 @@
 					"site"
 				],
 				"summary": "Upload a contact logo (PNG, JPEG or WebP, up to 2 MB)",
+				"description": "Send the file as the raw request body with its Content-Type; the type is checked from the file's signature",
 				"parameters": [
 					{
 						"schema": {
@@ -10644,18 +12363,21 @@
 						"image/png": {
 							"schema": {
 								"type": "string",
+								"maxLength": 2097152,
 								"format": "binary"
 							}
 						},
 						"image/jpeg": {
 							"schema": {
 								"type": "string",
+								"maxLength": 2097152,
 								"format": "binary"
 							}
 						},
 						"image/webp": {
 							"schema": {
 								"type": "string",
+								"maxLength": 2097152,
 								"format": "binary"
 							}
 						}
@@ -10720,6 +12442,27 @@
 								}
 							}
 						}
+					},
+					"413": {
+						"description": "Over the upload limit: 2 MB (2,097,152 bytes) (FILE_TOO_LARGE)",
+						"content": {
+							"application/json": {
+								"examples": {
+									"tooLarge": {
+										"value": {
+											"code": "FILE_TOO_LARGE",
+											"message": "The image is too large",
+											"details": {
+												"maxBytes": 2097152
+											}
+										}
+									}
+								},
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -10729,8 +12472,8 @@
 				"tags": [
 					"site"
 				],
-				"summary": "Upload the site logo (SVG, PNG, WebP or ICO, up to 256 KB) or link-preview image",
-				"description": "Send the file as the raw request body with its Content-Type. The link-preview image (share) takes PNG, JPEG or WebP up to 1 MB",
+				"summary": "Upload the site logo or link-preview image",
+				"description": "Send the file as the raw request body with its Content-Type. logo: SVG, PNG, WebP or ICO (image/x-icon or image/vnd.microsoft.icon), at most 262,144 bytes (256 KB). share: PNG, JPEG or WebP, at most 1,048,576 bytes (1 MB). Over the limit returns 413 FILE_TOO_LARGE with details.maxBytes; a type the image doesn't take returns 400",
 				"parameters": [
 					{
 						"schema": {
@@ -10750,7 +12493,8 @@
 						"image/svg+xml": {
 							"schema": {
 								"type": "string",
-								"format": "binary"
+								"format": "binary",
+								"description": "logo only"
 							}
 						},
 						"image/png": {
@@ -10762,13 +12506,28 @@
 						"image/jpeg": {
 							"schema": {
 								"type": "string",
-								"format": "binary"
+								"format": "binary",
+								"description": "share only"
 							}
 						},
 						"image/webp": {
 							"schema": {
 								"type": "string",
 								"format": "binary"
+							}
+						},
+						"image/x-icon": {
+							"schema": {
+								"type": "string",
+								"format": "binary",
+								"description": "logo only"
+							}
+						},
+						"image/vnd.microsoft.icon": {
+							"schema": {
+								"type": "string",
+								"format": "binary",
+								"description": "logo only"
 							}
 						}
 					}
@@ -10829,6 +12588,27 @@
 						"description": "Not found",
 						"content": {
 							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "Over the upload limit: 256 KB for logo, 1 MB for share (FILE_TOO_LARGE)",
+						"content": {
+							"application/json": {
+								"examples": {
+									"tooLarge": {
+										"value": {
+											"code": "FILE_TOO_LARGE",
+											"message": "The image is too large",
+											"details": {
+												"maxBytes": 1048576
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -10998,7 +12778,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/AuthProviderAccount"
 									}
 								}
 							}
@@ -11093,7 +12873,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/AuthProviderAccount"
 								}
 							}
 						}
@@ -11183,7 +12963,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/AuthProviderAccount"
 									}
 								}
 							}
@@ -11254,7 +13034,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/AuthProviderAccount"
 								}
 							}
 						}
@@ -11349,7 +13129,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/AuthProviderAccount"
 								}
 							}
 						}
@@ -11498,18 +13278,35 @@
 						"image/svg+xml": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						},
 						"image/png": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						},
 						"image/webp": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
+								"format": "binary"
+							}
+						},
+						"image/x-icon": {
+							"schema": {
+								"type": "string",
+								"maxLength": 262144,
+								"format": "binary"
+							}
+						},
+						"image/vnd.microsoft.icon": {
+							"schema": {
+								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						}
@@ -11571,6 +13368,27 @@
 						"description": "Not found",
 						"content": {
 							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "Over the upload limit: 256 KB (262,144 bytes) (FILE_TOO_LARGE)",
+						"content": {
+							"application/json": {
+								"examples": {
+									"tooLarge": {
+										"value": {
+											"code": "FILE_TOO_LARGE",
+											"message": "The image is too large",
+											"details": {
+												"maxBytes": 262144
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -12413,6 +14231,37 @@
 						"required": false,
 						"name": "category",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"hidden",
+								"public",
+								"signed_in"
+							],
+							"description": "As shown on each record: hidden includes items scheduled for later; total counts the same filter"
+						},
+						"required": false,
+						"description": "As shown on each record: hidden includes items scheduled for later; total counts the same filter",
+						"name": "visibility",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"include",
+								"exclude",
+								"only"
+							],
+							"default": "include",
+							"description": "Docs only: include the four built-in policy documents, leave them out, or list only them"
+						},
+						"required": false,
+						"description": "Docs only: include the four built-in policy documents, leave them out, or list only them",
+						"name": "policies",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -12739,6 +14588,13 @@
 										},
 										"minItems": 1,
 										"maxItems": 100
+									},
+									"expectedPositions": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "integer"
+										},
+										"description": "position of each listed document as shown. If any moved meanwhile, nothing changes and 409 CONTENT_ORDER_CHANGED returns the current positions in details; reordering other categories is unaffected"
 									}
 								},
 								"required": [
@@ -12802,6 +14658,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Documents moved since they were shown (CONTENT_ORDER_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -12967,6 +14833,10 @@
 										],
 										"minLength": 1,
 										"maxLength": 100
+									},
+									"expectedRevision": {
+										"type": "string",
+										"description": "revision as read. If someone saved since, nothing is written and 409 CONTENT_CHANGED is returned (keep the draft and reload)"
 									}
 								},
 								"additionalProperties": false
@@ -13026,7 +14896,7 @@
 						}
 					},
 					"409": {
-						"description": "Content changed while saving",
+						"description": "Content changed since it was read, or while saving (CONTENT_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13051,6 +14921,16 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"description": "revision shown when the user confirmed; if it was edited since, nothing is deleted and 409 CONTENT_CHANGED is returned"
+						},
+						"required": false,
+						"description": "revision shown when the user confirmed; if it was edited since, nothing is deleted and 409 CONTENT_CHANGED is returned",
+						"name": "expectedRevision",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -13107,6 +14987,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Content changed since it was read, or while saving (CONTENT_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14631,6 +16521,17 @@
 					{
 						"schema": {
 							"type": "string",
+							"maxLength": 400,
+							"description": "nextCursor from the previous page: continues after its last ticket within the same snapshot (page is ignored), so tickets updated meanwhile are neither repeated nor shifted; newerSinceSnapshot counts them. Keep the other filters the same"
+						},
+						"required": false,
+						"description": "nextCursor from the previous page: continues after its last ticket within the same snapshot (page is ignored), so tickets updated meanwhile are neither repeated nor shifted; newerSinceSnapshot counts them. Keep the other filters the same",
+						"name": "cursor",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
 							"enum": [
 								"user",
 								"guest",
@@ -14680,6 +16581,19 @@
 						"required": false,
 						"name": "q",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"true"
+							],
+							"description": "Also return counts for the filtered queue (see counts in the response)"
+						},
+						"required": false,
+						"description": "Also return counts for the filtered queue (see counts in the response)",
+						"name": "counts",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -14698,11 +16612,27 @@
 										},
 										"total": {
 											"type": "integer"
+										},
+										"nextCursor": {
+											"type": [
+												"string",
+												"null"
+											],
+											"description": "Pass as cursor for the next page; null on the last page"
+										},
+										"newerSinceSnapshot": {
+											"type": "integer",
+											"description": "Tickets matching the filters updated after this browse began (left out of later pages); refresh to see them"
+										},
+										"counts": {
+											"$ref": "#/components/schemas/TicketCounts"
 										}
 									},
 									"required": [
 										"items",
-										"total"
+										"total",
+										"nextCursor",
+										"newerSinceSnapshot"
 									]
 								}
 							}
@@ -14836,6 +16766,29 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200,
+							"description": "Return only the latest this many messages (default: all, or 50 with before)"
+						},
+						"required": false,
+						"description": "Return only the latest this many messages (default: all, or 50 with before)",
+						"name": "messages",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"description": "olderMessagesCursor from a previous response: messages before that one"
+						},
+						"required": false,
+						"description": "olderMessagesCursor from a previous response: messages before that one",
+						"name": "before",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -14906,6 +16859,17 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 80,
+							"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version"
+						},
+						"required": false,
+						"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"responses": {
@@ -14969,6 +16933,16 @@
 								}
 							}
 						}
+					},
+					"412": {
+						"description": "The conversation changed (PRECONDITION_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -15001,7 +16975,10 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									}
 								},
 								"required": [
@@ -15164,6 +17141,17 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 80,
+							"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version"
+						},
+						"required": false,
+						"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"responses": {
@@ -15209,6 +17197,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "The conversation changed (PRECONDITION_FAILED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15512,7 +17510,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/NotifyProviderAccount"
 									}
 								}
 							}
@@ -15607,7 +17605,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -15697,7 +17695,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/NotifyProviderAccount"
 									}
 								}
 							}
@@ -15768,7 +17766,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -15863,7 +17861,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -15996,6 +17994,7 @@
 					"notify-email"
 				],
 				"summary": "Test an unsaved email provider configuration",
+				"description": "Sends through this configuration only, ignoring the pause and per-minute limit. Not recorded as a job and not counted in status.sent24h",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -16087,6 +18086,26 @@
 								}
 							}
 						}
+					},
+					"429": {
+						"description": "At most 10 test sends per user per hour, shared by all test sends; dryRun does not count (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -16097,6 +18116,7 @@
 					"notify-email"
 				],
 				"summary": "Send a test email through one provider",
+				"description": "Sends through this saved account only, ignoring the pause and per-minute limit, so success doesn't mean business sends have resumed: a paused account stays paused until status.pausedUntil. Not recorded as a job and not counted in status.sent24h",
 				"parameters": [
 					{
 						"schema": {
@@ -16175,6 +18195,26 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "At most 10 test sends per user per hour, shared by all test sends; dryRun does not count (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16263,7 +18303,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/NotifyProviderAccount"
 									}
 								}
 							}
@@ -16358,7 +18398,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -16448,7 +18488,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/NotifyProviderAccount"
 									}
 								}
 							}
@@ -16519,7 +18559,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -16614,7 +18654,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/NotifyProviderAccount"
 								}
 							}
 						}
@@ -16747,6 +18787,7 @@
 					"notify-sms"
 				],
 				"summary": "Test an unsaved sms provider configuration",
+				"description": "Sends through this configuration only, ignoring the pause and per-minute limit. Not recorded as a job and not counted in status.sent24h",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -16838,6 +18879,26 @@
 								}
 							}
 						}
+					},
+					"429": {
+						"description": "At most 10 test sends per user per hour, shared by all test sends; dryRun does not count (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -16848,6 +18909,7 @@
 					"notify-sms"
 				],
 				"summary": "Send a test SMS through one provider",
+				"description": "Sends through this saved account only, ignoring the pause and per-minute limit, so success doesn't mean business sends have resumed: a paused account stays paused until status.pausedUntil. Not recorded as a job and not counted in status.sent24h",
 				"parameters": [
 					{
 						"schema": {
@@ -16926,6 +18988,26 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "At most 10 test sends per user per hour, shared by all test sends; dryRun does not count (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17451,11 +19533,11 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid template; details lists each problem with its position (BAD_REQUEST)",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Error"
+									"$ref": "#/components/schemas/TemplateError"
 								}
 							}
 						}
@@ -17538,6 +19620,17 @@
 						"required": true,
 						"name": "locale",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40,
+							"description": "updatedAt of the override shown when the user confirmed (empty: none was shown). If it changed meanwhile, nothing is removed and 409 CONFLICT is returned"
+						},
+						"required": false,
+						"description": "updatedAt of the override shown when the user confirmed (empty: none was shown). If it changed meanwhile, nothing is removed and 409 CONFLICT is returned",
+						"name": "expectedUpdatedAt",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -17594,6 +19687,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The override changed since it was shown (CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17894,11 +19997,11 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid template; details lists each problem with its position (BAD_REQUEST)",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Error"
+									"$ref": "#/components/schemas/TemplateError"
 								}
 							}
 						}
@@ -17960,6 +20063,17 @@
 						"required": true,
 						"name": "locale",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40,
+							"description": "updatedAt of the override shown when the user confirmed (empty: none was shown). If it changed meanwhile, nothing is removed and 409 CONFLICT is returned"
+						},
+						"required": false,
+						"description": "updatedAt of the override shown when the user confirmed (empty: none was shown). If it changed meanwhile, nothing is removed and 409 CONFLICT is returned",
+						"name": "expectedUpdatedAt",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -18023,6 +20137,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "The layout override changed since it was shown (CONFLICT)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -18033,6 +20157,7 @@
 					"notify-templates"
 				],
 				"summary": "Render a saved template or a draft with sample values; send it unless dryRun",
+				"description": "A real send tries the accounts in priority order like a business send: paused accounts and accounts at their per-minute limit are skipped and listed in attempts. Not recorded as a job and not counted in status.sent24h",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -18104,11 +20229,11 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request or draft template; template problems carry positions (BAD_REQUEST)",
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/Error"
+									"$ref": "#/components/schemas/TemplateError"
 								}
 							}
 						}
@@ -18135,6 +20260,26 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "At most 10 test sends per user per hour, shared by all test sends; dryRun does not count (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18189,6 +20334,37 @@
 										"webhookUrl": {
 											"type": "string",
 											"format": "uri"
+										},
+										"registration": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"jobId": {
+													"type": "string"
+												},
+												"status": {
+													"type": [
+														"string",
+														"null"
+													],
+													"enum": [
+														"queued",
+														"succeeded",
+														"failed",
+														"dead",
+														"abandoned",
+														null
+													],
+													"description": "null when the job record is gone (cleaned up)"
+												}
+											},
+											"required": [
+												"jobId",
+												"status"
+											],
+											"description": "The latest webhook registration job (open it in jobs with jobs: read); null before the first save with a token"
 										}
 									},
 									"required": [
@@ -18200,7 +20376,8 @@
 										"supportChatId",
 										"announcementChatId",
 										"topics",
-										"webhookUrl"
+										"webhookUrl",
+										"registration"
 									]
 								}
 							}
@@ -18332,6 +20509,44 @@
 										"webhookUrl": {
 											"type": "string",
 											"format": "uri"
+										},
+										"registration": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"jobId": {
+													"type": "string"
+												},
+												"status": {
+													"type": [
+														"string",
+														"null"
+													],
+													"enum": [
+														"queued",
+														"succeeded",
+														"failed",
+														"dead",
+														"abandoned",
+														null
+													],
+													"description": "null when the job record is gone (cleaned up)"
+												}
+											},
+											"required": [
+												"jobId",
+												"status"
+											],
+											"description": "The latest webhook registration job (open it in jobs with jobs: read); null before the first save with a token"
+										},
+										"registrationJobId": {
+											"type": [
+												"string",
+												"null"
+											],
+											"description": "The webhook registration job this save queued; null when no token is set. Compare with registration.jobId to follow your own save"
 										}
 									},
 									"required": [
@@ -18343,7 +20558,9 @@
 										"supportChatId",
 										"announcementChatId",
 										"topics",
-										"webhookUrl"
+										"webhookUrl",
+										"registration",
+										"registrationJobId"
 									]
 								}
 							}
@@ -18581,6 +20798,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "Telegram didn't return a usable photo; the chat name and selection still work (TELEGRAM_AVATAR_UNAVAILABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18965,6 +21192,13 @@
 										},
 										"minItems": 1,
 										"maxItems": 100
+									},
+									"expectedVersions": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "integer"
+										},
+										"description": "version of each job as shown (id → version). If any was retried or changed since, nothing is abandoned and 409 JOBS_CHANGED lists the jobs to reselect"
 									}
 								},
 								"required": [
@@ -19032,6 +21266,63 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Some jobs changed; the whole batch was left as it was (JOBS_CHANGED). details.jobs names each one with a reason: version_changed (retried or abandoned since), status (no longer queued, failed or dead) or running (wait for it to finish)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/Error"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"details": {
+													"type": "object",
+													"properties": {
+														"jobs": {
+															"type": "array",
+															"items": {
+																"type": "object",
+																"properties": {
+																	"id": {
+																		"type": "string"
+																	},
+																	"reason": {
+																		"type": "string",
+																		"enum": [
+																			"version_changed",
+																			"status",
+																			"running"
+																		]
+																	},
+																	"version": {
+																		"type": "integer"
+																	}
+																},
+																"required": [
+																	"id",
+																	"reason",
+																	"version"
+																]
+															}
+														}
+													},
+													"required": [
+														"jobs"
+													]
+												}
+											},
+											"required": [
+												"details"
+											]
+										}
+									]
 								}
 							}
 						}
@@ -19151,6 +21442,40 @@
 						},
 						"required": false,
 						"name": "module",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200,
+							"description": "Exact action code, like POST /jobs/{id}/retry",
+							"example": "POST /jobs/{id}/retry"
+						},
+						"required": false,
+						"description": "Exact action code, like POST /jobs/{id}/retry",
+						"name": "action",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time",
+							"description": "At or after this time (inclusive)"
+						},
+						"required": false,
+						"description": "At or after this time (inclusive)",
+						"name": "from",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time",
+							"description": "Before this time (exclusive)"
+						},
+						"required": false,
+						"description": "Before this time (exclusive)",
+						"name": "to",
 						"in": "query"
 					}
 				],
@@ -20784,49 +23109,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"type": "object",
-									"properties": {
-										"items": {
-											"type": "array",
-											"items": {
-												"type": "object",
-												"properties": {
-													"id": {
-														"type": "string"
-													},
-													"name": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"id",
-													"name"
-												]
-											}
-										},
-										"fetchedAt": {
-											"type": [
-												"string",
-												"null"
-											],
-											"format": "date-time"
-										},
-										"error": {
-											"type": [
-												"string",
-												"null"
-											]
-										},
-										"pending": {
-											"type": "boolean"
-										}
-									},
-									"required": [
-										"items",
-										"fetchedAt",
-										"error",
-										"pending"
-									]
+									"$ref": "#/components/schemas/DnsZoneStatus"
 								}
 							}
 						}
@@ -20880,6 +23163,7 @@
 					"DNS"
 				],
 				"summary": "Queue DNS zone discovery",
+				"description": "The response names the discovery it queued; zones/status shows the same requestId and jobId until a newer refresh replaces them, so an older run's result can't be mistaken for this one. Open the job with jobs: read",
 				"parameters": [
 					{
 						"schema": {
@@ -20903,10 +23187,18 @@
 											"enum": [
 												true
 											]
+										},
+										"requestId": {
+											"type": "string"
+										},
+										"jobId": {
+											"type": "string"
 										}
 									},
 									"required": [
-										"ok"
+										"ok",
+										"requestId",
+										"jobId"
 									]
 								}
 							}
@@ -22106,6 +24398,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "Servers still attach this protocol; details.serverIds lists them (PROTOCOL_IN_USE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -22116,6 +24418,118 @@
 					"proxy-protocols"
 				],
 				"summary": "Generate new keys, short ids and passwords (clients need the new values)",
+				"description": "Send expectedReferences (revision from GET /{id}/references) to confirm the servers you showed: if the set changed meanwhile, nothing rotates and 409 PROTOCOL_REFERENCES_CHANGED returns the current references in details",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"expectedReferences": {
+										"type": "string",
+										"maxLength": 64
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/ProxyProtocol"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"rotation": {
+													"$ref": "#/components/schemas/ProxyProtocolRotation"
+												}
+											},
+											"required": [
+												"rotation"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The servers using the protocol changed since they were shown (PROTOCOL_REFERENCES_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/protocols/{id}/references": {
+			"get": {
+				"tags": [
+					"proxy-protocols"
+				],
+				"summary": "Servers and inbounds a protocol is in effect on",
 				"parameters": [
 					{
 						"schema": {
@@ -22132,7 +24546,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProxyProtocol"
+									"$ref": "#/components/schemas/ProxyProtocolReferences"
 								}
 							}
 						}
@@ -22281,6 +24695,11 @@
 									"dryRun": {
 										"type": "boolean",
 										"default": false
+									},
+									"preflightToken": {
+										"type": "string",
+										"maxLength": 128,
+										"description": "preflightToken from the dry run this import was confirmed from"
 									}
 								},
 								"required": [
@@ -22333,6 +24752,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The configuration changed since the dry run; details has the new plan (IMPORT_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -23355,6 +25784,7 @@
 					"proxy-servers"
 				],
 				"summary": "Apply one change to many landing servers; servers it can't apply to are skipped",
+				"description": "Each server is checked as PATCH and PUT /{id}/endpoints would check it after the change. skipped[].code: server_not_found; address_required (set would leave a relay-only or relay-targeted server without addresses); already_attached, not_attached, already_excluded; endpoint_limit (attach or exclude on a server that already has 64 entries); or the endpoint issue PUT /{id}/endpoints would report",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -24343,7 +26773,39 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProxyRouting"
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/ProxyRouting"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"revisions": {
+													"type": "object",
+													"properties": {
+														"dns": {
+															"type": "string"
+														},
+														"outbounds": {
+															"type": "string"
+														},
+														"block": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"dns",
+														"outbounds",
+														"block"
+													],
+													"description": "One revision per list; it changes whenever that list's order or content does. Send the ones you edited as expectedRevisions"
+												}
+											},
+											"required": [
+												"revisions"
+											]
+										}
+									]
 								}
 							}
 						}
@@ -24447,7 +26909,21 @@
 													},
 													"additionalProperties": {}
 												}
-											]
+											],
+											"description": "Credential fields (user, username, password, uuid, settings, stream_settings, plugin_opts…) come back as ******** and can be sent back as ******** to keep the stored value, but only for the same outbound id with the same protocol. A new outbound or a changed protocol needs the real values, otherwise 400 with details.codes[\"outbounds.N.<field>\"] = invalid_value. Field errors use paths like outbounds.0.rules.2",
+											"example": {
+												"id": "out-hk",
+												"name": "hk-socks",
+												"protocol": "socks",
+												"address": "203.0.113.10",
+												"port": 1080,
+												"username": "relay",
+												"password": "********",
+												"rules": [
+													"geosite:netflix",
+													"port:6881-6889"
+												]
+											}
 										},
 										"maxItems": 64
 									},
@@ -24476,6 +26952,21 @@
 											]
 										},
 										"maxItems": 10000
+									},
+									"expectedRevisions": {
+										"type": "object",
+										"properties": {
+											"dns": {
+												"type": "string"
+											},
+											"outbounds": {
+												"type": "string"
+											},
+											"block": {
+												"type": "string"
+											}
+										},
+										"description": "revisions of the lists you edited, as read. If any of them changed meanwhile nothing is saved and 409 ROUTING_CHANGED returns the current lists and revisions in details. Lists edited by others that you don't send are unaffected"
 									}
 								}
 							}
@@ -24488,7 +26979,39 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProxyRouting"
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/ProxyRouting"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"revisions": {
+													"type": "object",
+													"properties": {
+														"dns": {
+															"type": "string"
+														},
+														"outbounds": {
+															"type": "string"
+														},
+														"block": {
+															"type": "string"
+														}
+													},
+													"required": [
+														"dns",
+														"outbounds",
+														"block"
+													],
+													"description": "One revision per list; it changes whenever that list's order or content does. Send the ones you edited as expectedRevisions"
+												}
+											},
+											"required": [
+												"revisions"
+											]
+										}
+									]
 								}
 							}
 						}
@@ -24525,6 +27048,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A list you edited changed since you read it (ROUTING_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -25199,6 +27732,7 @@
 					"proxy-relays"
 				],
 				"summary": "Apply one change to many relay servers; servers it can't apply to are skipped",
+				"description": "Each server is checked as PATCH and PUT /{id}/targets would check it after the change. skipped[].code: server_not_found; port_range_invalid; no_target; target_exists; target_limit (addTarget on a relay that already has 200 targets); address_required; or the target issue PUT /{id}/targets would report",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -27761,12 +30295,74 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/subscriptions/allocation": {
+			"get": {
+				"tags": [
+					"proxy-subscriptions"
+				],
+				"summary": "Fixed allocation: each fixed rule's places, use and queue",
+				"description": "Per fixed rule: each target it may use or still holds, with its places, use, what is left and whether it serves nodes right now (places held on a target without nodes leave those subscriptions without nodes); its free places, paid orders waiting and the places they lack. Warnings cover ordinary rules granting the candidates' nodes and fixed rules sharing servers",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProxyAllocationOverview"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/proxy/subscriptions/rules": {
 			"get": {
 				"tags": [
 					"proxy-subscriptions"
 				],
-				"summary": "Node rules (access and distribution) and client routing rules",
+				"summary": "Node rules: access and distribution",
+				"description": "access decides which nodes a subscription may use, rules decides which of them are delivered, and staleNodeIds lists rule references to nodes that no longer exist. Client routing (what the client sends through which node) is GET /proxy/subscriptions/routing",
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -27795,12 +30391,24 @@
 													"type": "string"
 												}
 											}
+										},
+										"revision": {
+											"type": "string",
+											"description": "Changes with every save of either list; send it as expectedRevision"
+										},
+										"warnings": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ProxyAllocationWarning"
+											},
+											"description": "After a save: what to know about the enabled fixed rules"
 										}
 									},
 									"required": [
 										"access",
 										"rules",
-										"staleNodeIds"
+										"staleNodeIds",
+										"revision"
 									]
 								}
 							}
@@ -27853,6 +30461,7 @@
 					"proxy-subscriptions"
 				],
 				"summary": "Replace node access and distribution rules (each list whole; order matters)",
+				"description": "Each list holds at most 200 rules, and ids are unique across both lists; the server import checks the same on the lists it would store",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -27872,6 +30481,15 @@
 											"$ref": "#/components/schemas/ProxyRule"
 										},
 										"maxItems": 200
+									},
+									"expectedRevision": {
+										"type": "string",
+										"maxLength": 64,
+										"description": "revision as read. If either list was saved since, nothing changes and 409 RULES_CHANGED is returned"
+									},
+									"refundWaiting": {
+										"type": "boolean",
+										"description": "Turning off or removing a fixed rule while paid orders wait for its places is refused (409 FIXED_RULE_HAS_WAITING) unless this is true: those orders are then refunded to the balance first"
 									}
 								},
 								"required": [
@@ -27910,21 +30528,54 @@
 													"type": "string"
 												}
 											}
+										},
+										"revision": {
+											"type": "string",
+											"description": "Changes with every save of either list; send it as expectedRevision"
+										},
+										"warnings": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/ProxyAllocationWarning"
+											},
+											"description": "After a save: what to know about the enabled fixed rules"
 										}
 									},
 									"required": [
 										"access",
 										"rules",
-										"staleNodeIds"
+										"staleNodeIds",
+										"revision"
 									]
 								}
 							}
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid rules (BAD_REQUEST)",
 						"content": {
 							"application/json": {
+								"examples": {
+									"duplicate": {
+										"value": {
+											"code": "BAD_REQUEST",
+											"message": "Invalid node rules",
+											"details": {
+												"issues": [
+													{
+														"code": "duplicate_rule_id",
+														"message": "Rule id cn-relay is used more than once",
+														"id": "cn-relay",
+														"at": [
+															"access.0",
+															"rules.2"
+														]
+													}
+												]
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -27953,6 +30604,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The rules were saved by someone else since you read them, a fixed rule being turned off has paid orders waiting, or a fixed rule would switch what a subscription takes while its places are held (RULES_CHANGED, FIXED_RULE_HAS_WAITING, ALLOCATION_IN_USE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28061,12 +30722,6 @@
 											},
 											"trafficUsed": {
 												"type": "number"
-											},
-											"tags": {
-												"type": "array",
-												"items": {
-													"type": "string"
-												}
 											}
 										},
 										"default": {}
@@ -29015,35 +31670,7 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"type": "object",
-								"properties": {
-									"userId": {
-										"type": "string"
-									},
-									"planId": {
-										"type": "string"
-									},
-									"period": {
-										"type": "string",
-										"enum": [
-											"month",
-											"quarter",
-											"half_year",
-											"year"
-										]
-									},
-									"expireAt": {
-										"type": [
-											"string",
-											"null"
-										],
-										"format": "date-time"
-									}
-								},
-								"required": [
-									"userId",
-									"planId"
-								]
+								"$ref": "#/components/schemas/GrantSubscriptionInput"
 							}
 						}
 					}
@@ -29091,6 +31718,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A fixed-allocation plan has no free place for this user; details.reason says why (ALLOCATION_UNAVAILABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29186,6 +31823,18 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40,
+							"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+							"example": "\"3\""
+						},
+						"required": false,
+						"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"requestBody": {
@@ -29288,6 +31937,16 @@
 								}
 							}
 						}
+					},
+					"412": {
+						"description": "If-Match is out of date, or it changed meanwhile (PRECONDITION_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			},
@@ -29305,6 +31964,18 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40,
+							"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+							"example": "\"3\""
+						},
+						"required": false,
+						"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"responses": {
@@ -29361,6 +32032,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "If-Match is out of date (PRECONDITION_FAILED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29545,6 +32226,33 @@
 				"responses": {
 					"200": {
 						"description": "OK",
+						"headers": {
+							"X-Traffic-From": {
+								"schema": {
+									"type": "string",
+									"description": "First calendar date covered (YYYY-MM-DD)"
+								},
+								"required": true,
+								"description": "First calendar date covered (YYYY-MM-DD)"
+							},
+							"X-Traffic-To": {
+								"schema": {
+									"type": "string",
+									"description": "Last calendar date covered: today in the site's time zone"
+								},
+								"required": true,
+								"description": "Last calendar date covered: today in the site's time zone"
+							},
+							"X-Traffic-Time-Zone": {
+								"schema": {
+									"type": "string",
+									"description": "IANA time zone the dates are in",
+									"example": "Asia/Shanghai"
+								},
+								"required": true,
+								"description": "IANA time zone the dates are in"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29596,6 +32304,127 @@
 				}
 			}
 		},
+		"/api/v1/admin/billing/subscriptions/{id}/reassign": {
+			"post": {
+				"tags": [
+					"billing-subscriptions"
+				],
+				"summary": "Move a fixed-allocation subscription to another server or address group",
+				"description": "The target must be a candidate of the plan's fixed rule with a free place, not held by another subscription of the same account (this subscription's own place doesn't count). Works while the rule stops giving new places. If it fails the subscription keeps its place. Nodes follow at their next poll",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"target": {
+										"$ref": "#/components/schemas/AllocationTarget"
+									}
+								},
+								"required": [
+									"target"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"subscription": {
+											"$ref": "#/components/schemas/BillingSubscription"
+										},
+										"previous": {
+											"allOf": [
+												{
+													"$ref": "#/components/schemas/AllocationTarget"
+												},
+												{
+													"type": [
+														"object",
+														"null"
+													]
+												}
+											]
+										}
+									},
+									"required": [
+										"subscription",
+										"previous"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No place on that target, or the plan isn't sold with fixed allocation (ALLOCATION_UNAVAILABLE, NOT_FIXED_PLAN)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/billing/subscriptions/{id}/reset-token": {
 			"post": {
 				"tags": [
@@ -29613,6 +32442,22 @@
 						"in": "path"
 					}
 				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"expectedVersion": {
+										"type": "integer",
+										"description": "The version shown when the user confirmed; a different current version returns 409 SUBSCRIPTION_CHANGED and nothing rotates"
+									}
+								}
+							}
+						}
+					}
+				},
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -29663,6 +32508,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "The subscription changed since it was shown (another reset, say); reload it (SUBSCRIPTION_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -29672,7 +32527,8 @@
 				"tags": [
 					"billing-wallet"
 				],
-				"summary": "Balance and points ledger, newest first",
+				"summary": "Balance, points and commission ledger, newest first",
+				"description": "balance and commission are in minor units of billing.currency (150 is 1.50 in a two-decimal currency); points are whole points (150 is 150 points)",
 				"parameters": [
 					{
 						"schema": {
@@ -29734,6 +32590,29 @@
 						},
 						"required": false,
 						"name": "kind",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\d{20}$",
+							"description": "Exact order or withdrawal number",
+							"example": "20261128000000123456"
+						},
+						"required": false,
+						"description": "Exact order or withdrawal number",
+						"name": "orderId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200,
+							"description": "Exact refId, such as the one a commission transfer returned"
+						},
+						"required": false,
+						"description": "Exact refId, such as the one a commission transfer returned",
+						"name": "refId",
 						"in": "query"
 					}
 				],
@@ -29881,7 +32760,8 @@
 				"tags": [
 					"billing-wallet"
 				],
-				"summary": "Add to or take from a user's balance or points (can't go below zero)",
+				"summary": "Add to or take from a user's balance, points or commission (can't go below zero)",
+				"description": "balance and commission are in minor units of billing.currency (150 is 1.50 in a two-decimal currency); points are whole points (150 is 150 points). Send a requestId to make retries safe: the same requestId returns the entry it already wrote instead of adjusting again",
 				"parameters": [
 					{
 						"schema": {
@@ -29909,12 +32789,20 @@
 									"amount": {
 										"type": "integer",
 										"minimum": -1000000000,
-										"maximum": 1000000000
+										"maximum": 1000000000,
+										"description": "Signed, in the asset's unit: positive adds, negative takes. 150 is 1.50 of balance in a two-decimal currency, or 150 points",
+										"example": 150
 									},
 									"note": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 200
+										"maxLength": 200,
+										"description": "Why; shown to the user in their ledger"
+									},
+									"requestId": {
+										"type": "string",
+										"format": "uuid",
+										"description": "Generate once per adjustment and reuse it on retry (after a timeout, say). A retry with the same values returns the original entry; different values return 409 ADJUST_REQUEST_CONFLICT"
 									}
 								},
 								"required": [
@@ -29939,20 +32827,45 @@
 										},
 										"entry": {
 											"$ref": "#/components/schemas/BillingWalletEntryAdmin"
+										},
+										"replayed": {
+											"type": "boolean",
+											"description": "true when requestId matched an earlier adjustment and nothing changed"
 										}
 									},
 									"required": [
 										"wallet",
-										"entry"
+										"entry",
+										"replayed"
 									]
 								}
 							}
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request, or the adjustment would go below zero (INSUFFICIENT_BALANCE, INSUFFICIENT_POINTS, INSUFFICIENT_COMMISSION)",
 						"content": {
 							"application/json": {
+								"examples": {
+									"balance": {
+										"value": {
+											"code": "INSUFFICIENT_BALANCE",
+											"message": "Not enough balance"
+										}
+									},
+									"points": {
+										"value": {
+											"code": "INSUFFICIENT_POINTS",
+											"message": "Not enough points"
+										}
+									},
+									"commission": {
+										"value": {
+											"code": "INSUFFICIENT_COMMISSION",
+											"message": "Not enough commission"
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -29981,6 +32894,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The account was deleted, or requestId was used for a different adjustment (USER_NOT_FOUND, ADJUST_REQUEST_CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -30019,6 +32942,13 @@
 											"string",
 											"null"
 										]
+									},
+									"expectedLevelOverride": {
+										"type": [
+											"string",
+											"null"
+										],
+										"description": "The levelOverride shown when editing (null: following total paid). If it changed meanwhile, nothing is saved and 409 LEVEL_OVERRIDE_CHANGED returns the current wallet in details"
 									}
 								},
 								"required": [
@@ -30078,6 +33008,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "Someone changed the level meanwhile (LEVEL_OVERRIDE_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -30088,6 +33028,7 @@
 					"billing-orders"
 				],
 				"summary": "List orders, newest first",
+				"description": "Without kind, withdrawals are left out (list them with kind=withdrawal). from and to filter on the creation time as a half-open range [from, to), so an order created exactly at to belongs to the next range. Filters combine with AND",
 				"parameters": [
 					{
 						"schema": {
@@ -30142,6 +33083,20 @@
 					},
 					{
 						"schema": {
+							"type": "string",
+							"enum": [
+								"waiting",
+								"allocated"
+							],
+							"description": "waiting: paid orders waiting for a server; allocated: those that got one"
+						},
+						"required": false,
+						"description": "waiting: paid orders waiting for a server; allocated: those that got one",
+						"name": "delivery",
+						"in": "query"
+					},
+					{
+						"schema": {
 							"type": "string"
 						},
 						"required": false,
@@ -30152,9 +33107,12 @@
 						"schema": {
 							"type": "string",
 							"minLength": 1,
-							"maxLength": 100
+							"maxLength": 100,
+							"description": "Exact order number, exact provider transaction id, or a case-insensitive substring of the buyer's email. Partial order numbers and partial transaction ids don't match",
+							"example": "alice@"
 						},
 						"required": false,
+						"description": "Exact order number, exact provider transaction id, or a case-insensitive substring of the buyer's email. Partial order numbers and partial transaction ids don't match",
 						"name": "q",
 						"in": "query"
 					},
@@ -30169,18 +33127,33 @@
 					{
 						"schema": {
 							"type": "string",
-							"format": "date-time"
+							"maxLength": 64
 						},
 						"required": false,
+						"name": "planId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time",
+							"description": "Created at or after this time (inclusive)",
+							"example": "2026-11-01T00:00:00Z"
+						},
+						"required": false,
+						"description": "Created at or after this time (inclusive)",
 						"name": "from",
 						"in": "query"
 					},
 					{
 						"schema": {
 							"type": "string",
-							"format": "date-time"
+							"format": "date-time",
+							"description": "Created before this time (exclusive)",
+							"example": "2026-11-02T00:00:00Z"
 						},
 						"required": false,
+						"description": "Created before this time (exclusive)",
 						"name": "to",
 						"in": "query"
 					}
@@ -30906,19 +33879,26 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 100
+																		"maximum": 100,
+																		"description": "Percent off the price after the level discount, 1–100"
 																	},
 																	"minimum": {
 																		"type": "integer",
 																		"minimum": 0,
 																		"maximum": 1000000000000,
-																		"default": 0
+																		"default": 0,
+																		"description": "Order amount after the level discount needed to use the code, in minor units of billing.currency; 0 is none"
 																	}
 																},
 																"required": [
 																	"type",
 																	"value"
-																]
+																],
+																"example": {
+																	"type": "percent",
+																	"value": 15,
+																	"minimum": 0
+																}
 															},
 															{
 																"type": "object",
@@ -30932,21 +33912,29 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 1000000000000
+																		"maximum": 1000000000000,
+																		"description": "Amount off in minor units of billing.currency (150 is 1.50 in a two-decimal currency)"
 																	},
 																	"minimum": {
 																		"type": "integer",
 																		"minimum": 0,
 																		"maximum": 1000000000000,
-																		"default": 0
+																		"default": 0,
+																		"description": "Order amount after the level discount needed to use the code, in minor units of billing.currency; 0 is none"
 																	}
 																},
 																"required": [
 																	"type",
 																	"value"
-																]
+																],
+																"example": {
+																	"type": "fixed",
+																	"value": 500,
+																	"minimum": 2000
+																}
 															}
-														]
+														],
+														"description": "Discount codes. After cancellation of an order that used the code, its use is released; revoking the code later doesn't stop already-placed orders from being paid"
 													}
 												},
 												"required": [
@@ -31017,13 +34005,18 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 1000000000000
+																		"maximum": 1000000000000,
+																		"description": "Balance credited, in minor units of billing.currency"
 																	}
 																},
 																"required": [
 																	"type",
 																	"value"
-																]
+																],
+																"example": {
+																	"type": "balance",
+																	"value": 1000
+																}
 															},
 															{
 																"type": "object",
@@ -31037,13 +34030,18 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 1000000000000
+																		"maximum": 1000000000000,
+																		"description": "Points credited (whole points)"
 																	}
 																},
 																"required": [
 																	"type",
 																	"value"
-																]
+																],
+																"example": {
+																	"type": "points",
+																	"value": 150
+																}
 															},
 															{
 																"type": "object",
@@ -31057,13 +34055,18 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 1000000000000
+																		"maximum": 1000000000000,
+																		"description": "Bytes added to the chosen subscription's extra traffic (1 GB = 1,000,000,000); redeeming needs subscriptionId"
 																	}
 																},
 																"required": [
 																	"type",
 																	"value"
-																]
+																],
+																"example": {
+																	"type": "traffic",
+																	"value": 50000000000
+																}
 															},
 															{
 																"type": "object",
@@ -31077,7 +34080,8 @@
 																	"value": {
 																		"type": "integer",
 																		"minimum": 1,
-																		"maximum": 36500
+																		"maximum": 36500,
+																		"description": "Days. Extends the chosen subscription when it's on planId, otherwise opens a new subscription of planId"
 																	},
 																	"planId": {
 																		"type": "string",
@@ -31088,9 +34092,15 @@
 																	"type",
 																	"value",
 																	"planId"
-																]
+																],
+																"example": {
+																	"type": "subscription",
+																	"value": 30,
+																	"planId": "pro"
+																}
 															}
-														]
+														],
+														"description": "Redeem codes. Credited like an admin grant: no paid days, total spent, points or commission"
 													}
 												},
 												"required": [
@@ -31208,6 +34218,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A code with this value already exists (CODE_EXISTS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -31685,7 +34705,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/PaymentProviderAccount"
 									}
 								}
 							}
@@ -31780,7 +34800,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/PaymentProviderAccount"
 								}
 							}
 						}
@@ -31870,7 +34890,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/PaymentProviderAccount"
 									}
 								}
 							}
@@ -31941,7 +34961,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/PaymentProviderAccount"
 								}
 							}
 						}
@@ -32036,7 +35056,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/PaymentProviderAccount"
 								}
 							}
 						}
@@ -32185,24 +35205,35 @@
 						"image/svg+xml": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						},
 						"image/png": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						},
 						"image/webp": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						},
 						"image/x-icon": {
 							"schema": {
 								"type": "string",
+								"maxLength": 262144,
+								"format": "binary"
+							}
+						},
+						"image/vnd.microsoft.icon": {
+							"schema": {
+								"type": "string",
+								"maxLength": 262144,
 								"format": "binary"
 							}
 						}
@@ -32268,6 +35299,27 @@
 						"description": "Not found",
 						"content": {
 							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"413": {
+						"description": "Over the upload limit: 256 KB (262,144 bytes) (FILE_TOO_LARGE)",
+						"content": {
+							"application/json": {
+								"examples": {
+									"tooLarge": {
+										"value": {
+											"code": "FILE_TOO_LARGE",
+											"message": "The image is too large",
+											"details": {
+												"maxBytes": 262144
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -32448,6 +35500,32 @@
 											"type": "number",
 											"exclusiveMinimum": 0
 										}
+									},
+									"overrideChanges": {
+										"type": "object",
+										"additionalProperties": {
+											"type": [
+												"number",
+												"null"
+											],
+											"exclusiveMinimum": 0
+										},
+										"description": "Per-currency changes merged into the manual rates as stored now: a number sets that currency, null removes it, others stay. Two admins editing different currencies both keep their change. Don't send together with overrides",
+										"example": {
+											"USD": 0.14,
+											"EUR": null
+										}
+									},
+									"expectedFallback": {
+										"type": "object",
+										"additionalProperties": {
+											"type": [
+												"number",
+												"null"
+											],
+											"exclusiveMinimum": 0
+										},
+										"description": "With overrideChanges removing a currency: the fetched rate (with markup) shown as what would apply instead, null when none. If it changed meanwhile, nothing is saved and 409 EXCHANGE_FALLBACK_CHANGED returns the current rates"
 									}
 								}
 							}
@@ -32497,6 +35575,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A fetched rate shown as the fallback changed before the manual rate was removed (EXCHANGE_FALLBACK_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32557,6 +35645,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The base currency, quote source or channels changed during the refresh; read the settings and retry (EXCHANGE_SETTINGS_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32769,6 +35867,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "The withdrawal was already paid, rejected or cancelled (WITHDRAWAL_NOT_PENDING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -32847,6 +35955,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The withdrawal was already paid, rejected or cancelled (WITHDRAWAL_NOT_PENDING)",
 						"content": {
 							"application/json": {
 								"schema": {

@@ -209,7 +209,9 @@
 					"name": {
 						"type": "string",
 						"minLength": 1,
-						"maxLength": 64
+						"maxLength": 64,
+						"description": "Unique among outbounds, 1–64 characters after trimming. direct and block are reserved (they're the built-in outbounds)",
+						"example": "hk-socks"
 					},
 					"protocol": {
 						"type": "string",
@@ -236,7 +238,8 @@
 						"type": "integer",
 						"minimum": 0,
 						"maximum": 65535,
-						"default": 0
+						"default": 0,
+						"description": "0–65535; 0 for protocols without an endpoint (direct, block)"
 					},
 					"rules": {
 						"type": "array",
@@ -247,14 +250,34 @@
 							"pattern": "^((full|suffix|domain|keyword|plain|regex|regexp|geosite|geoip|ip|cidr):)?[^\\s]+$"
 						},
 						"maxItems": 10000,
-						"default": []
+						"default": [],
+						"description": "Traffic matching any rule goes out through this outbound. Selectors: domain:, suffix:, keyword:, regex:, geosite:, geoip:, ip:, cidr:, a full domain, port:<n> or port:<n>-<m> (1–65535, n ≤ m), and protocol:bittorrent",
+						"example": [
+							"geosite:netflix",
+							"port:6881-6889",
+							"protocol:bittorrent"
+						]
 					}
 				},
 				"required": [
 					"name",
 					"protocol"
 				],
-				"additionalProperties": {}
+				"additionalProperties": {},
+				"description": "Credential fields (user, username, password, uuid, settings, stream_settings, plugin_opts…) come back as ******** and can be sent back as ******** to keep the stored value, but only for the same outbound id with the same protocol. A new outbound or a changed protocol needs the real values, otherwise 400 with details.codes[\"outbounds.N.<field>\"] = invalid_value. Field errors use paths like outbounds.0.rules.2",
+				"example": {
+					"id": "out-hk",
+					"name": "hk-socks",
+					"protocol": "socks",
+					"address": "203.0.113.10",
+					"port": 1080,
+					"username": "relay",
+					"password": "********",
+					"rules": [
+						"geosite:netflix",
+						"port:6881-6889"
+					]
+				}
 			},
 			"ProxyInbound": {
 				"type": "object",

@@ -52,6 +52,44 @@
 					"message"
 				]
 			},
+			"AccountHoldError": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Error"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"details": {
+								"type": "object",
+								"properties": {
+									"balance": {
+										"type": "integer"
+									},
+									"commission": {
+										"type": "integer"
+									},
+									"subscriptions": {
+										"type": "integer"
+									},
+									"waitingOrders": {
+										"type": "integer"
+									}
+								},
+								"required": [
+									"balance",
+									"commission",
+									"subscriptions",
+									"waitingOrders"
+								]
+							}
+						},
+						"required": [
+							"details"
+						]
+					}
+				]
+			},
 			"MyNotifications": {
 				"type": "array",
 				"items": {
@@ -185,6 +223,32 @@
 							"share"
 						]
 					},
+					"imageVersions": {
+						"type": "object",
+						"properties": {
+							"logo": {
+								"type": [
+									"integer",
+									"null"
+								]
+							},
+							"share": {
+								"type": [
+									"integer",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"logo",
+							"share"
+						],
+						"description": "Changes whenever the image is replaced; load /api/v1/app/logos/site/{image}?v={version}. null when not uploaded",
+						"example": {
+							"logo": 1764316800000,
+							"share": null
+						}
+					},
 					"currency": {
 						"type": "object",
 						"properties": {
@@ -212,6 +276,7 @@
 					"guestTicketsEnabled",
 					"footer",
 					"images",
+					"imageVersions",
 					"currency"
 				]
 			},
@@ -258,6 +323,20 @@
 					"checks"
 				]
 			},
+			"AuthPolicy": {
+				"type": "object",
+				"properties": {
+					"allowSignUp": {
+						"type": "boolean"
+					}
+				},
+				"required": [
+					"allowSignUp"
+				],
+				"example": {
+					"allowSignUp": true
+				}
+			},
 			"AuthProvider": {
 				"type": "object",
 				"properties": {
@@ -292,10 +371,14 @@
 								"type": "boolean"
 							},
 							"minPasswordLength": {
-								"type": "integer"
+								"type": "integer",
+								"minimum": 6,
+								"maximum": 128
 							},
 							"otpLength": {
-								"type": "integer"
+								"type": "integer",
+								"minimum": 4,
+								"maximum": 10
 							}
 						}
 					}
@@ -504,15 +587,31 @@
 					{
 						"type": "object",
 						"properties": {
+							"version": {
+								"type": "string",
+								"description": "Changes with every message, image or status change; send it in If-Match when closing or deleting to act only on the conversation shown",
+								"example": "pending:3:41"
+							},
 							"messages": {
 								"type": "array",
 								"items": {
 									"$ref": "#/components/schemas/TicketMessage"
-								}
+								},
+								"description": "Oldest first"
+							},
+							"olderMessagesCursor": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "uuid",
+								"description": "Pass as before to load the messages before the oldest one returned; null when there are none"
 							}
 						},
 						"required": [
-							"messages"
+							"version",
+							"messages",
+							"olderMessagesCursor"
 						]
 					}
 				]
@@ -819,6 +918,66 @@
 					"email"
 				]
 			},
+			"SubscriptionAllocation": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"ruleId": {
+						"type": "string"
+					},
+					"target": {
+						"$ref": "#/components/schemas/AllocationTarget"
+					},
+					"allocatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"retainedUntil": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When the place is given back if the subscription isn't renewed: 72 hours after it expires. null never expires"
+					}
+				},
+				"required": [
+					"ruleId",
+					"target",
+					"allocatedAt",
+					"retainedUntil"
+				],
+				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans and subscriptions from before fixed allocation"
+			},
+			"AllocationTarget": {
+				"type": "object",
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"landing",
+							"relay"
+						]
+					},
+					"serverId": {
+						"type": "integer"
+					},
+					"groupId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "null: the whole server"
+					}
+				},
+				"required": [
+					"kind",
+					"serverId",
+					"groupId"
+				]
+			},
 			"BillingSubscription": {
 				"type": "object",
 				"properties": {
@@ -907,6 +1066,19 @@
 							"none"
 						]
 					},
+					"nextResetAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When the daily job (UTC 00:00) will next zero usage and start a new period: the first run at or after the period boundary. null for resetMode none, inactive subscriptions and ones that expire first. A manual reset by an admin happens immediately instead"
+					},
+					"carryOverBytes": {
+						"type": "integer",
+						"description": "Extra bytes the next automatic reset would keep at current usage: usage over the period limit is taken from extraBytes first. Equals extraBytes when nextResetAt is null or the limit is unlimited; a manual reset keeps all of extraBytes",
+						"example": 7450000001
+					},
 					"autoRenew": {
 						"type": "boolean"
 					},
@@ -927,6 +1099,13 @@
 						"items": {
 							"type": "string"
 						}
+					},
+					"version": {
+						"type": "integer",
+						"description": "Goes up with every change; send it in If-Match on PATCH and DELETE, or as expectedVersion when resetting the token"
+					},
+					"allocation": {
+						"$ref": "#/components/schemas/SubscriptionAllocation"
 					},
 					"createdAt": {
 						"type": "string",
@@ -957,10 +1136,14 @@
 					"speedLimit",
 					"deviceLimit",
 					"resetMode",
+					"nextResetAt",
+					"carryOverBytes",
 					"autoRenew",
 					"onlineDevices",
 					"url",
 					"urls",
+					"version",
+					"allocation",
 					"createdAt",
 					"updatedAt"
 				]
@@ -1087,13 +1270,16 @@
 					"type": "object",
 					"properties": {
 						"day": {
-							"type": "string"
+							"type": "string",
+							"description": "Calendar date in the site's time zone (YYYY-MM-DD)"
 						},
 						"upload": {
-							"type": "number"
+							"type": "integer",
+							"description": "Bytes, after ratios"
 						},
 						"download": {
-							"type": "number"
+							"type": "integer",
+							"description": "Bytes, after ratios"
 						}
 					},
 					"required": [
@@ -1101,7 +1287,8 @@
 						"upload",
 						"download"
 					]
-				}
+				},
+				"description": "Days with reported traffic, oldest first. A day without an entry had nothing reported; an entry can still be 0 bytes"
 			},
 			"BillingWallet": {
 				"type": "object",
@@ -1138,6 +1325,39 @@
 					},
 					"nextLevel": {
 						"$ref": "#/components/schemas/BillingLevel"
+					},
+					"referral": {
+						"type": "object",
+						"properties": {
+							"enabled": {
+								"type": "boolean",
+								"description": "Referrals on site-wide: new bindings and commission"
+							},
+							"commissionPercent": {
+								"type": "number",
+								"description": "Percent of what invitees pay that this account earns when referrals are on"
+							},
+							"source": {
+								"type": "string",
+								"enum": [
+									"personal",
+									"level",
+									"default"
+								],
+								"description": "Where commissionPercent comes from: a personal rate an admin set, the level's rate, or the site default"
+							}
+						},
+						"required": [
+							"enabled",
+							"commissionPercent",
+							"source"
+						],
+						"description": "Read-only referral terms; reading them doesn't issue an invite code (GET /billing/referral does)",
+						"example": {
+							"enabled": true,
+							"commissionPercent": 14,
+							"source": "personal"
+						}
 					}
 				},
 				"required": [
@@ -1150,7 +1370,8 @@
 					"paidDays",
 					"level",
 					"levelOverride",
-					"nextLevel"
+					"nextLevel",
+					"referral"
 				]
 			},
 			"BillingLevel": {
@@ -1201,13 +1422,16 @@
 							"balance",
 							"points",
 							"commission"
-						]
+						],
+						"description": "balance and commission are in minor units of billing.currency (150 is 1.50 in a two-decimal currency); points are whole points (150 is 150 points)"
 					},
 					"amount": {
-						"type": "integer"
+						"type": "integer",
+						"description": "Signed change, in the asset's unit"
 					},
 					"after": {
-						"type": "integer"
+						"type": "integer",
+						"description": "The asset's total right after this entry"
 					},
 					"kind": {
 						"type": "string",
@@ -1247,7 +1471,30 @@
 					"refId",
 					"note",
 					"createdAt"
-				]
+				],
+				"example": {
+					"id": 812,
+					"asset": "balance",
+					"amount": 150,
+					"after": 4150,
+					"kind": "adjust",
+					"refId": "3f8e2c1a-6b0d-4c4e-9a57-0d2e8b1f6c3a",
+					"note": "Compensation for the outage on Nov 2",
+					"createdAt": "2026-11-28T09:15:00.000Z"
+				}
+			},
+			"AllocationReason": {
+				"type": [
+					"string",
+					"null"
+				],
+				"enum": [
+					"full",
+					"no_candidates",
+					"account_exhausted",
+					null
+				],
+				"description": "full: every candidate is full (a limit of 0 pauses one); no_candidates: no server the rule picks serves the plan's nodes; account_exhausted: the account already holds every candidate"
 			},
 			"BillingOrderQuote": {
 				"type": "object",
@@ -1460,11 +1707,71 @@
 									"refunded"
 								]
 							},
+							"delivery": {
+								"type": [
+									"string",
+									"null"
+								],
+								"enum": [
+									"waiting",
+									"allocated",
+									null
+								],
+								"description": "Fixed-allocation plans: waiting (paid, no free server yet: don't pay again; it opens by itself and its term starts then) or allocated. null for orders that need no place. status stays completed while waiting"
+							},
+							"deliveryReason": {
+								"allOf": [
+									{
+										"$ref": "#/components/schemas/AllocationReason"
+									},
+									{
+										"description": "Why a waiting order has no place yet"
+									}
+								]
+							},
 							"planName": {
 								"type": [
 									"string",
 									"null"
 								]
+							},
+							"planTerms": {
+								"type": [
+									"object",
+									"null"
+								],
+								"properties": {
+									"trafficBytes": {
+										"type": [
+											"integer",
+											"null"
+										],
+										"description": "Bytes per traffic period (null is unlimited); for traffic packs, the bytes added once"
+									},
+									"resetMode": {
+										"type": "string",
+										"description": "How the traffic period starts over, copied to the subscription"
+									},
+									"speedLimit": {
+										"type": "integer"
+									},
+									"deviceLimit": {
+										"type": "integer"
+									}
+								},
+								"required": [
+									"trafficBytes",
+									"resetMode",
+									"speedLimit",
+									"deviceLimit"
+								],
+								"description": "The plan's terms as when ordered, kept even after the plan or subscription changes. A yearly price still gives trafficBytes per period. null for top-ups",
+								"example": {
+									"trafficBytes": 100000000000,
+									"resetMode": "purchase_day",
+									"speedLimit": 0,
+									"deviceLimit": 3
+								}
 							},
 							"paidAmount": {
 								"type": "integer"
@@ -1483,7 +1790,8 @@
 							},
 							"expiresAt": {
 								"type": "string",
-								"format": "date-time"
+								"format": "date-time",
+								"description": "Payment deadline: an unpaid order is cancelled after it. Not the subscription's expiry (see the subscription)"
 							},
 							"paidAt": {
 								"type": [
@@ -1504,7 +1812,10 @@
 						"required": [
 							"id",
 							"status",
+							"delivery",
+							"deliveryReason",
 							"planName",
+							"planTerms",
 							"paidAmount",
 							"pointsEarned",
 							"paidDays",
@@ -1782,6 +2093,18 @@
 							"null"
 						],
 						"format": "date-time"
+					},
+					"cancelledBy": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"user",
+							"admin",
+							null
+						],
+						"description": "For cancelled withdrawals: user (withdrawn by the user) or admin (rejected); null when it isn't cancelled, or was cancelled before this was recorded. Either way the commission went back"
 					}
 				},
 				"required": [
@@ -1793,8 +2116,24 @@
 					"account",
 					"note",
 					"createdAt",
-					"processedAt"
-				]
+					"processedAt",
+					"cancelledBy"
+				],
+				"example": {
+					"id": "20261128000000123456",
+					"currency": "CNY",
+					"amount": 5000,
+					"status": "cancelled",
+					"method": {
+						"id": "alipay",
+						"name": "Alipay"
+					},
+					"account": "user@example.com",
+					"note": null,
+					"createdAt": "2026-11-27T10:00:00.000Z",
+					"processedAt": "2026-11-28T09:00:00.000Z",
+					"cancelledBy": "admin"
+				}
 			}
 		},
 		"parameters": {}
@@ -1923,6 +2262,16 @@
 							"application/json": {
 								"schema": {
 									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Balance, commission, a paid usable subscription or a pending order remains (ACCOUNT_HAS_BILLING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AccountHoldError"
 								}
 							}
 						}
@@ -2149,6 +2498,7 @@
 					"me"
 				],
 				"summary": "Turn notifications on or off (only the keys sent change)",
+				"description": "Send only the keys to change, from GET /me/notifications. Changes merge into what is stored in one write, so two devices changing different keys at the same time both keep their change. A key that can't be turned off returns 400 with details.fields.<key>",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -2156,6 +2506,10 @@
 								"type": "object",
 								"additionalProperties": {
 									"type": "boolean"
+								},
+								"example": {
+									"billing.expiring": false,
+									"content.announcement": false
 								}
 							}
 						}
@@ -2173,9 +2527,22 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Unknown or required notification keys (BAD_REQUEST)",
 						"content": {
 							"application/json": {
+								"examples": {
+									"notAllowed": {
+										"value": {
+											"code": "BAD_REQUEST",
+											"message": "These notifications can't be turned off",
+											"details": {
+												"fields": {
+													"security.password_changed": "Not a notification you can turn off"
+												}
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -2306,6 +2673,27 @@
 				}
 			}
 		},
+		"/api/v1/app/auth-settings/policy": {
+			"get": {
+				"tags": [
+					"auth-settings"
+				],
+				"summary": "Site-wide sign-in policy (public)",
+				"description": "allowSignUp is the site-wide switch: when false no method creates accounts, including first sign-ins through a third-party provider, even while email and password sign-in itself is disabled",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AuthPolicy"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/app/auth-settings/providers": {
 			"get": {
 				"tags": [
@@ -2421,6 +2809,21 @@
 						},
 						"required": false,
 						"name": "category",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"full",
+								"summary"
+							],
+							"default": "full",
+							"description": "summary leaves out body (returned as an empty string) for lists that only show titles; q still searches the body. Read one item for its body"
+						},
+						"required": false,
+						"description": "summary leaves out body (returned as an empty string) for lists that only show titles; q still searches the body. Read one item for its body",
+						"name": "view",
 						"in": "query"
 					}
 				],
@@ -2599,6 +3002,17 @@
 						"required": false,
 						"name": "status",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 400,
+							"description": "nextCursor from the previous page: continues after its last ticket within the same snapshot (page is ignored), so tickets updated meanwhile are neither repeated nor shifted; newerSinceSnapshot counts them. Keep the other filters the same"
+						},
+						"required": false,
+						"description": "nextCursor from the previous page: continues after its last ticket within the same snapshot (page is ignored), so tickets updated meanwhile are neither repeated nor shifted; newerSinceSnapshot counts them. Keep the other filters the same",
+						"name": "cursor",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -2636,11 +3050,24 @@
 										},
 										"total": {
 											"type": "integer"
+										},
+										"nextCursor": {
+											"type": [
+												"string",
+												"null"
+											],
+											"description": "Pass as cursor for the next page; null on the last page"
+										},
+										"newerSinceSnapshot": {
+											"type": "integer",
+											"description": "Tickets matching the filters updated after this browse began (left out of later pages); refresh to see them"
 										}
 									},
 									"required": [
 										"items",
-										"total"
+										"total",
+										"nextCursor",
+										"newerSinceSnapshot"
 									]
 								}
 							}
@@ -2703,12 +3130,18 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									},
 									"subject": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 200
+										"maxLength": 200,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–200 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "Can't connect"
 									}
 								},
 								"required": [
@@ -2797,6 +3230,29 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200,
+							"description": "Return only the latest this many messages (default: all, or 50 with before)"
+						},
+						"required": false,
+						"description": "Return only the latest this many messages (default: all, or 50 with before)",
+						"name": "messages",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"description": "olderMessagesCursor from a previous response: messages before that one"
+						},
+						"required": false,
+						"description": "olderMessagesCursor from a previous response: messages before that one",
+						"name": "before",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -2880,7 +3336,10 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									}
 								},
 								"required": [
@@ -2970,6 +3429,17 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 80,
+							"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version"
+						},
+						"required": false,
+						"description": "The record's version as read. On mismatch nothing changes and 412 PRECONDITION_FAILED returns the current version in details.version",
+						"name": "if-match",
+						"in": "header"
 					}
 				],
 				"responses": {
@@ -3015,6 +3485,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "The conversation changed (PRECONDITION_FAILED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3246,7 +3726,7 @@
 					"tickets"
 				],
 				"summary": "Start a guest conversation with a contact email",
-				"description": "Send the captcha token in x-captcha-response when ticket_submit is active",
+				"description": "Send the captcha token in x-captcha-response when ticket_submit is active. The ticket opens as pending (awaiting staff) right away; there is no verification email. The returned token is the guest's private link: keep it and read replies with GET /tickets/guest/{token}. Staff replies also email that link to the contact address (not to phone placeholder addresses)",
 				"requestBody": {
 					"required": true,
 					"content": {
@@ -3257,12 +3737,18 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									},
 									"subject": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 200
+										"maxLength": 200,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–200 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "Can't connect"
 									},
 									"email": {
 										"type": "string",
@@ -3280,7 +3766,7 @@
 				},
 				"responses": {
 					"201": {
-						"description": "OK",
+						"description": "Created as pending; token opens the conversation",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3300,7 +3786,11 @@
 									"required": [
 										"ok",
 										"token"
-									]
+									],
+									"example": {
+										"ok": true,
+										"token": "9f2c6a0d4be14c7a8e3b51d27f6a0c9e4d1b7a3c5e8f20a6b9d4c1e7f3a5b2c8"
+									}
 								}
 							}
 						}
@@ -3346,7 +3836,17 @@
 						}
 					},
 					"429": {
-						"description": "Too many submissions",
+						"description": "Too many submissions from this address or email (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3363,7 +3863,8 @@
 				"tags": [
 					"tickets"
 				],
-				"summary": "Verify and open a guest ticket",
+				"summary": "Open a guest ticket",
+				"description": "New guest tickets are already pending. Tickets created before guest verification was removed may still be unverified: opening one with its emailed link moves it to pending, and only then is it shown to staff",
 				"parameters": [
 					{
 						"schema": {
@@ -3373,6 +3874,29 @@
 						"required": true,
 						"name": "token",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 200,
+							"description": "Return only the latest this many messages (default: all, or 50 with before)"
+						},
+						"required": false,
+						"description": "Return only the latest this many messages (default: all, or 50 with before)",
+						"name": "messages",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid",
+							"description": "olderMessagesCursor from a previous response: messages before that one"
+						},
+						"required": false,
+						"description": "olderMessagesCursor from a previous response: messages before that one",
+						"name": "before",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -3439,7 +3963,7 @@
 				"tags": [
 					"tickets"
 				],
-				"summary": "Send an image to a verified guest ticket",
+				"summary": "Send an image to a guest ticket",
 				"parameters": [
 					{
 						"schema": {
@@ -3560,7 +4084,7 @@
 				"tags": [
 					"tickets"
 				],
-				"summary": "View an image in a verified guest ticket",
+				"summary": "View an image in a guest ticket",
 				"parameters": [
 					{
 						"schema": {
@@ -3653,7 +4177,7 @@
 				"tags": [
 					"tickets"
 				],
-				"summary": "Follow up on a verified guest ticket",
+				"summary": "Follow up on a guest ticket",
 				"parameters": [
 					{
 						"schema": {
@@ -3675,7 +4199,10 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									}
 								},
 								"required": [
@@ -3777,7 +4304,10 @@
 									"body": {
 										"type": "string",
 										"minLength": 1,
-										"maxLength": 10000
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
 									}
 								},
 								"required": [
@@ -3840,6 +4370,20 @@
 					"telegram"
 				],
 				"summary": "Receive Telegram webhook updates",
+				"description": "Called by Telegram only. The registration job sets the secret token, and Telegram sends it in X-Telegram-Bot-Api-Secret-Token on every update",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"description": "Secret token set when the webhook was registered",
+							"example": "<secret>"
+						},
+						"required": false,
+						"description": "Secret token set when the webhook was registered",
+						"name": "x-telegram-bot-api-secret-token",
+						"in": "header"
+					}
+				],
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -4122,7 +4666,7 @@
 						}
 					},
 					"403": {
-						"description": "Permission denied",
+						"description": "The secret token is missing or doesn't match (INVALID_TELEGRAM_SECRET)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -4150,7 +4694,7 @@
 					"logos"
 				],
 				"summary": "The site's logo or link-preview image",
-				"description": "Whether each is uploaded is in GET /api/v1/app/site",
+				"description": "Whether each is uploaded, and its version, are in GET /api/v1/app/site. With ?v=<imageVersions.image> the response can be cached for good, since a replaced image gets a new version; without it browsers revalidate after 5 minutes",
 				"parameters": [
 					{
 						"schema": {
@@ -4163,6 +4707,15 @@
 						"required": true,
 						"name": "image",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 20
+						},
+						"required": false,
+						"name": "v",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -5339,6 +5892,22 @@
 						"in": "path"
 					}
 				],
+				"requestBody": {
+					"required": false,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"expectedVersion": {
+										"type": "integer",
+										"description": "The version shown when the user confirmed; a different current version returns 409 SUBSCRIPTION_CHANGED and nothing rotates"
+									}
+								}
+							}
+						}
+					}
+				},
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -5382,6 +5951,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The subscription changed since it was shown (another reset, say); reload it (SUBSCRIPTION_CHANGED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5495,6 +6074,33 @@
 				"responses": {
 					"200": {
 						"description": "OK",
+						"headers": {
+							"X-Traffic-From": {
+								"schema": {
+									"type": "string",
+									"description": "First calendar date covered (YYYY-MM-DD)"
+								},
+								"required": true,
+								"description": "First calendar date covered (YYYY-MM-DD)"
+							},
+							"X-Traffic-To": {
+								"schema": {
+									"type": "string",
+									"description": "Last calendar date covered: today in the site's time zone"
+								},
+								"required": true,
+								"description": "Last calendar date covered: today in the site's time zone"
+							},
+							"X-Traffic-Time-Zone": {
+								"schema": {
+									"type": "string",
+									"description": "IANA time zone the dates are in",
+									"example": "Asia/Shanghai"
+								},
+								"required": true,
+								"description": "IANA time zone the dates are in"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5611,7 +6217,8 @@
 				"tags": [
 					"billing-wallet"
 				],
-				"summary": "My balance and points ledger, newest first",
+				"summary": "My balance, points and commission ledger, newest first",
+				"description": "balance and commission are in minor units of billing.currency (150 is 1.50 in a two-decimal currency); points are whole points (150 is 150 points)",
 				"parameters": [
 					{
 						"schema": {
@@ -5645,6 +6252,29 @@
 						},
 						"required": false,
 						"name": "asset",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"pattern": "^\\d{20}$",
+							"description": "Exact order or withdrawal number",
+							"example": "20261128000000123456"
+						},
+						"required": false,
+						"description": "Exact order or withdrawal number",
+						"name": "orderId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200,
+							"description": "Exact refId, such as the one a commission transfer returned"
+						},
+						"required": false,
+						"description": "Exact refId, such as the one a commission transfer returned",
+						"name": "refId",
 						"in": "query"
 					}
 				],
@@ -5738,7 +6368,42 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/BillingOrderQuote"
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/BillingOrderQuote"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"delivery": {
+													"type": [
+														"object",
+														"null"
+													],
+													"properties": {
+														"expected": {
+															"type": "string",
+															"enum": [
+																"immediate",
+																"waiting"
+															]
+														},
+														"reason": {
+															"$ref": "#/components/schemas/AllocationReason"
+														}
+													},
+													"required": [
+														"expected",
+														"reason"
+													],
+													"description": "Fixed-allocation plans: whether a server is free right now (immediate) or the order would wait after payment. A snapshot: nothing is held before payment, so a free place can be gone when the payment arrives. The term starts when it opens. null for plans that need no place"
+												}
+											},
+											"required": [
+												"delivery"
+											]
+										}
+									]
 								}
 							}
 						}
@@ -5869,6 +6534,7 @@
 					"billing-orders"
 				],
 				"summary": "My orders, newest first",
+				"description": "Without kind, withdrawals are left out; list them with kind=withdrawal",
 				"parameters": [
 					{
 						"schema": {
@@ -5919,6 +6585,20 @@
 						},
 						"required": false,
 						"name": "kind",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"waiting",
+								"allocated"
+							],
+							"description": "waiting: paid orders waiting for a server; allocated: those that got one"
+						},
+						"required": false,
+						"description": "waiting: paid orders waiting for a server; allocated: those that got one",
+						"name": "delivery",
 						"in": "query"
 					}
 				],
@@ -6154,7 +6834,8 @@
 									},
 									"subscriptionId": {
 										"type": "integer",
-										"exclusiveMinimum": 0
+										"exclusiveMinimum": 0,
+										"description": "One of your subscriptions. Required for traffic codes (400 REDEEM_SUBSCRIPTION_REQUIRED without it). For subscription-day codes, extends it when it's on the code's plan; omit to open a new subscription. For balance and points codes, only used to check the code's plan restriction"
 									}
 								},
 								"required": [
@@ -6196,13 +6877,18 @@
 														"value": {
 															"type": "integer",
 															"minimum": 1,
-															"maximum": 1000000000000
+															"maximum": 1000000000000,
+															"description": "Balance credited, in minor units of billing.currency"
 														}
 													},
 													"required": [
 														"type",
 														"value"
-													]
+													],
+													"example": {
+														"type": "balance",
+														"value": 1000
+													}
 												},
 												{
 													"type": "object",
@@ -6216,13 +6902,18 @@
 														"value": {
 															"type": "integer",
 															"minimum": 1,
-															"maximum": 1000000000000
+															"maximum": 1000000000000,
+															"description": "Points credited (whole points)"
 														}
 													},
 													"required": [
 														"type",
 														"value"
-													]
+													],
+													"example": {
+														"type": "points",
+														"value": 150
+													}
 												},
 												{
 													"type": "object",
@@ -6236,13 +6927,18 @@
 														"value": {
 															"type": "integer",
 															"minimum": 1,
-															"maximum": 1000000000000
+															"maximum": 1000000000000,
+															"description": "Bytes added to the chosen subscription's extra traffic (1 GB = 1,000,000,000); redeeming needs subscriptionId"
 														}
 													},
 													"required": [
 														"type",
 														"value"
-													]
+													],
+													"example": {
+														"type": "traffic",
+														"value": 50000000000
+													}
 												},
 												{
 													"type": "object",
@@ -6256,7 +6952,8 @@
 														"value": {
 															"type": "integer",
 															"minimum": 1,
-															"maximum": 36500
+															"maximum": 36500,
+															"description": "Days. Extends the chosen subscription when it's on planId, otherwise opens a new subscription of planId"
 														},
 														"planId": {
 															"type": "string",
@@ -6267,9 +6964,15 @@
 														"type",
 														"value",
 														"planId"
-													]
+													],
+													"example": {
+														"type": "subscription",
+														"value": 30,
+														"planId": "pro"
+													}
 												}
-											]
+											],
+											"description": "Redeem codes. Credited like an admin grant: no paid days, total spent, points or commission"
 										}
 									},
 									"required": [
@@ -6282,9 +6985,38 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request, captcha or missing subscription (REDEEM_SUBSCRIPTION_REQUIRED, CAPTCHA_FAILED, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
+								"examples": {
+									"subscriptionRequired": {
+										"value": {
+											"code": "REDEEM_SUBSCRIPTION_REQUIRED",
+											"message": "Choose a subscription"
+										}
+									},
+									"captcha": {
+										"value": {
+											"code": "CAPTCHA_FAILED",
+											"message": "Captcha verification failed"
+										}
+									},
+									"validation": {
+										"value": {
+											"code": "VALIDATION_ERROR",
+											"message": "Validation failed",
+											"details": {
+												"properties": {
+													"requestId": {
+														"errors": [
+															"Invalid UUID"
+														]
+													}
+												}
+											}
+										}
+									}
+								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -6313,6 +7045,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The code can no longer be redeemed, or the request ID was used for a different redemption (CODE_UNAVAILABLE, REDEEM_REQUEST_CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6418,7 +7160,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request, or this channel can't take the order now: disabled, missing an exchange rate, or charging in a different currency than the price locked on the order (VALIDATION_ERROR, CHANNEL_UNAVAILABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6449,6 +7191,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The order was paid, cancelled or expired in the meantime (ORDER_NOT_PENDING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6688,6 +7440,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "You already have an inviter (ALREADY_INVITED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -6796,6 +7558,7 @@
 					"billing-referral"
 				],
 				"summary": "Move commission to my balance (any time, including commission still on hold)",
+				"description": "amount is in minor units of the billing currency. Send a requestId to make retries safe: the same requestId and amount return the original transfer; a different amount returns 409 TRANSFER_REQUEST_CONFLICT. Both ledger entries carry refId (find them with GET /billing/wallet/entries?refId=)",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -6806,6 +7569,11 @@
 										"type": "integer",
 										"minimum": 1,
 										"maximum": 1000000000
+									},
+									"requestId": {
+										"type": "string",
+										"format": "uuid",
+										"description": "Generate once per transfer and reuse it on retry"
 									}
 								},
 								"required": [
@@ -6828,10 +7596,20 @@
 											"enum": [
 												true
 											]
+										},
+										"refId": {
+											"type": "string",
+											"description": "refId of the commission and balance entries"
+										},
+										"replayed": {
+											"type": "boolean",
+											"description": "true when requestId matched an earlier transfer and nothing moved"
 										}
 									},
 									"required": [
-										"ok"
+										"ok",
+										"refId",
+										"replayed"
 									]
 								}
 							}
@@ -6869,6 +7647,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "requestId was already used for a different transfer (TRANSFER_REQUEST_CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -7061,6 +7849,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "A withdrawal is already waiting for review (WITHDRAWAL_PENDING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -7124,6 +7922,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The withdrawal was already paid, rejected or cancelled (WITHDRAWAL_NOT_PENDING)",
 						"content": {
 							"application/json": {
 								"schema": {
