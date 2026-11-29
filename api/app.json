@@ -7,6 +7,74 @@
 	},
 	"components": {
 		"schemas": {
+			"PersonalDataExport": {
+				"type": "object",
+				"properties": {
+					"profile": {
+						"type": "object",
+						"additionalProperties": {}
+					},
+					"subscriptions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": {}
+						}
+					},
+					"orders": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": {}
+						}
+					},
+					"ledger": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": {}
+						}
+					},
+					"tickets": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": {}
+						}
+					},
+					"sessions": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"additionalProperties": {}
+						}
+					}
+				},
+				"required": [
+					"profile",
+					"subscriptions",
+					"orders",
+					"ledger",
+					"tickets",
+					"sessions"
+				]
+			},
+			"Error": {
+				"type": "object",
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"message": {
+						"type": "string"
+					},
+					"details": {}
+				},
+				"required": [
+					"code",
+					"message"
+				]
+			},
 			"User": {
 				"type": "object",
 				"properties": {
@@ -34,22 +102,6 @@
 					"name",
 					"email",
 					"emailVerified"
-				]
-			},
-			"Error": {
-				"type": "object",
-				"properties": {
-					"code": {
-						"type": "string"
-					},
-					"message": {
-						"type": "string"
-					},
-					"details": {}
-				},
-				"required": [
-					"code",
-					"message"
 				]
 			},
 			"AccountHoldError": {
@@ -142,6 +194,49 @@
 					"guestTicketsEnabled": {
 						"type": "boolean"
 					},
+					"publicUrl": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "uri"
+					},
+					"trial": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"days": {
+								"type": "integer"
+							},
+							"planName": {
+								"type": "string"
+							},
+							"trafficBytes": {
+								"type": [
+									"integer",
+									"null"
+								]
+							},
+							"deviceLimit": {
+								"type": "integer"
+							},
+							"requiresVerification": {
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"days",
+							"planName",
+							"trafficBytes",
+							"deviceLimit",
+							"requiresVerification"
+						]
+					},
+					"hasMemberDiscount": {
+						"type": "boolean"
+					},
 					"footer": {
 						"type": "object",
 						"properties": {
@@ -170,6 +265,10 @@
 										"format": "uuid"
 									},
 									"privacy": {
+										"type": "string",
+										"format": "uuid"
+									},
+									"refund": {
 										"type": "string",
 										"format": "uuid"
 									}
@@ -274,6 +373,9 @@
 					"description",
 					"defaultLocale",
 					"guestTicketsEnabled",
+					"publicUrl",
+					"trial",
+					"hasMemberDiscount",
 					"footer",
 					"images",
 					"imageVersions",
@@ -283,6 +385,12 @@
 			"Health": {
 				"type": "object",
 				"properties": {
+					"version": {
+						"type": "string"
+					},
+					"contract": {
+						"type": "string"
+					},
 					"status": {
 						"type": "string",
 						"enum": [
@@ -319,6 +427,8 @@
 					}
 				},
 				"required": [
+					"version",
+					"contract",
 					"status",
 					"checks"
 				]
@@ -485,6 +595,7 @@
 							"acceptableUse",
 							"serviceAgreement",
 							"privacy",
+							"refund",
 							null
 						]
 					},
@@ -824,6 +935,9 @@
 						},
 						"maxItems": 32
 					},
+					"featured": {
+						"type": "boolean"
+					},
 					"soldOut": {
 						"type": "boolean"
 					}
@@ -839,6 +953,7 @@
 					"deviceLimit",
 					"resetMode",
 					"tags",
+					"featured",
 					"soldOut"
 				]
 			},
@@ -1006,6 +1121,9 @@
 					"usable": {
 						"type": "boolean"
 					},
+					"userBanned": {
+						"type": "boolean"
+					},
 					"trial": {
 						"type": "boolean"
 					},
@@ -1117,6 +1235,7 @@
 					"planName",
 					"status",
 					"usable",
+					"userBanned",
 					"trial",
 					"startAt",
 					"expireAt",
@@ -1283,6 +1402,42 @@
 				},
 				"description": "Days with reported traffic, oldest first. A day without an entry had nothing reported; an entry can still be 0 bytes"
 			},
+			"BillingLevel": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"minSpent": {
+						"type": [
+							"integer",
+							"null"
+						]
+					},
+					"minDays": {
+						"type": [
+							"integer",
+							"null"
+						]
+					},
+					"discountPercent": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"minSpent",
+					"minDays",
+					"discountPercent"
+				]
+			},
 			"BillingWallet": {
 				"type": "object",
 				"properties": {
@@ -1365,42 +1520,6 @@
 					"levelOverride",
 					"nextLevel",
 					"referral"
-				]
-			},
-			"BillingLevel": {
-				"type": [
-					"object",
-					"null"
-				],
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"minSpent": {
-						"type": [
-							"integer",
-							"null"
-						]
-					},
-					"minDays": {
-						"type": [
-							"integer",
-							"null"
-						]
-					},
-					"discountPercent": {
-						"type": "integer"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"minSpent",
-					"minDays",
-					"discountPercent"
 				]
 			},
 			"BillingWalletEntry": {
@@ -1623,6 +1742,9 @@
 					"useBalance": {
 						"type": "boolean",
 						"default": true
+					},
+					"autoRenew": {
+						"type": "boolean"
 					},
 					"code": {
 						"type": "string",
@@ -2132,6 +2254,66 @@
 		"parameters": {}
 	},
 	"paths": {
+		"/api/v1/app/me/export": {
+			"get": {
+				"tags": [
+					"me"
+				],
+				"summary": "Export my personal data",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/PersonalDataExport"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/app/me": {
 			"get": {
 				"tags": [
@@ -2575,6 +2757,141 @@
 				}
 			}
 		},
+		"/api/v1/app/downloads/clients": {
+			"get": {
+				"tags": [
+					"downloads"
+				],
+				"summary": "List client downloads",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"clients": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"pattern": "^[a-z0-9_-]{1,64}$"
+													},
+													"platform": {
+														"type": "string",
+														"enum": [
+															"windows",
+															"macos",
+															"linux",
+															"android",
+															"ios",
+															"openwrt"
+														]
+													},
+													"name": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 100
+													},
+													"version": {
+														"type": "string",
+														"maxLength": 64
+													},
+													"url": {
+														"type": "string",
+														"format": "uri"
+													},
+													"store": {
+														"type": "object",
+														"properties": {
+															"kind": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 64
+															},
+															"url": {
+																"type": "string",
+																"format": "uri"
+															}
+														},
+														"required": [
+															"kind",
+															"url"
+														]
+													},
+													"supportsAppFetch": {
+														"type": "boolean"
+													},
+													"recommended": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"id",
+													"platform",
+													"name",
+													"version",
+													"url",
+													"supportsAppFetch",
+													"recommended"
+												]
+											},
+											"maxItems": 100
+										}
+									},
+									"required": [
+										"clients"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/app/site": {
 			"get": {
 				"tags": [
@@ -2778,7 +3095,8 @@
 								"terms",
 								"acceptableUse",
 								"serviceAgreement",
-								"privacy"
+								"privacy",
+								"refund"
 							]
 						},
 						"required": false,
@@ -3032,10 +3350,38 @@
 																	"null"
 																],
 																"format": "uuid"
+															},
+															"lastMessage": {
+																"type": [
+																	"object",
+																	"null"
+																],
+																"properties": {
+																	"role": {
+																		"type": "string",
+																		"enum": [
+																			"requester",
+																			"staff"
+																		]
+																	},
+																	"preview": {
+																		"type": "string"
+																	},
+																	"createdAt": {
+																		"type": "string",
+																		"format": "date-time"
+																	}
+																},
+																"required": [
+																	"role",
+																	"preview",
+																	"createdAt"
+																]
 															}
 														},
 														"required": [
-															"latestStaffReplyId"
+															"latestStaffReplyId",
+															"lastMessage"
 														]
 													}
 												]
@@ -3135,6 +3481,15 @@
 										"pattern": "\\S",
 										"description": "Trimmed, then 1–200 Unicode code points (not UTF-16 code units); blank text is rejected",
 										"example": "Can't connect"
+									},
+									"orderId": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 80
+									},
+									"subscriptionId": {
+										"type": "integer",
+										"exclusiveMinimum": 0
 									}
 								},
 								"required": [
@@ -5065,6 +5420,97 @@
 				}
 			}
 		},
+		"/api/v1/app/proxy/overview": {
+			"get": {
+				"tags": [
+					"proxy"
+				],
+				"summary": "Get the public node overview",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"regions": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"name": {
+														"type": "string"
+													},
+													"count": {
+														"type": "integer"
+													}
+												},
+												"required": [
+													"name",
+													"count"
+												]
+											}
+										},
+										"protocolCount": {
+											"type": "integer"
+										},
+										"nodeCount": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"regions",
+										"protocolCount",
+										"nodeCount"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/app/proxy/subscriptions/rulesets/{id}/{format}": {
 			"get": {
 				"tags": [
@@ -6157,7 +6603,41 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/BillingWallet"
+									"allOf": [
+										{
+											"$ref": "#/components/schemas/BillingWallet"
+										},
+										{
+											"type": "object",
+											"properties": {
+												"pointsRules": {
+													"type": "object",
+													"properties": {
+														"earnPerUnit": {
+															"type": "number"
+														},
+														"maxRatio": {
+															"type": "number"
+														}
+													},
+													"required": [
+														"earnPerUnit",
+														"maxRatio"
+													]
+												},
+												"levels": {
+													"type": "array",
+													"items": {
+														"$ref": "#/components/schemas/BillingLevel"
+													}
+												}
+											},
+											"required": [
+												"pointsRules",
+												"levels"
+											]
+										}
+									]
 								}
 							}
 						}
@@ -6257,6 +6737,24 @@
 						"required": false,
 						"description": "Exact order or withdrawal number",
 						"name": "orderId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": false,
+						"name": "from",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": false,
+						"name": "to",
 						"in": "query"
 					},
 					{
@@ -7925,6 +8423,165 @@
 					},
 					"409": {
 						"description": "The withdrawal was already paid, rejected or cancelled (WITHDRAWAL_NOT_PENDING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/trial": {
+			"get": {
+				"tags": [
+					"billing-trial"
+				],
+				"summary": "Get my free trial status",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"oneOf": [
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"needs_verification"
+													]
+												}
+											},
+											"required": [
+												"status"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"eligible"
+													]
+												}
+											},
+											"required": [
+												"status"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"queued"
+													]
+												},
+												"queuedAt": {
+													"type": "string",
+													"format": "date-time"
+												}
+											},
+											"required": [
+												"status",
+												"queuedAt"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"granted"
+													]
+												},
+												"subscriptionId": {
+													"type": "integer"
+												},
+												"expiresAt": {
+													"type": "string",
+													"format": "date-time"
+												}
+											},
+											"required": [
+												"status",
+												"subscriptionId",
+												"expiresAt"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"used"
+													]
+												}
+											},
+											"required": [
+												"status"
+											]
+										},
+										{
+											"type": "object",
+											"properties": {
+												"status": {
+													"type": "string",
+													"enum": [
+														"unavailable"
+													]
+												}
+											},
+											"required": [
+												"status"
+											]
+										}
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
 						"content": {
 							"application/json": {
 								"schema": {

@@ -58,6 +58,21 @@
 					"currency": {
 						"type": "string"
 					},
+					"setup": {
+						"type": "object",
+						"properties": {
+							"policiesPublished": {
+								"type": "boolean"
+							},
+							"emailEnabled": {
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"policiesPublished",
+							"emailEnabled"
+						]
+					},
 					"from": {
 						"type": "string"
 					},
@@ -92,6 +107,31 @@
 							"expiring": {
 								"type": "integer"
 							},
+							"expiringDrilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							},
 							"trial": {
 								"type": "integer"
 							}
@@ -99,6 +139,7 @@
 						"required": [
 							"usable",
 							"expiring",
+							"expiringDrilldown",
 							"trial"
 						]
 					},
@@ -234,6 +275,403 @@
 							]
 						}
 					},
+					"trialConversion": {
+						"type": "object",
+						"properties": {
+							"trials": {
+								"type": "integer"
+							},
+							"converted": {
+								"type": "integer"
+							},
+							"rate": {
+								"type": "number"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							}
+						},
+						"required": [
+							"trials",
+							"converted",
+							"rate",
+							"drilldown"
+						]
+					},
+					"renewal": {
+						"type": "object",
+						"properties": {
+							"due": {
+								"type": "integer"
+							},
+							"renewed": {
+								"type": "integer"
+							},
+							"automatic": {
+								"type": "integer"
+							},
+							"churned": {
+								"type": "integer"
+							},
+							"pending": {
+								"type": "integer"
+							},
+							"renewalRate": {
+								"type": "number"
+							},
+							"automaticRate": {
+								"type": "number"
+							},
+							"churnRate": {
+								"type": "number"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							},
+							"since": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date-time"
+							},
+							"series": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"due": {
+											"type": "integer"
+										},
+										"renewed": {
+											"type": "integer"
+										},
+										"automatic": {
+											"type": "integer"
+										},
+										"churned": {
+											"type": "integer"
+										},
+										"pending": {
+											"type": "integer"
+										},
+										"renewalRate": {
+											"type": "number"
+										},
+										"automaticRate": {
+											"type": "number"
+										},
+										"churnRate": {
+											"type": "number"
+										},
+										"drilldown": {
+											"type": "object",
+											"properties": {
+												"path": {
+													"type": "string"
+												},
+												"search": {
+													"type": "object",
+													"additionalProperties": {
+														"anyOf": [
+															{
+																"type": "string"
+															},
+															{
+																"type": "number"
+															}
+														]
+													}
+												}
+											},
+											"required": [
+												"path",
+												"search"
+											]
+										},
+										"day": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"due",
+										"renewed",
+										"automatic",
+										"churned",
+										"pending",
+										"renewalRate",
+										"automaticRate",
+										"churnRate",
+										"drilldown",
+										"day"
+									]
+								}
+							}
+						},
+						"required": [
+							"due",
+							"renewed",
+							"automatic",
+							"churned",
+							"pending",
+							"renewalRate",
+							"automaticRate",
+							"churnRate",
+							"drilldown",
+							"since",
+							"series"
+						]
+					},
+					"revenue": {
+						"type": "object",
+						"properties": {
+							"new": {
+								"type": "integer"
+							},
+							"repeat": {
+								"type": "integer"
+							},
+							"unattributed": {
+								"type": "integer"
+							},
+							"mrr": {
+								"type": "integer"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							},
+							"mrrDrilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							}
+						},
+						"required": [
+							"new",
+							"repeat",
+							"unattributed",
+							"mrr",
+							"drilldown",
+							"mrrDrilldown"
+						]
+					},
+					"referral": {
+						"type": "object",
+						"properties": {
+							"users": {
+								"type": "integer"
+							},
+							"paid": {
+								"type": "integer"
+							},
+							"commission": {
+								"type": "integer"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							}
+						},
+						"required": [
+							"users",
+							"paid",
+							"commission",
+							"drilldown"
+						]
+					},
+					"abandoned": {
+						"type": "object",
+						"properties": {
+							"count": {
+								"type": "integer"
+							},
+							"amount": {
+								"type": "integer"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							}
+						},
+						"required": [
+							"count",
+							"amount",
+							"drilldown"
+						]
+					},
+					"waiting": {
+						"type": "object",
+						"properties": {
+							"count": {
+								"type": "integer"
+							},
+							"oldestPaidAt": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date-time"
+							},
+							"drilldown": {
+								"type": "object",
+								"properties": {
+									"path": {
+										"type": "string"
+									},
+									"search": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												}
+											]
+										}
+									}
+								},
+								"required": [
+									"path",
+									"search"
+								]
+							}
+						},
+						"required": [
+							"count",
+							"oldestPaidAt",
+							"drilldown"
+						]
+					},
 					"servers": {
 						"type": "object",
 						"properties": {
@@ -300,6 +738,7 @@
 				},
 				"required": [
 					"currency",
+					"setup",
 					"from",
 					"to",
 					"users",
@@ -309,7 +748,35 @@
 					"withdrawals",
 					"series",
 					"topPlans",
+					"trialConversion",
+					"renewal",
+					"revenue",
+					"referral",
+					"abandoned",
+					"waiting",
 					"servers"
+				]
+			},
+			"UserRef": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"email": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"email"
 				]
 			},
 			"SettingsPatch": {
@@ -368,6 +835,13 @@
 							"name": {
 								"type": "string"
 							},
+							"publicUrl": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "uri"
+							},
 							"description": {
 								"type": "object",
 								"properties": {
@@ -416,6 +890,13 @@
 								],
 								"minLength": 1,
 								"maxLength": 8
+							},
+							"winbackCode": {
+								"type": [
+									"string",
+									"null"
+								],
+								"maxLength": 100
 							},
 							"orderTimeoutMinutes": {
 								"type": "integer",
@@ -956,6 +1437,20 @@
 			"ContentRecord": {
 				"type": "object",
 				"properties": {
+					"audience": {
+						"type": "string",
+						"enum": [
+							"all",
+							"signed_in",
+							"active_subscribers",
+							"expiring",
+							"expired",
+							"trial_ended"
+						]
+					},
+					"audienceDays": {
+						"type": "integer"
+					},
 					"titles": {
 						"type": "object",
 						"properties": {
@@ -1027,6 +1522,7 @@
 							"acceptableUse",
 							"serviceAgreement",
 							"privacy",
+							"refund",
 							null
 						]
 					},
@@ -1046,6 +1542,8 @@
 					}
 				},
 				"required": [
+					"audience",
+					"audienceDays",
 					"titles",
 					"bodies",
 					"id",
@@ -1266,12 +1764,27 @@
 									"string",
 									"null"
 								]
+							},
+							"termsAcceptedAt": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date-time"
+							},
+							"termsRevision": {
+								"type": [
+									"string",
+									"null"
+								]
 							}
 						},
 						"required": [
 							"billing",
 							"roles",
-							"platformMemberId"
+							"platformMemberId",
+							"termsAcceptedAt",
+							"termsRevision"
 						]
 					}
 				]
@@ -1514,13 +2027,33 @@
 							},
 							"matchingUser": {
 								"type": "boolean"
+							},
+							"orderId": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"subscriptionId": {
+								"type": [
+									"integer",
+									"null"
+								]
+							},
+							"version": {
+								"type": "string",
+								"description": "Changes with every message, image or status change; send it in If-Match when closing or deleting to act only on the conversation shown",
+								"example": "pending:3:41"
 							}
 						},
 						"required": [
 							"user",
 							"assignee",
 							"guestEmail",
-							"matchingUser"
+							"matchingUser",
+							"orderId",
+							"subscriptionId",
+							"version"
 						]
 					}
 				]
@@ -1539,28 +2072,6 @@
 					"pending",
 					"in_progress",
 					"closed"
-				]
-			},
-			"UserRef": {
-				"type": [
-					"object",
-					"null"
-				],
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"email": {
-						"type": "string"
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"email"
 				]
 			},
 			"Ticket": {
@@ -1651,11 +2162,6 @@
 									"null"
 								]
 							},
-							"version": {
-								"type": "string",
-								"description": "Changes with every message, image or status change; send it in If-Match when closing or deleting to act only on the conversation shown",
-								"example": "pending:3:41"
-							},
 							"messages": {
 								"type": "array",
 								"items": {
@@ -1666,6 +2172,14 @@
 										{
 											"type": "object",
 											"properties": {
+												"role": {
+													"type": "string",
+													"enum": [
+														"requester",
+														"staff",
+														"note"
+													]
+												},
 												"author": {
 													"$ref": "#/components/schemas/UserRef"
 												}
@@ -1689,7 +2203,6 @@
 						},
 						"required": [
 							"sourceIp",
-							"version",
 							"messages",
 							"olderMessagesCursor"
 						]
@@ -2358,6 +2871,7 @@
 							"PATCH /proxy/servers/{id}",
 							"PATCH /proxy/subscriptions/templates/{id}",
 							"PATCH /users/{id}",
+							"POST /audit/exports",
 							"POST /auth-settings/providers",
 							"POST /auth/organization/accept-invitation",
 							"POST /auth/organization/cancel-invitation",
@@ -2380,6 +2894,7 @@
 							"POST /billing/orders/{id}/complete",
 							"POST /billing/orders/{id}/refund",
 							"POST /billing/payments/providers",
+							"POST /billing/payments/unclaimed/{id}/resolve",
 							"POST /billing/plans",
 							"POST /billing/referral/withdrawals/{id}/pay",
 							"POST /billing/referral/withdrawals/{id}/reject",
@@ -2390,6 +2905,7 @@
 							"POST /billing/wallet/{userId}/adjust",
 							"POST /captcha/providers",
 							"POST /content",
+							"POST /content/{id}/audience-preview",
 							"POST /files",
 							"POST /jobs/abandon",
 							"POST /jobs/{id}/retry",
@@ -2436,10 +2952,12 @@
 							"POST /proxy/subscriptions/templates/{id}/default",
 							"POST /site/contact-logos",
 							"POST /telegram/check",
+							"POST /tickets/close",
 							"POST /tickets/{id}/assign",
 							"POST /tickets/{id}/attachments",
 							"POST /tickets/{id}/close",
 							"POST /tickets/{id}/messages",
+							"POST /tickets/{id}/notes",
 							"POST /users",
 							"POST /users/{id}/ban",
 							"POST /users/{id}/reset-password",
@@ -2455,6 +2973,7 @@
 							"PUT /captcha/providers/order",
 							"PUT /captcha/scenes",
 							"PUT /content/order",
+							"PUT /downloads/clients",
 							"PUT /notify/email/layout/{locale}",
 							"PUT /notify/email/providers/order",
 							"PUT /notify/sms/providers/order",
@@ -8321,6 +8840,9 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"featured": {
+						"type": "boolean"
+					},
 					"id": {
 						"type": "string"
 					},
@@ -8365,6 +8887,7 @@
 					"stock",
 					"perUserLimit",
 					"enabled",
+					"featured",
 					"id",
 					"kind",
 					"name",
@@ -8431,6 +8954,9 @@
 						]
 					},
 					"usable": {
+						"type": "boolean"
+					},
+					"userBanned": {
 						"type": "boolean"
 					},
 					"trial": {
@@ -8544,6 +9070,7 @@
 					"planName",
 					"status",
 					"usable",
+					"userBanned",
 					"trial",
 					"startAt",
 					"expireAt",
@@ -8968,6 +9495,12 @@
 					{
 						"type": "object",
 						"properties": {
+							"internalNote": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
 							"userId": {
 								"type": [
 									"string",
@@ -8985,6 +9518,7 @@
 							}
 						},
 						"required": [
+							"internalNote",
 							"userId",
 							"actorId",
 							"actor"
@@ -9842,6 +10376,66 @@
 					"unusable"
 				]
 			},
+			"UnclaimedPayment": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"channelId": {
+						"type": "string"
+					},
+					"providerRef": {
+						"type": "string"
+					},
+					"amount": {
+						"type": "integer"
+					},
+					"currency": {
+						"type": "string"
+					},
+					"orderId": {
+						"type": "string"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"resolvedAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"pending",
+							"resolved"
+						]
+					},
+					"note": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"channelId",
+					"providerRef",
+					"amount",
+					"currency",
+					"orderId",
+					"createdAt",
+					"resolvedAt",
+					"status",
+					"note"
+				]
+			},
 			"BillingExchange": {
 				"type": "object",
 				"properties": {
@@ -10407,6 +11001,605 @@
 				}
 			}
 		},
+		"/api/v1/admin/dashboard/insights": {
+			"get": {
+				"tags": [
+					"dashboard"
+				],
+				"summary": "List dashboard metric records",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"default": 1
+						},
+						"required": false,
+						"name": "page",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20
+						},
+						"required": false,
+						"name": "pageSize",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"trialConversion",
+								"renewal",
+								"revenue",
+								"mrr",
+								"referral",
+								"abandoned",
+								"waiting"
+							]
+						},
+						"required": true,
+						"name": "metric",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": true,
+						"name": "from",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": true,
+						"name": "to",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date"
+						},
+						"required": false,
+						"name": "day",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"converted",
+								"unconverted",
+								"automatic",
+								"renewed",
+								"churned",
+								"pending",
+								"new",
+								"repeat",
+								"unattributed",
+								"active",
+								"bound",
+								"timed_out",
+								"waiting"
+							]
+						},
+						"required": false,
+						"name": "category",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string"
+													},
+													"at": {
+														"type": "string",
+														"format": "date-time"
+													},
+													"amount": {
+														"type": "number"
+													},
+													"secondary": {
+														"type": "number"
+													},
+													"category": {
+														"type": "string",
+														"enum": [
+															"converted",
+															"unconverted",
+															"automatic",
+															"renewed",
+															"churned",
+															"pending",
+															"new",
+															"repeat",
+															"unattributed",
+															"active",
+															"bound",
+															"timed_out",
+															"waiting"
+														]
+													},
+													"subscriptionId": {
+														"type": [
+															"integer",
+															"null"
+														]
+													},
+													"userId": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"user": {
+														"$ref": "#/components/schemas/UserRef"
+													}
+												},
+												"required": [
+													"id",
+													"at",
+													"amount",
+													"secondary",
+													"category",
+													"subscriptionId",
+													"userId",
+													"user"
+												]
+											}
+										},
+										"total": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"items",
+										"total"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/downloads/clients": {
+			"get": {
+				"tags": [
+					"downloads"
+				],
+				"summary": "Get client download settings",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"clients": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"pattern": "^[a-z0-9_-]{1,64}$"
+													},
+													"platform": {
+														"type": "string",
+														"enum": [
+															"windows",
+															"macos",
+															"linux",
+															"android",
+															"ios",
+															"openwrt"
+														]
+													},
+													"name": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 100
+													},
+													"version": {
+														"type": "string",
+														"maxLength": 64
+													},
+													"url": {
+														"type": "string",
+														"format": "uri"
+													},
+													"store": {
+														"type": "object",
+														"properties": {
+															"kind": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 64
+															},
+															"url": {
+																"type": "string",
+																"format": "uri"
+															}
+														},
+														"required": [
+															"kind",
+															"url"
+														]
+													},
+													"supportsAppFetch": {
+														"type": "boolean"
+													},
+													"recommended": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"id",
+													"platform",
+													"name",
+													"version",
+													"url",
+													"supportsAppFetch",
+													"recommended"
+												]
+											},
+											"maxItems": 100
+										},
+										"revision": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"clients",
+										"revision"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"tags": [
+					"downloads"
+				],
+				"summary": "Replace client download settings",
+				"requestBody": {
+					"description": "OK",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"clients": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"id": {
+													"type": "string",
+													"pattern": "^[a-z0-9_-]{1,64}$"
+												},
+												"platform": {
+													"type": "string",
+													"enum": [
+														"windows",
+														"macos",
+														"linux",
+														"android",
+														"ios",
+														"openwrt"
+													]
+												},
+												"name": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 100
+												},
+												"version": {
+													"type": "string",
+													"maxLength": 64
+												},
+												"url": {
+													"type": "string",
+													"format": "uri"
+												},
+												"store": {
+													"type": "object",
+													"properties": {
+														"kind": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 64
+														},
+														"url": {
+															"type": "string",
+															"format": "uri"
+														}
+													},
+													"required": [
+														"kind",
+														"url"
+													]
+												},
+												"supportsAppFetch": {
+													"type": "boolean"
+												},
+												"recommended": {
+													"type": "boolean"
+												}
+											},
+											"required": [
+												"id",
+												"platform",
+												"name",
+												"version",
+												"url",
+												"supportsAppFetch",
+												"recommended"
+											]
+										},
+										"maxItems": 100
+									},
+									"expectedRevision": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"clients",
+									"expectedRevision"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"clients": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"id": {
+														"type": "string",
+														"pattern": "^[a-z0-9_-]{1,64}$"
+													},
+													"platform": {
+														"type": "string",
+														"enum": [
+															"windows",
+															"macos",
+															"linux",
+															"android",
+															"ios",
+															"openwrt"
+														]
+													},
+													"name": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 100
+													},
+													"version": {
+														"type": "string",
+														"maxLength": 64
+													},
+													"url": {
+														"type": "string",
+														"format": "uri"
+													},
+													"store": {
+														"type": "object",
+														"properties": {
+															"kind": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 64
+															},
+															"url": {
+																"type": "string",
+																"format": "uri"
+															}
+														},
+														"required": [
+															"kind",
+															"url"
+														]
+													},
+													"supportsAppFetch": {
+														"type": "boolean"
+													},
+													"recommended": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"id",
+													"platform",
+													"name",
+													"version",
+													"url",
+													"supportsAppFetch",
+													"recommended"
+												]
+											},
+											"maxItems": 100
+										},
+										"revision": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"clients",
+										"revision"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Client download settings changed (SETTINGS_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/settings": {
 			"get": {
 				"tags": [
@@ -10479,6 +11672,14 @@
 													"type": "string",
 													"default": "OpenWeir"
 												},
+												"publicUrl": {
+													"type": [
+														"string",
+														"null"
+													],
+													"format": "uri",
+													"default": null
+												},
 												"description": {
 													"type": "object",
 													"properties": {
@@ -10548,6 +11749,14 @@
 													],
 													"minLength": 1,
 													"maxLength": 8,
+													"default": null
+												},
+												"winbackCode": {
+													"type": [
+														"string",
+														"null"
+													],
+													"maxLength": 100,
 													"default": null
 												},
 												"orderTimeoutMinutes": {
@@ -10877,6 +12086,14 @@
 													"type": "string",
 													"default": "OpenWeir"
 												},
+												"publicUrl": {
+													"type": [
+														"string",
+														"null"
+													],
+													"format": "uri",
+													"default": null
+												},
 												"description": {
 													"type": "object",
 													"properties": {
@@ -10946,6 +12163,14 @@
 													],
 													"minLength": 1,
 													"maxLength": 8,
+													"default": null
+												},
+												"winbackCode": {
+													"type": [
+														"string",
+														"null"
+													],
+													"maxLength": 100,
 													"default": null
 												},
 												"orderTimeoutMinutes": {
@@ -13338,7 +14563,8 @@
 								"terms",
 								"acceptableUse",
 								"serviceAgreement",
-								"privacy"
+								"privacy",
+								"refund"
 							]
 						},
 						"required": false,
@@ -13475,6 +14701,22 @@
 							"schema": {
 								"type": "object",
 								"properties": {
+									"audience": {
+										"type": "string",
+										"enum": [
+											"all",
+											"signed_in",
+											"active_subscribers",
+											"expiring",
+											"expired",
+											"trial_ended"
+										]
+									},
+									"audienceDays": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 365
+									},
 									"titles": {
 										"type": "object",
 										"properties": {
@@ -13639,7 +14881,8 @@
 													"terms",
 													"acceptableUse",
 													"serviceAgreement",
-													"privacy"
+													"privacy",
+													"refund"
 												]
 											}
 										}
@@ -13809,6 +15052,142 @@
 				}
 			}
 		},
+		"/api/v1/admin/content/{id}/audience-preview": {
+			"post": {
+				"tags": [
+					"content"
+				],
+				"summary": "Estimate announcement notification recipients",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"description": "OK",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"audience": {
+										"type": "string",
+										"enum": [
+											"all",
+											"signed_in",
+											"active_subscribers",
+											"expiring",
+											"expired",
+											"trial_ended"
+										]
+									},
+									"audienceDays": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 365
+									},
+									"visibility": {
+										"type": "string",
+										"enum": [
+											"public",
+											"signed_in"
+										]
+									},
+									"sendEmail": {
+										"type": "boolean",
+										"default": true
+									},
+									"sendTelegram": {
+										"type": "boolean",
+										"default": false
+									}
+								},
+								"additionalProperties": false
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"recipients": {
+											"type": "integer"
+										},
+										"emailRecipients": {
+											"type": "integer"
+										},
+										"telegramRecipients": {
+											"type": "integer"
+										},
+										"telegramBroadcast": {
+											"type": "boolean"
+										}
+									},
+									"required": [
+										"recipients",
+										"emailRecipients",
+										"telegramRecipients",
+										"telegramBroadcast"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/content/{id}": {
 			"get": {
 				"tags": [
@@ -13903,6 +15282,22 @@
 							"schema": {
 								"type": "object",
 								"properties": {
+									"audience": {
+										"type": "string",
+										"enum": [
+											"all",
+											"signed_in",
+											"active_subscribers",
+											"expiring",
+											"expired",
+											"trial_ended"
+										]
+									},
+									"audienceDays": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 365
+									},
 									"titles": {
 										"type": "object",
 										"properties": {
@@ -14164,6 +15559,15 @@
 						},
 						"required": false,
 						"name": "pageSize",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
 						"in": "query"
 					},
 					{
@@ -15111,7 +16515,7 @@
 				"tags": [
 					"users"
 				],
-				"summary": "Ban a user and sign them out",
+				"summary": "Ban a user and stop their service",
 				"parameters": [
 					{
 						"schema": {
@@ -15541,6 +16945,225 @@
 								},
 								"required": [
 									"password"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/tickets/close": {
+			"post": {
+				"tags": [
+					"tickets"
+				],
+				"summary": "Close several support tickets atomically",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"ids": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"format": "uuid"
+										},
+										"minItems": 1,
+										"maxItems": 30
+									},
+									"expectedVersions": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 128
+										}
+									}
+								},
+								"required": [
+									"ids",
+									"expectedVersions"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "One or more conversations changed (TICKETS_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/tickets/{id}/notes": {
+			"post": {
+				"tags": [
+					"tickets"
+				],
+				"summary": "Add a staff-only note to a ticket",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"body": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 10000,
+										"pattern": "\\S",
+										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
+										"example": "The Tokyo nodes time out since this morning"
+									}
+								},
+								"required": [
+									"body"
 								]
 							}
 						}
@@ -16189,7 +17812,7 @@
 					"tickets"
 				],
 				"operationId": "assignTicket",
-				"summary": "Assign a ticket to yourself",
+				"summary": "Assign a support ticket",
 				"parameters": [
 					{
 						"schema": {
@@ -16201,6 +17824,21 @@
 						"in": "path"
 					}
 				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"userId": {
+										"type": "string",
+										"minLength": 1
+									}
+								}
+							}
+						}
+					}
+				},
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -20560,6 +22198,15 @@
 					},
 					{
 						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
+						"in": "query"
+					},
+					{
+						"schema": {
 							"type": "string"
 						},
 						"required": false,
@@ -20630,6 +22277,131 @@
 									"required": [
 										"items",
 										"total"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/audit/exports": {
+			"post": {
+				"tags": [
+					"audit"
+				],
+				"summary": "Record an administrative export",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"resource": {
+										"type": "string",
+										"enum": [
+											"users",
+											"billing.orders",
+											"billing.wallet",
+											"billing.subscriptions",
+											"billing.referral",
+											"audit"
+										]
+									},
+									"filters": {
+										"type": "object",
+										"additionalProperties": {
+											"anyOf": [
+												{
+													"type": "string"
+												},
+												{
+													"type": "number"
+												},
+												{
+													"type": "boolean"
+												},
+												{
+													"type": "null"
+												},
+												{
+													"type": "array",
+													"items": {
+														"type": "string"
+													}
+												}
+											]
+										}
+									},
+									"rowCount": {
+										"type": "integer",
+										"minimum": 0
+									}
+								},
+								"required": [
+									"resource",
+									"filters",
+									"rowCount"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"exportId": {
+											"type": "string",
+											"format": "uuid"
+										}
+									},
+									"required": [
+										"exportId"
 									]
 								}
 							}
@@ -30130,6 +31902,9 @@
 									"enabled": {
 										"type": "boolean"
 									},
+									"featured": {
+										"type": "boolean"
+									},
 									"id": {
 										"type": "string",
 										"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
@@ -30477,6 +32252,9 @@
 									},
 									"enabled": {
 										"type": "boolean"
+									},
+									"featured": {
+										"type": "boolean"
 									}
 								}
 							}
@@ -30642,6 +32420,15 @@
 						},
 						"required": false,
 						"name": "pageSize",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
 						"in": "query"
 					},
 					{
@@ -31763,6 +33550,15 @@
 					},
 					{
 						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
+						"in": "query"
+					},
+					{
+						"schema": {
 							"type": "string"
 						},
 						"required": false,
@@ -31812,6 +33608,24 @@
 						"required": false,
 						"description": "Exact order or withdrawal number",
 						"name": "orderId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": false,
+						"name": "from",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "date-time"
+						},
+						"required": false,
+						"name": "to",
 						"in": "query"
 					},
 					{
@@ -32008,6 +33822,11 @@
 										"minLength": 1,
 										"maxLength": 200,
 										"description": "Why; shown to the user in their ledger"
+									},
+									"internalNote": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
 									},
 									"requestId": {
 										"type": "string",
@@ -32303,6 +34122,15 @@
 						"required": false,
 						"description": "waiting: paid orders waiting for a server; allocated: those that got one",
 						"name": "delivery",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
 						"in": "query"
 					},
 					{
@@ -34393,6 +36221,190 @@
 				}
 			}
 		},
+		"/api/v1/admin/billing/payments/unclaimed": {
+			"get": {
+				"tags": [
+					"billing-payments"
+				],
+				"summary": "List payments received for deleted accounts",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"default": 1
+						},
+						"required": false,
+						"name": "page",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20
+						},
+						"required": false,
+						"name": "pageSize",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/UnclaimedPayment"
+											}
+										},
+										"total": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"items",
+										"total"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/billing/payments/unclaimed/{id}/resolve": {
+			"post": {
+				"tags": [
+					"billing-payments"
+				],
+				"summary": "Mark an unclaimed payment resolved after manual handling",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"note": {
+										"type": "string",
+										"maxLength": 500
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UnclaimedPayment"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/billing/payments/providers/{id}/logo": {
 			"put": {
 				"tags": [
@@ -34902,6 +36914,15 @@
 						},
 						"required": false,
 						"name": "pageSize",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
 						"in": "query"
 					},
 					{
