@@ -5324,6 +5324,14 @@
 						"maxLength": 64,
 						"default": null
 					},
+					"route": {
+						"type": [
+							"string",
+							"null"
+						],
+						"default": null,
+						"description": "Relay target line name such as IEPL or CN2, exposed through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
+					},
 					"landings": {
 						"type": [
 							"object",
@@ -7460,6 +7468,14 @@
 								"maxItems": 32,
 								"default": null
 							},
+							"route": {
+								"type": [
+									"string",
+									"null"
+								],
+								"default": null,
+								"description": "Relay target line name such as IEPL or CN2, exposed through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
+							},
 							"listen_port": {
 								"type": [
 									"integer",
@@ -7907,6 +7923,7 @@
 										"ratio",
 										"tags",
 										"line",
+										"route",
 										"labels",
 										"protocol",
 										"number"
@@ -8678,6 +8695,92 @@
 					"fellBack",
 					"nodes",
 					"trace"
+				]
+			},
+			"ProxyDeliveredNodes": {
+				"type": "object",
+				"properties": {
+					"usable": {
+						"type": "boolean"
+					},
+					"nodes": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/ProxyDeliveredNode"
+						}
+					}
+				},
+				"required": [
+					"usable",
+					"nodes"
+				]
+			},
+			"ProxyDeliveredNode": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ProxyMyNode"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"globalName": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"globalName"
+						]
+					}
+				]
+			},
+			"ProxyMyNode": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"protocol": {
+						"type": "string"
+					},
+					"ratio": {
+						"type": "number"
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"source": {
+						"type": "string",
+						"enum": [
+							"direct",
+							"relay"
+						]
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"online",
+							"offline",
+							"pending",
+							"active",
+							"maintenance",
+							"over_quota"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"protocol",
+					"ratio",
+					"tags",
+					"source",
+					"status"
 				]
 			},
 			"BillingPlanListItem": {
@@ -17549,6 +17652,15 @@
 						"description": "Also return counts for the filtered queue (see counts in the response)",
 						"name": "counts",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -22547,6 +22659,8 @@
 											"billing.wallet",
 											"billing.subscriptions",
 											"billing.referral",
+											"billing.codes",
+											"tickets",
 											"audit"
 										]
 									},
@@ -31932,6 +32046,148 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/subscriptions/delivered/{subscriptionId}": {
+			"get": {
+				"tags": [
+					"proxy-subscriptions"
+				],
+				"summary": "Inspect the nodes delivered to a subscription and their stored global names",
+				"description": "Uses the owned-server bypass for distribution rules with ASN, ISP or country conditions and also skips rules with User-Agent conditions. Template conditions still apply. If the subscription is unusable or its owner is banned, usable is false and the nodes it would receive are still listed",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "subscriptionId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 64
+						},
+						"required": false,
+						"name": "target",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 32
+						},
+						"required": false,
+						"name": "flag",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200
+						},
+						"required": false,
+						"name": "include",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200
+						},
+						"required": false,
+						"name": "exclude",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200
+						},
+						"required": false,
+						"name": "rename",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"none",
+								"name",
+								"ratio"
+							]
+						},
+						"required": false,
+						"name": "sort",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"0",
+								"1"
+							]
+						},
+						"required": false,
+						"name": "emoji",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProxyDeliveredNodes"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/billing/plans": {
 			"get": {
 				"tags": [
@@ -35217,6 +35473,15 @@
 					{
 						"schema": {
 							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
 							"enum": [
 								"discount",
 								"redeem"
@@ -35764,7 +36029,8 @@
 				"tags": [
 					"billing-codes"
 				],
-				"summary": "Export a billing code batch",
+				"summary": "List the codes of a billing code batch",
+				"description": "Pass exportId from POST /admin/audit/exports when the result is exported; the export is then checked and audited",
 				"parameters": [
 					{
 						"schema": {
@@ -35773,6 +36039,15 @@
 						"required": true,
 						"name": "id",
 						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": false,
+						"name": "exportId",
+						"in": "query"
 					}
 				],
 				"responses": {

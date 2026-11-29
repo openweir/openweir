@@ -237,6 +237,26 @@
 					"hasMemberDiscount": {
 						"type": "boolean"
 					},
+					"policyRevisions": {
+						"type": "object",
+						"properties": {
+							"terms": {
+								"type": "string"
+							},
+							"acceptableUse": {
+								"type": "string"
+							},
+							"serviceAgreement": {
+								"type": "string"
+							},
+							"privacy": {
+								"type": "string"
+							},
+							"refund": {
+								"type": "string"
+							}
+						}
+					},
 					"footer": {
 						"type": "object",
 						"properties": {
@@ -376,6 +396,7 @@
 					"publicUrl",
 					"trial",
 					"hasMemberDiscount",
+					"policyRevisions",
 					"footer",
 					"images",
 					"imageVersions",
