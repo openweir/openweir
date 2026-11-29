@@ -2105,6 +2105,31 @@
 					"invited": {
 						"type": "boolean"
 					},
+					"bindDays": {
+						"type": "integer"
+					},
+					"bindUntil": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"canBind": {
+						"type": "boolean"
+					},
+					"bindBlockedBy": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"disabled",
+							"unverified",
+							"already_bound",
+							"expired",
+							"has_paid_order",
+							null
+						],
+						"description": "Why binding is refused, checked in this order: disabled (referrals are off), unverified (no verified email or phone), already_bound (I have an inviter), expired (past bindUntil), has_paid_order (I already paid for an order). null when canBind"
+					},
 					"invitees": {
 						"type": "integer"
 					},
@@ -2169,6 +2194,10 @@
 					"currency",
 					"code",
 					"invited",
+					"bindDays",
+					"bindUntil",
+					"canBind",
+					"bindBlockedBy",
 					"invitees",
 					"commission",
 					"onHold",
@@ -2304,6 +2333,108 @@
 					"processedAt": "2026-11-28T09:00:00.000Z",
 					"cancelledBy": "admin"
 				}
+			},
+			"BillingTrialStatus": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"needs_verification"
+								]
+							}
+						},
+						"required": [
+							"status"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"eligible"
+								]
+							}
+						},
+						"required": [
+							"status"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"queued"
+								]
+							},
+							"queuedAt": {
+								"type": "string",
+								"format": "date-time"
+							}
+						},
+						"required": [
+							"status",
+							"queuedAt"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"granted"
+								]
+							},
+							"subscriptionId": {
+								"type": "integer"
+							},
+							"expiresAt": {
+								"type": "string",
+								"format": "date-time"
+							}
+						},
+						"required": [
+							"status",
+							"subscriptionId",
+							"expiresAt"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"used"
+								]
+							}
+						},
+						"required": [
+							"status"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "string",
+								"enum": [
+									"unavailable"
+								]
+							}
+						},
+						"required": [
+							"status"
+						]
+					}
+				]
 			}
 		},
 		"parameters": {}
@@ -8501,106 +8632,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"oneOf": [
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"needs_verification"
-													]
-												}
-											},
-											"required": [
-												"status"
-											]
-										},
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"eligible"
-													]
-												}
-											},
-											"required": [
-												"status"
-											]
-										},
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"queued"
-													]
-												},
-												"queuedAt": {
-													"type": "string",
-													"format": "date-time"
-												}
-											},
-											"required": [
-												"status",
-												"queuedAt"
-											]
-										},
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"granted"
-													]
-												},
-												"subscriptionId": {
-													"type": "integer"
-												},
-												"expiresAt": {
-													"type": "string",
-													"format": "date-time"
-												}
-											},
-											"required": [
-												"status",
-												"subscriptionId",
-												"expiresAt"
-											]
-										},
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"used"
-													]
-												}
-											},
-											"required": [
-												"status"
-											]
-										},
-										{
-											"type": "object",
-											"properties": {
-												"status": {
-													"type": "string",
-													"enum": [
-														"unavailable"
-													]
-												}
-											},
-											"required": [
-												"status"
-											]
-										}
-									]
+									"$ref": "#/components/schemas/BillingTrialStatus"
 								}
 							}
 						}
@@ -8637,6 +8669,108 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/trial/claim": {
+			"post": {
+				"tags": [
+					"billing-trial"
+				],
+				"summary": "Claim my free trial now, when its status is eligible: opens it, or queues it when a fixed-allocation plan has no free place",
+				"description": "Returns the status after claiming, as GET does: granted, or queued. Claiming again grants nothing more. Uses the sensitive auth rate limit",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingTrialStatus"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The trial isn't eligible: details.status is the current status (TRIAL_NOT_ELIGIBLE)",
+						"content": {
+							"application/json": {
+								"examples": {
+									"granted": {
+										"value": {
+											"code": "TRIAL_NOT_ELIGIBLE",
+											"message": "The free trial can't be claimed now",
+											"details": {
+												"status": "granted"
+											}
+										}
+									}
+								},
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "Too many requests (RATE_LIMITED)",
+						"headers": {
+							"Retry-After": {
+								"schema": {
+									"type": "string",
+									"description": "Whole seconds until a new request can succeed"
+								},
+								"required": true,
+								"description": "Whole seconds until a new request can succeed"
+							}
+						},
 						"content": {
 							"application/json": {
 								"schema": {

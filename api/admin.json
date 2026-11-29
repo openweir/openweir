@@ -1777,6 +1777,12 @@
 									"string",
 									"null"
 								]
+							},
+							"banReason": {
+								"type": [
+									"string",
+									"null"
+								]
 							}
 						},
 						"required": [
@@ -1784,7 +1790,8 @@
 							"roles",
 							"platformMemberId",
 							"termsAcceptedAt",
-							"termsRevision"
+							"termsRevision",
+							"banReason"
 						]
 					}
 				]
@@ -16831,6 +16838,21 @@
 						"in": "path"
 					}
 				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"reason": {
+										"type": "string",
+										"description": "Why, for staff: up to 200 Unicode code points after trimming. Shown in the user's details and the audit log, never to the user; blank or omitted is no reason. Banning again replaces it"
+									}
+								}
+							}
+						}
+					}
+				},
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -22567,6 +22589,31 @@
 						"required": false,
 						"description": "Before this time (exclusive)",
 						"name": "to",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 100,
+							"pattern": "^[a-z0-9-]+(\\/[a-z0-9-]+)*$",
+							"description": "With targetId: only operations on that record, matching target.type (users, billing/orders)",
+							"example": "users"
+						},
+						"required": false,
+						"description": "With targetId: only operations on that record, matching target.type (users, billing/orders)",
+						"name": "targetType",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 200,
+							"description": "With targetType: the record's id, matching target.id"
+						},
+						"required": false,
+						"description": "With targetType: the record's id, matching target.id",
+						"name": "targetId",
 						"in": "query"
 					}
 				],
@@ -37005,6 +37052,20 @@
 						"required": false,
 						"name": "pageSize",
 						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"pending",
+								"resolved"
+							],
+							"description": "pending: not handled yet; resolved: marked resolved. Both when omitted"
+						},
+						"required": false,
+						"description": "pending: not handled yet; resolved: marked resolved. Both when omitted",
+						"name": "status",
+						"in": "query"
 					}
 				],
 				"responses": {
@@ -37028,6 +37089,74 @@
 									"required": [
 										"items",
 										"total"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/billing/payments/unclaimed/pending-count": {
+			"get": {
+				"tags": [
+					"billing-payments"
+				],
+				"summary": "Count unclaimed payments not resolved yet (one COUNT, for a badge)",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"count": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"count"
 									]
 								}
 							}
