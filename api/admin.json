@@ -17656,9 +17656,11 @@
 					{
 						"schema": {
 							"type": "string",
-							"maxLength": 254
+							"maxLength": 254,
+							"description": "Ticket id or #number, subject, email, name or message text; a guest's private link or token finds its ticket"
 						},
 						"required": false,
+						"description": "Ticket id or #number, subject, email, name or message text; a guest's private link or token finds its ticket",
 						"name": "q",
 						"in": "query"
 					},
