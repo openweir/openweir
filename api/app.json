@@ -886,12 +886,6 @@
 					"name": {
 						"type": "string"
 					},
-					"description": {
-						"type": [
-							"string",
-							"null"
-						]
-					},
 					"prices": {
 						"type": "array",
 						"items": {
@@ -938,6 +932,45 @@
 					"featured": {
 						"type": "boolean"
 					},
+					"description": {
+						"type": "string"
+					},
+					"details": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"label": {
+												"type": "string"
+											},
+											"included": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"label",
+											"included"
+										]
+									}
+								}
+							},
+							"required": [
+								"title",
+								"items"
+							]
+						}
+					},
 					"soldOut": {
 						"type": "boolean"
 					}
@@ -946,7 +979,6 @@
 					"id",
 					"kind",
 					"name",
-					"description",
 					"prices",
 					"trafficBytes",
 					"speedLimit",
@@ -954,6 +986,8 @@
 					"resetMode",
 					"tags",
 					"featured",
+					"description",
+					"details",
 					"soldOut"
 				]
 			},

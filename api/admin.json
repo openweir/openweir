@@ -8681,37 +8681,178 @@
 				]
 			},
 			"BillingPlanListItem": {
-				"allOf": [
-					{
-						"$ref": "#/components/schemas/BillingPlan"
-					},
-					{
+				"type": "object",
+				"properties": {
+					"names": {
 						"type": "object",
 						"properties": {
-							"activeSubscriptions": {
+							"en-US": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64
+							},
+							"zh-CN": {
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 64
+							}
+						}
+					},
+					"descriptions": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string"
+							},
+							"zh-CN": {
+								"type": "string"
+							}
+						}
+					},
+					"prices": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/BillingPlanPrice"
+						},
+						"minItems": 1,
+						"maxItems": 5
+					},
+					"trafficBytes": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"minimum": 1,
+						"maximum": 1000000000000000
+					},
+					"speedLimit": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 100000
+					},
+					"deviceLimit": {
+						"type": "integer",
+						"minimum": 0,
+						"maximum": 10000
+					},
+					"resetMode": {
+						"type": "string",
+						"enum": [
+							"purchase_day",
+							"month_start",
+							"none"
+						]
+					},
+					"tags": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 32
+						},
+						"maxItems": 32
+					},
+					"levels": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"minLength": 1,
+							"maxLength": 32
+						},
+						"maxItems": 32
+					},
+					"stock": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"minimum": 0
+					},
+					"perUserLimit": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"minimum": 1
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"featured": {
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string"
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"subscription",
+							"traffic_pack"
+						]
+					},
+					"name": {
+						"type": "string"
+					},
+					"description": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"sort": {
+						"type": "integer"
+					},
+					"createdAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"activeSubscriptions": {
+						"type": "integer"
+					},
+					"sales": {
+						"type": "object",
+						"properties": {
+							"orders": {
 								"type": "integer"
 							},
-							"sales": {
-								"type": "object",
-								"properties": {
-									"orders": {
-										"type": "integer"
-									},
-									"amount": {
-										"type": "integer"
-									}
-								},
-								"required": [
-									"orders",
-									"amount"
-								]
+							"amount": {
+								"type": "integer"
 							}
 						},
 						"required": [
-							"activeSubscriptions",
-							"sales"
+							"orders",
+							"amount"
 						]
 					}
+				},
+				"required": [
+					"names",
+					"descriptions",
+					"prices",
+					"trafficBytes",
+					"speedLimit",
+					"deviceLimit",
+					"resetMode",
+					"tags",
+					"levels",
+					"stock",
+					"perUserLimit",
+					"enabled",
+					"featured",
+					"id",
+					"kind",
+					"name",
+					"description",
+					"sort",
+					"createdAt",
+					"updatedAt",
+					"activeSubscriptions",
+					"sales"
 				]
 			},
 			"BillingPlanPrice": {
@@ -8738,6 +8879,30 @@
 					"amount"
 				]
 			},
+			"BillingPlanSaved": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/BillingPlan"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"warnings": {
+								"type": "array",
+								"items": {
+									"type": "string",
+									"enum": [
+										"no_access_rule"
+									]
+								}
+							}
+						},
+						"required": [
+							"warnings"
+						]
+					}
+				]
+			},
 			"BillingPlan": {
 				"type": "object",
 				"properties": {
@@ -8760,16 +8925,76 @@
 						"type": "object",
 						"properties": {
 							"en-US": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 2000
+								"type": "string"
 							},
 							"zh-CN": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 2000
+								"type": "string"
 							}
 						}
+					},
+					"details": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": [
+										"object",
+										"null"
+									],
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"minLength": 1,
+											"description": "Single line, up to 40 Unicode code points after trimming"
+										},
+										"zh-CN": {
+											"type": "string",
+											"minLength": 1,
+											"description": "Single line, up to 40 Unicode code points after trimming"
+										}
+									}
+								},
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"label": {
+												"type": "object",
+												"properties": {
+													"en-US": {
+														"type": "string",
+														"minLength": 1,
+														"description": "Single line, up to 60 Unicode code points after trimming"
+													},
+													"zh-CN": {
+														"type": "string",
+														"minLength": 1,
+														"description": "Single line, up to 60 Unicode code points after trimming"
+													}
+												}
+											},
+											"included": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"label",
+											"included"
+										]
+									},
+									"minItems": 1,
+									"maxItems": 12
+								}
+							},
+							"required": [
+								"title",
+								"items"
+							]
+						},
+						"maxItems": 8,
+						"description": "Up to 48 items across all groups"
 					},
 					"prices": {
 						"type": "array",
@@ -8877,6 +9102,7 @@
 				"required": [
 					"names",
 					"descriptions",
+					"details",
 					"prices",
 					"trafficBytes",
 					"speedLimit",
@@ -8895,30 +9121,6 @@
 					"sort",
 					"createdAt",
 					"updatedAt"
-				]
-			},
-			"BillingPlanSaved": {
-				"allOf": [
-					{
-						"$ref": "#/components/schemas/BillingPlan"
-					},
-					{
-						"type": "object",
-						"properties": {
-							"warnings": {
-								"type": "array",
-								"items": {
-									"type": "string",
-									"enum": [
-										"no_access_rule"
-									]
-								}
-							}
-						},
-						"required": [
-							"warnings"
-						]
-					}
 				]
 			},
 			"BillingSubscription": {
@@ -31824,14 +32026,78 @@
 											"en-US": {
 												"type": "string",
 												"minLength": 1,
-												"maxLength": 2000
+												"description": "Single line, up to 120 Unicode code points after trimming"
 											},
 											"zh-CN": {
 												"type": "string",
 												"minLength": 1,
-												"maxLength": 2000
+												"description": "Single line, up to 120 Unicode code points after trimming"
 											}
 										}
+									},
+									"details": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"title": {
+													"type": [
+														"object",
+														"null"
+													],
+													"properties": {
+														"en-US": {
+															"type": "string",
+															"minLength": 1,
+															"description": "Single line, up to 40 Unicode code points after trimming"
+														},
+														"zh-CN": {
+															"type": "string",
+															"minLength": 1,
+															"description": "Single line, up to 40 Unicode code points after trimming"
+														}
+													}
+												},
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"label": {
+																"type": "object",
+																"properties": {
+																	"en-US": {
+																		"type": "string",
+																		"minLength": 1,
+																		"description": "Single line, up to 60 Unicode code points after trimming"
+																	},
+																	"zh-CN": {
+																		"type": "string",
+																		"minLength": 1,
+																		"description": "Single line, up to 60 Unicode code points after trimming"
+																	}
+																}
+															},
+															"included": {
+																"type": "boolean"
+															}
+														},
+														"required": [
+															"label",
+															"included"
+														]
+													},
+													"minItems": 1,
+													"maxItems": 12
+												}
+											},
+											"required": [
+												"title",
+												"items"
+											]
+										},
+										"maxItems": 8,
+										"description": "Up to 48 items across all groups"
 									},
 									"prices": {
 										"type": "array",
@@ -32015,7 +32281,159 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/BillingPlan"
+										"type": "object",
+										"properties": {
+											"names": {
+												"type": "object",
+												"properties": {
+													"en-US": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 64
+													},
+													"zh-CN": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 64
+													}
+												}
+											},
+											"descriptions": {
+												"type": "object",
+												"properties": {
+													"en-US": {
+														"type": "string"
+													},
+													"zh-CN": {
+														"type": "string"
+													}
+												}
+											},
+											"prices": {
+												"type": "array",
+												"items": {
+													"$ref": "#/components/schemas/BillingPlanPrice"
+												},
+												"minItems": 1,
+												"maxItems": 5
+											},
+											"trafficBytes": {
+												"type": [
+													"integer",
+													"null"
+												],
+												"minimum": 1,
+												"maximum": 1000000000000000
+											},
+											"speedLimit": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 100000
+											},
+											"deviceLimit": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 10000
+											},
+											"resetMode": {
+												"type": "string",
+												"enum": [
+													"purchase_day",
+													"month_start",
+													"none"
+												]
+											},
+											"tags": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 32
+												},
+												"maxItems": 32
+											},
+											"levels": {
+												"type": "array",
+												"items": {
+													"type": "string",
+													"minLength": 1,
+													"maxLength": 32
+												},
+												"maxItems": 32
+											},
+											"stock": {
+												"type": [
+													"integer",
+													"null"
+												],
+												"minimum": 0
+											},
+											"perUserLimit": {
+												"type": [
+													"integer",
+													"null"
+												],
+												"minimum": 1
+											},
+											"enabled": {
+												"type": "boolean"
+											},
+											"featured": {
+												"type": "boolean"
+											},
+											"id": {
+												"type": "string"
+											},
+											"kind": {
+												"type": "string",
+												"enum": [
+													"subscription",
+													"traffic_pack"
+												]
+											},
+											"name": {
+												"type": "string"
+											},
+											"description": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"sort": {
+												"type": "integer"
+											},
+											"createdAt": {
+												"type": "string",
+												"format": "date-time"
+											},
+											"updatedAt": {
+												"type": "string",
+												"format": "date-time"
+											}
+										},
+										"required": [
+											"names",
+											"descriptions",
+											"prices",
+											"trafficBytes",
+											"speedLimit",
+											"deviceLimit",
+											"resetMode",
+											"tags",
+											"levels",
+											"stock",
+											"perUserLimit",
+											"enabled",
+											"featured",
+											"id",
+											"kind",
+											"name",
+											"description",
+											"sort",
+											"createdAt",
+											"updatedAt"
+										]
 									}
 								}
 							}
@@ -32175,14 +32593,78 @@
 											"en-US": {
 												"type": "string",
 												"minLength": 1,
-												"maxLength": 2000
+												"description": "Single line, up to 120 Unicode code points after trimming"
 											},
 											"zh-CN": {
 												"type": "string",
 												"minLength": 1,
-												"maxLength": 2000
+												"description": "Single line, up to 120 Unicode code points after trimming"
 											}
 										}
+									},
+									"details": {
+										"type": "array",
+										"items": {
+											"type": "object",
+											"properties": {
+												"title": {
+													"type": [
+														"object",
+														"null"
+													],
+													"properties": {
+														"en-US": {
+															"type": "string",
+															"minLength": 1,
+															"description": "Single line, up to 40 Unicode code points after trimming"
+														},
+														"zh-CN": {
+															"type": "string",
+															"minLength": 1,
+															"description": "Single line, up to 40 Unicode code points after trimming"
+														}
+													}
+												},
+												"items": {
+													"type": "array",
+													"items": {
+														"type": "object",
+														"properties": {
+															"label": {
+																"type": "object",
+																"properties": {
+																	"en-US": {
+																		"type": "string",
+																		"minLength": 1,
+																		"description": "Single line, up to 60 Unicode code points after trimming"
+																	},
+																	"zh-CN": {
+																		"type": "string",
+																		"minLength": 1,
+																		"description": "Single line, up to 60 Unicode code points after trimming"
+																	}
+																}
+															},
+															"included": {
+																"type": "boolean"
+															}
+														},
+														"required": [
+															"label",
+															"included"
+														]
+													},
+													"minItems": 1,
+													"maxItems": 12
+												}
+											},
+											"required": [
+												"title",
+												"items"
+											]
+										},
+										"maxItems": 8,
+										"description": "Up to 48 items across all groups"
 									},
 									"prices": {
 										"type": "array",
