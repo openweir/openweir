@@ -4232,6 +4232,14 @@
 									],
 									"maxLength": 2000
 								},
+								"route": {
+									"type": [
+										"string",
+										"null"
+									],
+									"default": null,
+									"description": "The relay server's line name such as IEPL or CN2, exposed to its nodes through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
+								},
 								"portMin": {
 									"type": "integer",
 									"minimum": 1,
@@ -5330,14 +5338,6 @@
 						],
 						"maxLength": 64,
 						"default": null
-					},
-					"route": {
-						"type": [
-							"string",
-							"null"
-						],
-						"default": null,
-						"description": "Relay target line name such as IEPL or CN2, exposed through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
 					},
 					"landings": {
 						"type": [
@@ -7140,6 +7140,12 @@
 						"type": "string",
 						"format": "date-time"
 					},
+					"route": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
 					"portMin": {
 						"type": "integer"
 					},
@@ -7263,6 +7269,7 @@
 					"alert",
 					"createdAt",
 					"updatedAt",
+					"route",
 					"portMin",
 					"portMax",
 					"tunnelPort",
@@ -7475,14 +7482,6 @@
 								"maxItems": 32,
 								"default": null
 							},
-							"route": {
-								"type": [
-									"string",
-									"null"
-								],
-								"default": null,
-								"description": "Relay target line name such as IEPL or CN2, exposed through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
-							},
 							"listen_port": {
 								"type": [
 									"integer",
@@ -7585,6 +7584,13 @@
 											"null"
 										],
 										"maxLength": 32
+									},
+									"route": {
+										"type": [
+											"string",
+											"null"
+										],
+										"description": "The relay server's line name such as IEPL or CN2, exposed to its nodes through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
 									},
 									"ratio": {
 										"type": "number",
@@ -28882,6 +28888,13 @@
 										],
 										"maxLength": 2000
 									},
+									"route": {
+										"type": [
+											"string",
+											"null"
+										],
+										"description": "The relay server's line name such as IEPL or CN2, exposed to its nodes through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
+									},
 									"portMin": {
 										"type": "integer",
 										"minimum": 1,
@@ -29397,6 +29410,13 @@
 											"null"
 										],
 										"maxLength": 2000
+									},
+									"route": {
+										"type": [
+											"string",
+											"null"
+										],
+										"description": "The relay server's line name such as IEPL or CN2, exposed to its nodes through the route node name variable. Single line, trimmed, at most 32 Unicode code points; blank becomes null"
 									},
 									"portMin": {
 										"type": "integer",
