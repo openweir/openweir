@@ -1119,7 +1119,7 @@
 					"allocatedAt",
 					"retainedUntil"
 				],
-				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans and subscriptions from before fixed allocation"
+				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans"
 			},
 			"AllocationTarget": {
 				"type": "object",

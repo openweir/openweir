@@ -372,13 +372,6 @@
 									"search"
 								]
 							},
-							"since": {
-								"type": [
-									"string",
-									"null"
-								],
-								"format": "date-time"
-							},
 							"series": {
 								"type": "array",
 								"items": {
@@ -462,7 +455,6 @@
 							"automaticRate",
 							"churnRate",
 							"drilldown",
-							"since",
 							"series"
 						]
 					},
@@ -3178,7 +3170,7 @@
 							"string",
 							"null"
 						],
-						"description": "Its job; null before the first refresh or for refreshes queued before job ids were recorded"
+						"description": "Its job; null before the first refresh"
 					}
 				},
 				"required": [
@@ -7832,7 +7824,7 @@
 							"server_id",
 							"group_id"
 						],
-						"description": "Where address comes from, so two groups with the same domain can be told apart. Missing on nodes generated before this field existed, until the next rebuild"
+						"description": "Where address comes from, so two groups with the same domain can be told apart"
 					},
 					"port": {
 						"type": "integer"
@@ -7890,6 +7882,7 @@
 					"name",
 					"protocol",
 					"address",
+					"address_source",
 					"port",
 					"params",
 					"ratio",
@@ -9444,7 +9437,7 @@
 					"allocatedAt",
 					"retainedUntil"
 				],
-				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans and subscriptions from before fixed allocation"
+				"description": "The server (or address group) a fixed-allocation plan gave this subscription; null for ordinary plans"
 			},
 			"AllocationTarget": {
 				"type": "object",
