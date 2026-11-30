@@ -1128,7 +1128,6 @@
 										"invalid_template",
 										"already_attached",
 										"not_attached",
-										"already_excluded",
 										"port_in_use",
 										"port_out_of_range",
 										"port_range_invalid",
@@ -3368,7 +3367,6 @@
 										"invalid_template",
 										"already_attached",
 										"not_attached",
-										"already_excluded",
 										"port_in_use",
 										"port_out_of_range",
 										"port_range_invalid",
@@ -3483,7 +3481,7 @@
 					"defaultPort": {
 						"type": "integer"
 					},
-					"globalDefault": {
+					"global": {
 						"type": "boolean"
 					},
 					"createdAt": {
@@ -3501,7 +3499,7 @@
 					"type",
 					"settings",
 					"defaultPort",
-					"globalDefault",
+					"global",
 					"createdAt",
 					"updatedAt"
 				]
@@ -3597,7 +3595,7 @@
 					"version": {
 						"type": "number",
 						"enum": [
-							6
+							7
 						]
 					},
 					"exportedAt": {
@@ -3892,7 +3890,7 @@
 									"minimum": 1,
 									"maximum": 65535
 								},
-								"globalDefault": {
+								"global": {
 									"type": "boolean"
 								}
 							},
@@ -3902,7 +3900,7 @@
 								"type",
 								"settings",
 								"defaultPort",
-								"globalDefault"
+								"global"
 							]
 						},
 						"maxItems": 1000
@@ -5203,27 +5201,12 @@
 				]
 			},
 			"ProxyRoutingSelection": {
-				"type": "object",
-				"properties": {
-					"attach": {
-						"type": "array",
-						"items": {
-							"type": "string",
-							"pattern": "^[a-z0-9-]{1,40}$"
-						},
-						"maxItems": 1000,
-						"default": []
-					},
-					"exclude": {
-						"type": "array",
-						"items": {
-							"type": "string",
-							"pattern": "^[a-z0-9-]{1,40}$"
-						},
-						"maxItems": 1000,
-						"default": []
-					}
-				}
+				"type": "array",
+				"items": {
+					"type": "string",
+					"pattern": "^[a-z0-9-]{1,40}$"
+				},
+				"maxItems": 1000
 			},
 			"ProxyEndpoint": {
 				"type": "object",
@@ -5234,14 +5217,6 @@
 					},
 					"protocol_id": {
 						"type": "string"
-					},
-					"mode": {
-						"type": "string",
-						"enum": [
-							"manual",
-							"exclude"
-						],
-						"default": "manual"
 					},
 					"port": {
 						"type": [
@@ -5866,7 +5841,6 @@
 					"invalid_template",
 					"already_attached",
 					"not_attached",
-					"already_excluded",
 					"port_in_use",
 					"port_out_of_range",
 					"port_range_invalid",
@@ -6539,24 +6513,6 @@
 								"type": "string",
 								"enum": [
 									"detach"
-								]
-							},
-							"protocolId": {
-								"type": "string"
-							}
-						},
-						"required": [
-							"type",
-							"protocolId"
-						]
-					},
-					{
-						"type": "object",
-						"properties": {
-							"type": {
-								"type": "string",
-								"enum": [
-									"exclude"
 								]
 							},
 							"protocolId": {
@@ -25423,9 +25379,9 @@
 										"minimum": 1,
 										"maximum": 65535
 									},
-									"globalDefault": {
+									"global": {
 										"type": "boolean",
-										"default": false
+										"default": true
 									}
 								},
 								"required": [
@@ -25527,8 +25483,13 @@
 										"minimum": 1,
 										"maximum": 65535
 									},
-									"globalDefault": {
+									"global": {
 										"type": "boolean"
+									},
+									"keepOnServers": {
+										"type": "boolean",
+										"default": false,
+										"description": "When global turns off: true gives every landing server without an endpoint for it one with the defaults (same id as before, so nothing drops); false leaves it only on servers that have an endpoint"
 									}
 								}
 							}
@@ -25592,7 +25553,7 @@
 				"tags": [
 					"proxy-protocols"
 				],
-				"summary": "Delete a protocol configuration (not while servers attach it)",
+				"summary": "Delete a protocol configuration (not while servers have an endpoint for it)",
 				"parameters": [
 					{
 						"schema": {
@@ -25666,7 +25627,7 @@
 						}
 					},
 					"409": {
-						"description": "Servers still attach this protocol; details.serverIds lists them (PROTOCOL_IN_USE)",
+						"description": "Servers still have an endpoint for this protocol; details.serverIds lists them (PROTOCOL_IN_USE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -27050,7 +27011,7 @@
 					"proxy-servers"
 				],
 				"summary": "Apply one change to many landing servers; servers it can't apply to are skipped",
-				"description": "Each server is checked as PATCH and PUT /{id}/endpoints would check it after the change. skipped[].code: server_not_found; address_required (set would leave a relay-only or relay-targeted server without addresses); already_attached, not_attached, already_excluded; endpoint_limit (attach or exclude on a server that already has 64 entries); or the endpoint issue PUT /{id}/endpoints would report",
+				"description": "Each server is checked as PATCH and PUT /{id}/endpoints would check it after the change. skipped[].code: server_not_found; address_required (set would leave a relay-only or relay-targeted server without addresses); already_attached, not_attached; endpoint_limit (attach on a server that already has 64 endpoints); or the endpoint issue PUT /{id}/endpoints would report",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -27621,7 +27582,7 @@
 				"tags": [
 					"proxy-servers"
 				],
-				"summary": "Replace the server's attached and excluded protocols",
+				"summary": "Replace the server's endpoints (non-global protocols it runs, overrides for global ones)",
 				"parameters": [
 					{
 						"schema": {
@@ -28123,7 +28084,7 @@
 					"proxy-routing"
 				],
 				"summary": "Replace one or more of the lists (order matters); configs follow",
-				"description": "Each list sent replaces the stored one; lists left out stay. Items without an id get one. A global item applies to every landing server except those that exclude it; otherwise only to servers that attach it",
+				"description": "Each list sent replaces the stored one; lists left out stay. Items without an id get one. A global item applies to every landing server; otherwise only to servers that select it in routingItems. When an item stops being global, keepOnServers: true selects it on every landing server so none loses it; false (the default) leaves it only on servers that already select it",
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -28233,6 +28194,11 @@
 											}
 										},
 										"description": "revisions of the lists you edited, as read. If any of them changed meanwhile nothing is saved and 409 ROUTING_CHANGED returns the current lists and revisions in details. Lists edited by others that you don't send are unaffected"
+									},
+									"keepOnServers": {
+										"type": "boolean",
+										"default": false,
+										"description": "For items that stop being global: true selects them on every landing server (nothing drops), false leaves them only where already selected"
 									}
 								}
 							}
