@@ -95,6 +95,18 @@
 					},
 					"emailVerified": {
 						"type": "boolean"
+					},
+					"locale": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"en-US",
+							"zh-CN",
+							null
+						],
+						"description": "The user's language, for what the site shows and sends them; change it with POST /api/auth/update-user"
 					}
 				},
 				"required": [

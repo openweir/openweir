@@ -27,6 +27,18 @@
 					},
 					"emailVerified": {
 						"type": "boolean"
+					},
+					"locale": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"en-US",
+							"zh-CN",
+							null
+						],
+						"description": "The user's language, for what the site shows and sends them; change it with POST /api/auth/update-user"
 					}
 				},
 				"required": [
@@ -1764,6 +1776,17 @@
 							"null"
 						]
 					},
+					"locale": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"en-US",
+							"zh-CN",
+							null
+						]
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -1778,6 +1801,7 @@
 					"emailVerified",
 					"image",
 					"banned",
+					"locale",
 					"createdAt"
 				]
 			},
@@ -1997,6 +2021,13 @@
 					},
 					"emailVerified": {
 						"type": "boolean"
+					},
+					"locale": {
+						"type": "string",
+						"enum": [
+							"en-US",
+							"zh-CN"
+						]
 					}
 				}
 			},
@@ -16521,7 +16552,7 @@
 				"tags": [
 					"users"
 				],
-				"summary": "Edit a user's profile (name, email, username, phone number, email verification)",
+				"summary": "Edit a user's profile (name, email, username, phone number, email verification, language)",
 				"parameters": [
 					{
 						"schema": {
