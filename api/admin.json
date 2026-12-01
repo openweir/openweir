@@ -827,13 +827,6 @@
 							"name": {
 								"type": "string"
 							},
-							"publicUrl": {
-								"type": [
-									"string",
-									"null"
-								],
-								"format": "uri"
-							},
 							"description": {
 								"type": "object",
 								"properties": {
@@ -1090,7 +1083,92 @@
 					}
 				}
 			},
-			"DomainSettingsError": {
+			"AddressSettings": {
+				"type": "object",
+				"properties": {
+					"addresses": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/Address"
+						},
+						"maxItems": 50,
+						"description": "In order: of several addresses with the same use the first is the default. Without one, server, payment and telegram use the address of each request, and subscription links the user site",
+						"example": [
+							{
+								"origin": "https://example.com",
+								"uses": [
+									"user_site",
+									"subscription"
+								]
+							},
+							{
+								"origin": "https://api.example.com",
+								"uses": [
+									"server",
+									"payment",
+									"telegram"
+								]
+							}
+						]
+					},
+					"subscriptionAccess": {
+						"type": "string",
+						"enum": [
+							"link",
+							"both",
+							"app"
+						],
+						"default": "link"
+					},
+					"subscriptionPath": {
+						"type": [
+							"string",
+							"null"
+						],
+						"maxLength": 128,
+						"default": null,
+						"description": "null uses the built-in path. Otherwise starts with / and uses only letters, digits, -, _ and /; not / itself, and not starting like the API or a page of the sites, which forward it",
+						"example": "/s"
+					}
+				},
+				"required": [
+					"addresses"
+				]
+			},
+			"Address": {
+				"type": "object",
+				"properties": {
+					"origin": {
+						"type": "string",
+						"maxLength": 255,
+						"description": "scheme://host[:port] with no path or trailing slash; https, or http on localhost, 127.0.0.1 and [::1]"
+					},
+					"uses": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/AddressUse"
+						},
+						"minItems": 1,
+						"description": "user_site and admin_site may call the API with a session and sign people in; subscription gives out links; server is for install commands and node programs, payment for payment callbacks, telegram for its sign-in and the bot's messages. An address that is only for subscriptions serves nothing else"
+					}
+				},
+				"required": [
+					"origin",
+					"uses"
+				]
+			},
+			"AddressUse": {
+				"type": "string",
+				"enum": [
+					"user_site",
+					"admin_site",
+					"subscription",
+					"server",
+					"payment",
+					"telegram"
+				]
+			},
+			"AddressSettingsError": {
 				"type": "object",
 				"properties": {
 					"code": {
@@ -1110,7 +1188,7 @@
 								"additionalProperties": {
 									"type": "string"
 								},
-								"description": "Field path (such as subscriptionDomains.1) → English reason"
+								"description": "Field path (such as addresses.1.origin) → English reason"
 							},
 							"codes": {
 								"type": "object",
@@ -1143,9 +1221,7 @@
 										"private_target",
 										"target_exists",
 										"no_target",
-										"invalid_domain",
-										"duplicate_domain",
-										"domain_is_panel",
+										"current_address",
 										"invalid_path",
 										"path_reserved",
 										"reality_transport",
@@ -1160,7 +1236,7 @@
 										"plugin_multiplexes"
 									]
 								},
-								"description": "Field path → issue code: invalid_origin, duplicate_origin (trustedOrigins.N); invalid_domain, duplicate_domain, domain_is_panel (subscriptionDomains.N); invalid_path, path_reserved (subscriptionPath)"
+								"description": "Field path → issue code: invalid_origin, duplicate_origin (addresses.N.origin); current_address (addresses: the one in use now has to stay a site); invalid_path, path_reserved (subscriptionPath)"
 							}
 						},
 						"required": [
@@ -1179,15 +1255,24 @@
 					"message": "Invalid addresses",
 					"details": {
 						"fields": {
-							"subscriptionDomains.1": "Listed twice",
-							"subscriptionPath": "Paths under /api are taken by the API"
+							"addresses.1.origin": "Listed twice",
+							"subscriptionPath": "The API or a page of the site starts with this path"
 						},
 						"codes": {
-							"subscriptionDomains.1": "duplicate_domain",
+							"addresses.1.origin": "duplicate_origin",
 							"subscriptionPath": "path_reserved"
 						}
 					}
 				}
+			},
+			"AddressCheck": {
+				"type": "string",
+				"enum": [
+					"ok",
+					"unreachable",
+					"redirected",
+					"not_connected"
+				]
 			},
 			"ProviderType": {
 				"type": "object",
@@ -1344,7 +1429,7 @@
 						"items": {
 							"type": "string"
 						},
-						"description": "redirectUri first, then the same callback on each trusted origin users may sign in from through a proxied front end. Register the ones in use"
+						"description": "redirectUri first, then the same callback on each site address users may sign in from through a proxied front end. Register the ones in use"
 					}
 				},
 				"required": [
@@ -2948,6 +3033,7 @@
 							"POST /proxy/subscriptions/routing/sources/{id}/copy",
 							"POST /proxy/subscriptions/templates",
 							"POST /proxy/subscriptions/templates/{id}/default",
+							"POST /settings/addresses/check",
 							"POST /site/contact-logos",
 							"POST /telegram/check",
 							"POST /tickets/close",
@@ -2987,7 +3073,7 @@
 							"PUT /proxy/subscriptions/routing/sources/{id}",
 							"PUT /proxy/subscriptions/rules",
 							"PUT /settings",
-							"PUT /settings/domains",
+							"PUT /settings/addresses",
 							"PUT /site/{image}",
 							"PUT /telegram",
 							"PUT /users/{id}/avatar",
@@ -3382,9 +3468,7 @@
 										"private_target",
 										"target_exists",
 										"no_target",
-										"invalid_domain",
-										"duplicate_domain",
-										"domain_is_panel",
+										"current_address",
 										"invalid_path",
 										"path_reserved",
 										"reality_transport",
@@ -3671,13 +3755,6 @@
 									"app"
 								]
 							},
-							"subscriptionDomains": {
-								"type": "array",
-								"items": {
-									"type": "string"
-								},
-								"maxItems": 10
-							},
 							"subscriptionPath": {
 								"type": [
 									"string",
@@ -3721,13 +3798,6 @@
 										"default": null
 									}
 								}
-							},
-							"panelUrl": {
-								"type": [
-									"string",
-									"null"
-								],
-								"format": "uri"
 							},
 							"releasesUrl": {
 								"type": "string",
@@ -5682,13 +5752,6 @@
 											"app"
 										]
 									},
-									"subscriptionDomains": {
-										"type": "array",
-										"items": {
-											"type": "string"
-										},
-										"maxItems": 10
-									},
 									"subscriptionPath": {
 										"type": [
 											"string",
@@ -5732,13 +5795,6 @@
 												"default": null
 											}
 										}
-									},
-									"panelUrl": {
-										"type": [
-											"string",
-											"null"
-										],
-										"format": "uri"
 									},
 									"releasesUrl": {
 										"type": "string",
@@ -5856,9 +5912,7 @@
 					"private_target",
 					"target_exists",
 					"no_target",
-					"invalid_domain",
-					"duplicate_domain",
-					"domain_is_panel",
+					"current_address",
 					"invalid_path",
 					"path_reserved",
 					"reality_transport",
@@ -11939,14 +11993,6 @@
 													"type": "string",
 													"default": "OpenWeir"
 												},
-												"publicUrl": {
-													"type": [
-														"string",
-														"null"
-													],
-													"format": "uri",
-													"default": null
-												},
 												"description": {
 													"type": "object",
 													"properties": {
@@ -11972,20 +12018,6 @@
 														"zh-CN"
 													],
 													"default": "en-US"
-												}
-											},
-											"default": {}
-										},
-										"security": {
-											"type": "object",
-											"properties": {
-												"trustedOrigins": {
-													"type": "array",
-													"items": {
-														"type": "string",
-														"format": "uri"
-													},
-													"default": []
 												}
 											},
 											"default": {}
@@ -12276,7 +12308,7 @@
 				"tags": [
 					"settings"
 				],
-				"summary": "Update system settings field by field; trusted origins go through /domains",
+				"summary": "Update system settings field by field; addresses go through /addresses",
 				"description": "Only the fields sent change, merged into what is stored at the moment of writing, so two admins editing different fields of a group both keep their change. Nested objects and lists inside a group (billing.points, billing.levels) are replaced whole",
 				"requestBody": {
 					"content": {
@@ -12353,14 +12385,6 @@
 													"type": "string",
 													"default": "OpenWeir"
 												},
-												"publicUrl": {
-													"type": [
-														"string",
-														"null"
-													],
-													"format": "uri",
-													"default": null
-												},
 												"description": {
 													"type": "object",
 													"properties": {
@@ -12386,20 +12410,6 @@
 														"zh-CN"
 													],
 													"default": "en-US"
-												}
-											},
-											"default": {}
-										},
-										"security": {
-											"type": "object",
-											"properties": {
-												"trustedOrigins": {
-													"type": "array",
-													"items": {
-														"type": "string",
-														"format": "uri"
-													},
-													"default": []
 												}
 											},
 											"default": {}
@@ -12687,74 +12697,19 @@
 				}
 			}
 		},
-		"/api/v1/admin/settings/domains": {
+		"/api/v1/admin/settings/addresses": {
 			"get": {
 				"tags": [
 					"settings"
 				],
-				"summary": "Addresses: trusted front-end origins, the panel URL nodes use and subscription links",
+				"summary": "Every address and what it's for, and how subscriptions are given out",
 				"responses": {
 					"200": {
 						"description": "OK",
 						"content": {
 							"application/json": {
 								"schema": {
-									"type": "object",
-									"properties": {
-										"trustedOrigins": {
-											"type": "array",
-											"items": {
-												"type": "string",
-												"format": "uri"
-											},
-											"default": [],
-											"description": "Front-end origins allowed to call the API with a session: scheme://host[:port] exactly as the browser sends Origin, with no path or trailing slash. A different port is a different origin (http://localhost:5173 and http://localhost:4173 are two entries)",
-											"example": [
-												"https://admin.example.com",
-												"http://localhost:5173"
-											]
-										},
-										"panelUrl": {
-											"type": [
-												"string",
-												"null"
-											],
-											"format": "uri",
-											"default": null
-										},
-										"subscriptionAccess": {
-											"type": "string",
-											"enum": [
-												"link",
-												"both",
-												"app"
-											],
-											"default": "link"
-										},
-										"subscriptionDomains": {
-											"type": "array",
-											"items": {
-												"type": "string"
-											},
-											"maxItems": 10,
-											"default": [],
-											"description": "Up to 10 https origins without a path; the first is the default link domain. http is allowed only for localhost, 127.0.0.1 and [::1]. Not the panel's own origin, no repeats",
-											"example": [
-												"https://sub.example.com",
-												"http://localhost:8787"
-											]
-										},
-										"subscriptionPath": {
-											"type": [
-												"string",
-												"null"
-											],
-											"maxLength": 128,
-											"default": null,
-											"description": "null uses the built-in path. Otherwise starts with / and uses only letters, digits, -, _ and /; not / itself and not under /api",
-											"example": "/s"
-										}
-									}
+									"$ref": "#/components/schemas/AddressSettings"
 								}
 							}
 						}
@@ -12805,26 +12760,37 @@
 				"tags": [
 					"settings"
 				],
-				"summary": "Update addresses (partial); a changed panel URL or subscription link regenerates every server's config",
+				"summary": "Update addresses (partial); another server address or subscription link regenerates every server's config, another Telegram address registers its webhook again",
 				"requestBody": {
 					"content": {
 						"application/json": {
 							"schema": {
 								"type": "object",
 								"properties": {
-									"trustedOrigins": {
+									"addresses": {
 										"type": "array",
 										"items": {
-											"type": "string",
-											"format": "uri"
-										}
-									},
-									"panelUrl": {
-										"type": [
-											"string",
-											"null"
-										],
-										"format": "uri"
+											"$ref": "#/components/schemas/Address"
+										},
+										"maxItems": 50,
+										"description": "In order: of several addresses with the same use the first is the default. Without one, server, payment and telegram use the address of each request, and subscription links the user site",
+										"example": [
+											{
+												"origin": "https://example.com",
+												"uses": [
+													"user_site",
+													"subscription"
+												]
+											},
+											{
+												"origin": "https://api.example.com",
+												"uses": [
+													"server",
+													"payment",
+													"telegram"
+												]
+											}
+										]
 									},
 									"subscriptionAccess": {
 										"type": "string",
@@ -12833,13 +12799,6 @@
 											"both",
 											"app"
 										]
-									},
-									"subscriptionDomains": {
-										"type": "array",
-										"items": {
-											"type": "string"
-										},
-										"maxItems": 10
 									},
 									"subscriptionPath": {
 										"type": [
@@ -12859,62 +12818,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"type": "object",
-									"properties": {
-										"trustedOrigins": {
-											"type": "array",
-											"items": {
-												"type": "string",
-												"format": "uri"
-											},
-											"default": [],
-											"description": "Front-end origins allowed to call the API with a session: scheme://host[:port] exactly as the browser sends Origin, with no path or trailing slash. A different port is a different origin (http://localhost:5173 and http://localhost:4173 are two entries)",
-											"example": [
-												"https://admin.example.com",
-												"http://localhost:5173"
-											]
-										},
-										"panelUrl": {
-											"type": [
-												"string",
-												"null"
-											],
-											"format": "uri",
-											"default": null
-										},
-										"subscriptionAccess": {
-											"type": "string",
-											"enum": [
-												"link",
-												"both",
-												"app"
-											],
-											"default": "link"
-										},
-										"subscriptionDomains": {
-											"type": "array",
-											"items": {
-												"type": "string"
-											},
-											"maxItems": 10,
-											"default": [],
-											"description": "Up to 10 https origins without a path; the first is the default link domain. http is allowed only for localhost, 127.0.0.1 and [::1]. Not the panel's own origin, no repeats",
-											"example": [
-												"https://sub.example.com",
-												"http://localhost:8787"
-											]
-										},
-										"subscriptionPath": {
-											"type": [
-												"string",
-												"null"
-											],
-											"maxLength": 128,
-											"default": null,
-											"description": "null uses the built-in path. Otherwise starts with / and uses only letters, digits, -, _ and /; not / itself and not under /api",
-											"example": "/s"
-										}
-									}
+									"$ref": "#/components/schemas/AddressSettings"
 								}
 							}
 						}
@@ -12924,7 +12828,109 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/DomainSettingsError"
+									"$ref": "#/components/schemas/AddressSettingsError"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/settings/addresses/check": {
+			"post": {
+				"tags": [
+					"settings"
+				],
+				"summary": "Whether a saved address leads to this deployment, for each of its uses",
+				"description": "Asks the address over the network the way each use is reached: unreachable (nothing answers), redirected (it answers with a redirect), not_connected (something else answers, or the wrong one of the sites and the API) or ok",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"origin": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"origin"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"results": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"use": {
+														"$ref": "#/components/schemas/AddressUse"
+													},
+													"result": {
+														"$ref": "#/components/schemas/AddressCheck"
+													}
+												},
+												"required": [
+													"use",
+													"result"
+												]
+											}
+										}
+									},
+									"required": [
+										"results"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
 								}
 							}
 						}
