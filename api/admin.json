@@ -12909,11 +12909,20 @@
 													},
 													"result": {
 														"$ref": "#/components/schemas/AddressCheck"
+													},
+													"detail": {
+														"type": [
+															"string",
+															"null"
+														],
+														"description": "What came instead: the HTTP status, or why there was no answer; null when it's ok",
+														"example": "HTTP 522"
 													}
 												},
 												"required": [
 													"use",
-													"result"
+													"result",
+													"detail"
 												]
 											}
 										}
