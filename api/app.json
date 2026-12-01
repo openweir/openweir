@@ -711,6 +711,50 @@
 					"updatedAt"
 				]
 			},
+			"TicketVisitorInput": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "28bafc879890",
+						"description": "A random id the browser keeps, 12 hex digits; left out when the visitor doesn't allow functional storage or sends Global Privacy Control"
+					},
+					"timeZone": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "Asia/Shanghai"
+					},
+					"page": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "/zh-CN/pricing",
+						"description": "Path of the page, without its query"
+					},
+					"referrer": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "www.google.com",
+						"description": "Host that led to the site"
+					},
+					"platformVersion": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "26.1.0",
+						"description": "navigator.userAgentData's"
+					},
+					"model": {
+						"type": "string",
+						"maxLength": 500,
+						"example": "Pixel 9",
+						"description": "navigator.userAgentData's"
+					},
+					"touchPoints": {
+						"type": "number",
+						"description": "navigator.maxTouchPoints"
+					}
+				}
+			},
 			"TicketDetail": {
 				"allOf": [
 					{
@@ -3668,6 +3712,9 @@
 										"description": "Trimmed, then 1–200 Unicode code points (not UTF-16 code units); blank text is rejected",
 										"example": "Can't connect"
 									},
+									"visitor": {
+										"$ref": "#/components/schemas/TicketVisitorInput"
+									},
 									"orderId": {
 										"type": "string",
 										"minLength": 1,
@@ -4283,6 +4330,9 @@
 										"pattern": "\\S",
 										"description": "Trimmed, then 1–200 Unicode code points (not UTF-16 code units); blank text is rejected",
 										"example": "Can't connect"
+									},
+									"visitor": {
+										"$ref": "#/components/schemas/TicketVisitorInput"
 									},
 									"email": {
 										"type": "string",

@@ -2245,6 +2245,9 @@
 									"null"
 								]
 							},
+							"visitor": {
+								"$ref": "#/components/schemas/TicketVisitor"
+							},
 							"messages": {
 								"type": "array",
 								"items": {
@@ -2286,11 +2289,159 @@
 						},
 						"required": [
 							"sourceIp",
+							"visitor",
 							"messages",
 							"olderMessagesCursor"
 						]
 					}
 				]
+			},
+			"TicketVisitor": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"id": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"browser": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"os": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "With its version only when the browser tells the real one: Safari and Firefox say the same for every macOS"
+					},
+					"device": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"desktop",
+							"mobile",
+							"tablet",
+							null
+						]
+					},
+					"model": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"timeZone": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"country": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"region": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"city": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"ipTimeZone": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"asn": {
+						"type": [
+							"integer",
+							"null"
+						]
+					},
+					"network": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"page": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"referrer": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"server": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "The landing server they were connected through when they wrote"
+					},
+					"zoneMismatch": {
+						"type": "boolean",
+						"description": "The browser's time zone isn't that of the address: probably behind a proxy"
+					},
+					"previous": {
+						"type": "integer",
+						"description": "Earlier conversations of the same account, email or browser"
+					},
+					"identities": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Up to 3 other accounts or emails that wrote from the same browser"
+					},
+					"sameIp": {
+						"type": "integer",
+						"description": "Conversations of others from the same address, which may be shared"
+					}
+				},
+				"required": [
+					"id",
+					"browser",
+					"os",
+					"device",
+					"model",
+					"timeZone",
+					"country",
+					"region",
+					"city",
+					"ipTimeZone",
+					"asn",
+					"network",
+					"page",
+					"referrer",
+					"server",
+					"zoneMismatch",
+					"previous",
+					"identities",
+					"sameIp"
+				],
+				"description": "Who is writing, kept until 90 days after the conversation is closed; null for conversations from Telegram and from before it was kept"
 			},
 			"TicketAttachment": {
 				"type": "object",
