@@ -196,6 +196,12 @@
 							"null"
 						]
 					},
+					"keywords": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
 					"defaultLocale": {
 						"type": "string",
 						"enum": [
@@ -403,6 +409,7 @@
 				"required": [
 					"name",
 					"description",
+					"keywords",
 					"defaultLocale",
 					"guestTicketsEnabled",
 					"publicUrl",
@@ -635,6 +642,10 @@
 					"body": {
 						"type": "string"
 					},
+					"excerpt": {
+						"type": "string",
+						"description": "The body's first words as plain text, without headings, code or markup; also in lists with view=summary"
+					},
 					"category": {
 						"type": [
 							"string",
@@ -658,6 +669,7 @@
 					"title",
 					"policyType",
 					"body",
+					"excerpt",
 					"category",
 					"position",
 					"pinned",
@@ -3423,6 +3435,22 @@
 						},
 						"required": false,
 						"name": "category",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"include",
+								"exclude",
+								"only"
+							],
+							"default": "include",
+							"description": "Docs only: include the four built-in policy documents, leave them out, or list only them"
+						},
+						"required": false,
+						"description": "Docs only: include the four built-in policy documents, leave them out, or list only them",
+						"name": "policies",
 						"in": "query"
 					},
 					{

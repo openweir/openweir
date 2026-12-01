@@ -852,6 +852,19 @@
 									}
 								}
 							},
+							"keywords": {
+								"type": "object",
+								"properties": {
+									"en-US": {
+										"type": "string",
+										"maxLength": 300
+									},
+									"zh-CN": {
+										"type": "string",
+										"maxLength": 300
+									}
+								}
+							},
 							"timezone": {
 								"type": "string"
 							},
@@ -3951,14 +3964,6 @@
 								],
 								"maxLength": 1024
 							},
-							"nodeLabelNames": {
-								"type": "object",
-								"additionalProperties": {
-									"type": "string",
-									"minLength": 1,
-									"maxLength": 64
-								}
-							},
 							"routing": {
 								"$ref": "#/components/schemas/ProxyRouting"
 							},
@@ -5947,14 +5952,6 @@
 											"null"
 										],
 										"maxLength": 1024
-									},
-									"nodeLabelNames": {
-										"type": "object",
-										"additionalProperties": {
-											"type": "string",
-											"minLength": 1,
-											"maxLength": 64
-										}
 									},
 									"routing": {
 										"$ref": "#/components/schemas/ProxyRouting"
@@ -8098,12 +8095,6 @@
 					"defaultTemplate": {
 						"type": "string"
 					},
-					"labelNames": {
-						"type": "object",
-						"additionalProperties": {
-							"type": "string"
-						}
-					},
 					"variables": {
 						"type": "array",
 						"items": {
@@ -8119,10 +8110,8 @@
 										"exit",
 										"source",
 										"ratio",
-										"tags",
 										"line",
 										"route",
-										"labels",
 										"protocol",
 										"number"
 									]
@@ -8141,7 +8130,6 @@
 				"required": [
 					"template",
 					"defaultTemplate",
-					"labelNames",
 					"variables"
 				]
 			},
@@ -12189,6 +12177,20 @@
 													},
 													"default": {}
 												},
+												"keywords": {
+													"type": "object",
+													"properties": {
+														"en-US": {
+															"type": "string",
+															"maxLength": 300
+														},
+														"zh-CN": {
+															"type": "string",
+															"maxLength": 300
+														}
+													},
+													"default": {}
+												},
 												"timezone": {
 													"type": "string",
 													"default": "UTC"
@@ -12577,6 +12579,20 @@
 														"zh-CN": {
 															"type": "string",
 															"maxLength": 500
+														}
+													},
+													"default": {}
+												},
+												"keywords": {
+													"type": "object",
+													"properties": {
+														"en-US": {
+															"type": "string",
+															"maxLength": 300
+														},
+														"zh-CN": {
+															"type": "string",
+															"maxLength": 300
 														}
 													},
 													"default": {}
@@ -15058,19 +15074,6 @@
 						"schema": {
 							"type": "string",
 							"enum": [
-								"hidden",
-								"public",
-								"signed_in"
-							]
-						},
-						"required": false,
-						"name": "visibility",
-						"in": "query"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
 								"include",
 								"exclude",
 								"only"
@@ -15081,6 +15084,19 @@
 						"required": false,
 						"description": "Docs only: include the four built-in policy documents, leave them out, or list only them",
 						"name": "policies",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"hidden",
+								"public",
+								"signed_in"
+							]
+						},
+						"required": false,
+						"name": "visibility",
 						"in": "query"
 					}
 				],
@@ -30622,14 +30638,6 @@
 											"null"
 										],
 										"maxLength": 1024
-									},
-									"labelNames": {
-										"type": "object",
-										"additionalProperties": {
-											"type": "string",
-											"minLength": 1,
-											"maxLength": 64
-										}
 									}
 								},
 								"required": [
@@ -30734,14 +30742,6 @@
 											"null"
 										],
 										"maxLength": 1024
-									},
-									"labelNames": {
-										"type": "object",
-										"additionalProperties": {
-											"type": "string",
-											"minLength": 1,
-											"maxLength": 64
-										}
 									}
 								},
 								"required": [
