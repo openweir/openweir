@@ -921,7 +921,7 @@
 							"null"
 						],
 						"minimum": 1,
-						"maximum": 1000000000000000
+						"maximum": 1125899906842624
 					},
 					"speedLimit": {
 						"type": "integer",
@@ -7604,8 +7604,8 @@
 														"value": {
 															"type": "integer",
 															"minimum": 1,
-															"maximum": 1000000000000,
-															"description": "Bytes added to the chosen subscription's extra traffic (1 GB = 1,000,000,000); redeeming needs subscriptionId"
+															"maximum": 1099511627776,
+															"description": "Bytes added to the chosen subscription's extra traffic (1 GB = 1,073,741,824), up to 1,024 GB; redeeming needs subscriptionId"
 														}
 													},
 													"required": [
@@ -7614,7 +7614,7 @@
 													],
 													"example": {
 														"type": "traffic",
-														"value": 50000000000
+														"value": 53687091200
 													}
 												},
 												{
