@@ -3134,6 +3134,67 @@
 				}
 			}
 		},
+		"/api/v1/app/site/security.txt": {
+			"get": {
+				"tags": [
+					"site"
+				],
+				"summary": "Where to report a vulnerability, as security.txt (public)",
+				"description": "RFC 9116; both frontends serve it at /.well-known/security.txt. Its contacts are the emails in the footer and, while guests can write to support, the support page; 404 without any",
+				"responses": {
+					"200": {
+						"description": "The file",
+						"content": {
+							"text/plain": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/app/site": {
 			"get": {
 				"tags": [
