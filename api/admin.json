@@ -3435,6 +3435,13 @@
 							"null"
 						]
 					},
+					"detail": {
+						"type": [
+							"string",
+							"null"
+						],
+						"maxLength": 400
+					},
 					"pending": {
 						"type": "boolean"
 					},
