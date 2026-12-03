@@ -552,6 +552,7 @@
 							"turnstile",
 							"recaptcha",
 							"hcaptcha",
+							"cap",
 							null
 						]
 					},
@@ -588,13 +589,28 @@
 							"version",
 							"host"
 						]
+					},
+					"cap": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"endpoint": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"endpoint"
+						]
 					}
 				},
 				"required": [
 					"type",
 					"siteKey",
 					"scenes",
-					"recaptcha"
+					"recaptcha",
+					"cap"
 				]
 			},
 			"CaptchaScene": {
