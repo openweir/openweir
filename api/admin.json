@@ -3123,6 +3123,7 @@
 							"DELETE /proxy/domains/allocations/{id}",
 							"DELETE /proxy/domains/configurations/{id}",
 							"DELETE /proxy/domains/providers/{id}",
+							"DELETE /proxy/domains/zones/{providerId}/{zoneId}/records/{recordId}",
 							"DELETE /proxy/protocols/{id}",
 							"DELETE /proxy/relays/{id}",
 							"DELETE /proxy/servers/{id}",
@@ -3195,12 +3196,15 @@
 							"POST /notify/sms/providers/{id}/test",
 							"POST /notify/test-send",
 							"POST /proxy/domains/allocations",
+							"POST /proxy/domains/allocations/retry",
 							"POST /proxy/domains/allocations/{id}/release",
 							"POST /proxy/domains/allocations/{id}/resolve",
 							"POST /proxy/domains/allocations/{id}/retry",
 							"POST /proxy/domains/configurations",
+							"POST /proxy/domains/configurations/{id}/allocate-existing",
 							"POST /proxy/domains/providers",
 							"POST /proxy/domains/providers/{id}/zones/refresh",
+							"POST /proxy/domains/zones/{providerId}/{zoneId}/records",
 							"POST /proxy/nodes/naming/preview",
 							"POST /proxy/protocols",
 							"POST /proxy/protocols/{id}/regenerate-keys",
@@ -3259,6 +3263,7 @@
 							"PUT /notify/templates/{key}/enabled",
 							"PUT /notify/templates/{key}/{channel}/{locale}",
 							"PUT /proxy/domains/providers/order",
+							"PUT /proxy/domains/zones/{providerId}/{zoneId}/records/{recordId}",
 							"PUT /proxy/nodes/naming",
 							"PUT /proxy/relays/{id}/targets",
 							"PUT /proxy/routing",
@@ -3401,6 +3406,164 @@
 					"createdAt"
 				]
 			},
+			"DnsZoneRecord": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "The provider's id; null for a managed record not written there (yet)"
+					},
+					"name": {
+						"type": "string"
+					},
+					"host": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string"
+					},
+					"content": {
+						"type": "string"
+					},
+					"ttl": {
+						"type": "number"
+					},
+					"proxied": {
+						"type": [
+							"boolean",
+							"null"
+						]
+					},
+					"line": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"weight": {
+						"type": [
+							"number",
+							"null"
+						]
+					},
+					"comment": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"locked": {
+						"type": "boolean",
+						"description": "Kept by the provider (the zone's own NS, SOA): read only"
+					},
+					"managed": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"recordId": {
+								"type": "string"
+							},
+							"allocationId": {
+								"type": "string"
+							},
+							"domainId": {
+								"type": "string"
+							},
+							"status": {
+								"type": "string",
+								"enum": [
+									"checking",
+									"pending",
+									"active",
+									"failed",
+									"conflict",
+									"cleanup"
+								]
+							},
+							"error": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"program": {
+								"type": [
+									"string",
+									"null"
+								],
+								"enum": [
+									"proxy",
+									"relay",
+									null
+								]
+							},
+							"serverId": {
+								"type": [
+									"number",
+									"null"
+								]
+							},
+							"serverName": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"groupId": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"groupName": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"target": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"recordId",
+							"allocationId",
+							"domainId",
+							"status",
+							"error",
+							"program",
+							"serverId",
+							"serverName",
+							"groupId",
+							"groupName",
+							"target"
+						],
+						"description": "A rule manages it: written through allocations"
+					}
+				},
+				"required": [
+					"id",
+					"name",
+					"host",
+					"type",
+					"content",
+					"ttl",
+					"proxied",
+					"line",
+					"weight",
+					"comment",
+					"locked",
+					"managed"
+				]
+			},
 			"DnsZoneStatus": {
 				"type": "object",
 				"properties": {
@@ -3467,6 +3630,179 @@
 					"pending",
 					"requestId",
 					"jobId"
+				]
+			},
+			"DnsZone": {
+				"type": "object",
+				"properties": {
+					"providerId": {
+						"type": "string"
+					},
+					"zoneId": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"rules": {
+						"type": "integer",
+						"description": "Rules that name servers in this zone"
+					},
+					"records": {
+						"type": "integer",
+						"description": "Managed records in this zone"
+					},
+					"attention": {
+						"type": "integer",
+						"description": "Of those, the ones needing attention"
+					}
+				},
+				"required": [
+					"providerId",
+					"zoneId",
+					"name",
+					"rules",
+					"records",
+					"attention"
+				]
+			},
+			"DnsAccountState": {
+				"type": "object",
+				"properties": {
+					"providerId": {
+						"type": "string"
+					},
+					"fetchedAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"pending": {
+						"type": "boolean"
+					},
+					"error": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Why the last discovery failed, as zones/status says"
+					},
+					"detail": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "What the provider said"
+					},
+					"incident": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"since": {
+								"type": "string",
+								"format": "date-time"
+							},
+							"detail": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"since",
+							"detail"
+						],
+						"description": "The provider refuses its credentials since then, until it accepts them again"
+					}
+				},
+				"required": [
+					"providerId",
+					"fetchedAt",
+					"pending",
+					"error",
+					"detail",
+					"incident"
+				]
+			},
+			"DnsDomainConfiguration": {
+				"type": "object",
+				"properties": {
+					"providerId": {
+						"type": "string",
+						"minLength": 1
+					},
+					"zoneId": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
+					},
+					"prefix": {
+						"type": "string",
+						"maxLength": 190
+					},
+					"template": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 128,
+						"default": "{random}"
+					},
+					"randomLength": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 63,
+						"default": 8
+					},
+					"ttl": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 86400,
+						"default": 1
+					},
+					"line": {
+						"type": [
+							"string",
+							"null"
+						],
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"weight": {
+						"type": [
+							"integer",
+							"null"
+						],
+						"minimum": 0,
+						"maximum": 100
+					},
+					"autoAllocate": {
+						"type": "boolean"
+					},
+					"id": {
+						"type": "string"
+					},
+					"suffix": {
+						"type": "string"
+					},
+					"records": {
+						"type": "integer",
+						"description": "Managed records made from this rule"
+					},
+					"attention": {
+						"type": "integer",
+						"description": "Of those, the ones that failed, conflict with the provider or wait for cleanup"
+					}
+				},
+				"required": [
+					"providerId",
+					"zoneId",
+					"id",
+					"suffix",
+					"records",
+					"attention"
 				]
 			},
 			"ProxyProtocolType": {
@@ -23912,6 +24248,654 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/domains/zones/{providerId}/{zoneId}/records": {
+			"get": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Read a zone's records from its provider",
+				"description": "Every record the provider holds, read now, with the managed ones merged in; managed records the provider doesn't hold (being written, failed) come last with a null id",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "providerId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "zoneId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/DnsZoneRecord"
+											}
+										},
+										"readAt": {
+											"type": "string",
+											"format": "date-time"
+										}
+									},
+									"required": [
+										"items",
+										"readAt"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A rule manages this record (DNS_RECORD_MANAGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The provider rejected the record; the message is what it said (DNS_PROVIDER_REJECTED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "The provider is rate limiting (RATE_LIMITED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "The provider refused the credentials or failed; the message is what it said (DNS_PROVIDER_REFUSED, DNS_PROVIDER_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Add a record to a zone at its provider",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "providerId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "zoneId",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"type": {
+										"type": "string",
+										"enum": [
+											"A",
+											"AAAA",
+											"CNAME",
+											"TXT",
+											"MX",
+											"SRV",
+											"CAA",
+											"NS"
+										]
+									},
+									"host": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 190,
+										"pattern": "^(@|\\*|(\\*\\.)?[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?(\\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*)$",
+										"description": "The name within the zone: @ is the zone itself, * a wildcard, www or _sip._tcp a name under it"
+									},
+									"content": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 2048,
+										"description": "The record's data as a zone file writes it: an address, a host name, MX \"10 mail.example.com\", SRV \"10 5 5060 sip.example.com\", CAA `0 issue \"letsencrypt.org\"`; TXT is the text itself"
+									},
+									"ttl": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 86400,
+										"default": 1,
+										"description": "Seconds; 1 is the provider's automatic or default TTL"
+									},
+									"proxied": {
+										"type": "boolean",
+										"description": "Cloudflare: through its proxy (A, AAAA, CNAME)"
+									},
+									"line": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64,
+										"description": "Providers with lines: as the provider names it; without one, the default line"
+									},
+									"weight": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 100
+									},
+									"comment": {
+										"type": "string",
+										"maxLength": 100
+									}
+								},
+								"required": [
+									"type",
+									"host",
+									"content"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DnsZoneRecord"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A rule manages this record (DNS_RECORD_MANAGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The provider rejected the record; the message is what it said (DNS_PROVIDER_REJECTED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "The provider is rate limiting (RATE_LIMITED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "The provider refused the credentials or failed; the message is what it said (DNS_PROVIDER_REFUSED, DNS_PROVIDER_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/domains/zones/{providerId}/{zoneId}/records/{recordId}": {
+			"put": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Replace a record of a zone at its provider",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "providerId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "zoneId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "recordId",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"type": {
+										"type": "string",
+										"enum": [
+											"A",
+											"AAAA",
+											"CNAME",
+											"TXT",
+											"MX",
+											"SRV",
+											"CAA",
+											"NS"
+										]
+									},
+									"host": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 190,
+										"pattern": "^(@|\\*|(\\*\\.)?[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?(\\.[a-z0-9_]([a-z0-9_-]{0,61}[a-z0-9_])?)*)$",
+										"description": "The name within the zone: @ is the zone itself, * a wildcard, www or _sip._tcp a name under it"
+									},
+									"content": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 2048,
+										"description": "The record's data as a zone file writes it: an address, a host name, MX \"10 mail.example.com\", SRV \"10 5 5060 sip.example.com\", CAA `0 issue \"letsencrypt.org\"`; TXT is the text itself"
+									},
+									"ttl": {
+										"type": "integer",
+										"minimum": 1,
+										"maximum": 86400,
+										"default": 1,
+										"description": "Seconds; 1 is the provider's automatic or default TTL"
+									},
+									"proxied": {
+										"type": "boolean",
+										"description": "Cloudflare: through its proxy (A, AAAA, CNAME)"
+									},
+									"line": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64,
+										"description": "Providers with lines: as the provider names it; without one, the default line"
+									},
+									"weight": {
+										"type": "integer",
+										"minimum": 0,
+										"maximum": 100
+									},
+									"comment": {
+										"type": "string",
+										"maxLength": 100
+									}
+								},
+								"required": [
+									"type",
+									"host",
+									"content"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/DnsZoneRecord"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A rule manages this record (DNS_RECORD_MANAGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The provider rejected the record; the message is what it said (DNS_PROVIDER_REJECTED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "The provider is rate limiting (RATE_LIMITED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "The provider refused the credentials or failed; the message is what it said (DNS_PROVIDER_REFUSED, DNS_PROVIDER_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Remove a record of a zone at its provider",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "providerId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "zoneId",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "recordId",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "A rule manages this record (DNS_RECORD_MANAGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"422": {
+						"description": "The provider rejected the record; the message is what it said (DNS_PROVIDER_REJECTED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"429": {
+						"description": "The provider is rate limiting (RATE_LIMITED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"502": {
+						"description": "The provider refused the credentials or failed; the message is what it said (DNS_PROVIDER_REFUSED, DNS_PROVIDER_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/proxy/domains/eligible-groups": {
 			"get": {
 				"tags": [
@@ -23983,6 +24967,15 @@
 																"ipv6"
 															]
 														}
+													},
+													"domain": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"managed": {
+														"type": "boolean"
 													}
 												},
 												"required": [
@@ -23991,7 +24984,9 @@
 													"serverName",
 													"groupId",
 													"groupName",
-													"addressPriority"
+													"addressPriority",
+													"domain",
+													"managed"
 												]
 											}
 										},
@@ -24104,6 +25099,96 @@
 									},
 									"required": [
 										"ok"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/domains/allocations/retry": {
+			"post": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Retry every allocation that failed or waits for cleanup",
+				"description": "Within one account, or one zone of it, when given. Allocations that can't be retried now are skipped and counted",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"providerId": {
+										"type": "string"
+									},
+									"zoneId": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"retried": {
+											"type": "integer"
+										},
+										"skipped": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"retried",
+										"skipped"
 									]
 								}
 							}
@@ -24689,6 +25774,85 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/domains/zones": {
+			"get": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "List the zones of every DNS provider account",
+				"description": "Zones as each account's last successful discovery found them, with the rules and managed records in each; accounts carry their discovery state and an open incident (credentials refused)",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/DnsZone"
+											}
+										},
+										"accounts": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/DnsAccountState"
+											}
+										}
+									},
+									"required": [
+										"items",
+										"accounts"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/proxy/domains/configurations": {
 			"get": {
 				"tags": [
@@ -24703,64 +25867,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"type": "object",
-										"properties": {
-											"providerId": {
-												"type": "string",
-												"minLength": 1
-											},
-											"zoneId": {
-												"type": "string",
-												"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
-											},
-											"suffix": {
-												"type": "string",
-												"maxLength": 253
-											},
-											"template": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 128,
-												"default": "{random}"
-											},
-											"randomLength": {
-												"type": "integer",
-												"minimum": 1,
-												"maximum": 63,
-												"default": 8
-											},
-											"ttl": {
-												"type": "integer",
-												"minimum": 1,
-												"maximum": 86400,
-												"default": 1
-											},
-											"line": {
-												"type": [
-													"string",
-													"null"
-												],
-												"minLength": 1,
-												"maxLength": 64
-											},
-											"weight": {
-												"type": [
-													"integer",
-													"null"
-												],
-												"minimum": 0,
-												"maximum": 100
-											},
-											"id": {
-												"type": "string"
-											}
-										},
-										"required": [
-											"providerId",
-											"zoneId",
-											"suffix",
-											"id"
-										]
+										"$ref": "#/components/schemas/DnsDomainConfiguration"
 									}
 								}
 							}
@@ -24827,9 +25934,9 @@
 										"type": "string",
 										"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 									},
-									"suffix": {
+									"prefix": {
 										"type": "string",
-										"maxLength": 253
+										"maxLength": 190
 									},
 									"template": {
 										"type": "string",
@@ -24864,12 +25971,14 @@
 										],
 										"minimum": 0,
 										"maximum": 100
+									},
+									"autoAllocate": {
+										"type": "boolean"
 									}
 								},
 								"required": [
 									"providerId",
-									"zoneId",
-									"suffix"
+									"zoneId"
 								]
 							}
 						}
@@ -24891,9 +26000,9 @@
 											"type": "string",
 											"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 										},
-										"suffix": {
+										"prefix": {
 											"type": "string",
-											"maxLength": 253
+											"maxLength": 190
 										},
 										"template": {
 											"type": "string",
@@ -24929,15 +26038,104 @@
 											"minimum": 0,
 											"maximum": 100
 										},
+										"autoAllocate": {
+											"type": "boolean"
+										},
 										"id": {
+											"type": "string"
+										},
+										"suffix": {
 											"type": "string"
 										}
 									},
 									"required": [
 										"providerId",
 										"zoneId",
-										"suffix",
-										"id"
+										"id",
+										"suffix"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/domains/configurations/{id}/allocate-existing": {
+			"post": {
+				"tags": [
+					"DNS"
+				],
+				"summary": "Allocate names from a rule to the address groups that have none",
+				"description": "For each published group with an address, no domain and no managed record, on the servers the caller may change. Groups that can't be allocated (a race, a name collision) are skipped and counted",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"allocated": {
+											"type": "integer"
+										},
+										"skipped": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"allocated",
+										"skipped"
 									]
 								}
 							}
@@ -25016,9 +26214,9 @@
 										"type": "string",
 										"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 									},
-									"suffix": {
+									"prefix": {
 										"type": "string",
-										"maxLength": 253
+										"maxLength": 190
 									},
 									"template": {
 										"type": "string",
@@ -25050,6 +26248,9 @@
 										],
 										"minimum": 0,
 										"maximum": 100
+									},
+									"autoAllocate": {
+										"type": "boolean"
 									}
 								}
 							}
@@ -25072,9 +26273,9 @@
 											"type": "string",
 											"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 										},
-										"suffix": {
+										"prefix": {
 											"type": "string",
-											"maxLength": 253
+											"maxLength": 190
 										},
 										"template": {
 											"type": "string",
@@ -25110,15 +26311,21 @@
 											"minimum": 0,
 											"maximum": 100
 										},
+										"autoAllocate": {
+											"type": "boolean"
+										},
 										"id": {
+											"type": "string"
+										},
+										"suffix": {
 											"type": "string"
 										}
 									},
 									"required": [
 										"providerId",
 										"zoneId",
-										"suffix",
-										"id"
+										"id",
+										"suffix"
 									]
 								}
 							}
