@@ -24704,7 +24704,7 @@
 											},
 											"zoneId": {
 												"type": "string",
-												"pattern": "^[a-f0-9]{32}$"
+												"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 											},
 											"suffix": {
 												"type": "string",
@@ -24727,6 +24727,22 @@
 												"minimum": 1,
 												"maximum": 86400,
 												"default": 1
+											},
+											"line": {
+												"type": [
+													"string",
+													"null"
+												],
+												"minLength": 1,
+												"maxLength": 64
+											},
+											"weight": {
+												"type": [
+													"integer",
+													"null"
+												],
+												"minimum": 0,
+												"maximum": 100
 											},
 											"id": {
 												"type": "string"
@@ -24802,7 +24818,7 @@
 									},
 									"zoneId": {
 										"type": "string",
-										"pattern": "^[a-f0-9]{32}$"
+										"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 									},
 									"suffix": {
 										"type": "string",
@@ -24825,6 +24841,22 @@
 										"minimum": 1,
 										"maximum": 86400,
 										"default": 1
+									},
+									"line": {
+										"type": [
+											"string",
+											"null"
+										],
+										"minLength": 1,
+										"maxLength": 64
+									},
+									"weight": {
+										"type": [
+											"integer",
+											"null"
+										],
+										"minimum": 0,
+										"maximum": 100
 									}
 								},
 								"required": [
@@ -24850,7 +24882,7 @@
 										},
 										"zoneId": {
 											"type": "string",
-											"pattern": "^[a-f0-9]{32}$"
+											"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 										},
 										"suffix": {
 											"type": "string",
@@ -24873,6 +24905,22 @@
 											"minimum": 1,
 											"maximum": 86400,
 											"default": 1
+										},
+										"line": {
+											"type": [
+												"string",
+												"null"
+											],
+											"minLength": 1,
+											"maxLength": 64
+										},
+										"weight": {
+											"type": [
+												"integer",
+												"null"
+											],
+											"minimum": 0,
+											"maximum": 100
 										},
 										"id": {
 											"type": "string"
@@ -24959,7 +25007,7 @@
 									},
 									"zoneId": {
 										"type": "string",
-										"pattern": "^[a-f0-9]{32}$"
+										"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 									},
 									"suffix": {
 										"type": "string",
@@ -24979,6 +25027,22 @@
 										"type": "integer",
 										"minimum": 1,
 										"maximum": 86400
+									},
+									"line": {
+										"type": [
+											"string",
+											"null"
+										],
+										"minLength": 1,
+										"maxLength": 64
+									},
+									"weight": {
+										"type": [
+											"integer",
+											"null"
+										],
+										"minimum": 0,
+										"maximum": 100
 									}
 								}
 							}
@@ -24999,7 +25063,7 @@
 										},
 										"zoneId": {
 											"type": "string",
-											"pattern": "^[a-f0-9]{32}$"
+											"pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,252}$"
 										},
 										"suffix": {
 											"type": "string",
@@ -25022,6 +25086,22 @@
 											"minimum": 1,
 											"maximum": 86400,
 											"default": 1
+										},
+										"line": {
+											"type": [
+												"string",
+												"null"
+											],
+											"minLength": 1,
+											"maxLength": 64
+										},
+										"weight": {
+											"type": [
+												"integer",
+												"null"
+											],
+											"minimum": 0,
+											"maximum": 100
 										},
 										"id": {
 											"type": "string"
