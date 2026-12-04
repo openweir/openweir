@@ -22043,6 +22043,147 @@
 										"topics": {
 											"type": "boolean"
 										},
+										"staffNotices": {
+											"type": "boolean"
+										},
+										"staffEvents": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"staff.daily_digest",
+													"proxy.server_offline",
+													"proxy.server_recovered",
+													"proxy.traffic_quota",
+													"proxy.server_expiring",
+													"staff.relay_port_moved",
+													"staff.node_version",
+													"staff.node_upgrade",
+													"proxy.dns_provider_down",
+													"proxy.dns_attention",
+													"proxy.dns_recovered",
+													"staff.order_paid",
+													"billing.allocation_backlog",
+													"staff.allocation_low",
+													"staff.stock_low",
+													"staff.checkout_failed",
+													"billing.payment_unclaimed",
+													"billing.exchange_failed",
+													"billing.withdrawal_requested",
+													"staff.user_signed_up",
+													"staff.ticket_waiting",
+													"staff.provider_paused",
+													"staff.jobs_failed",
+													"staff.ruleset_failed",
+													"staff.member_changed"
+												]
+											},
+											"maxItems": 25,
+											"description": "Staff events sent to the support group, see staffEventCatalogue"
+										},
+										"staffThresholds": {
+											"type": "object",
+											"properties": {
+												"digestTime": {
+													"type": "string",
+													"pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+												},
+												"allocationPercent": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 99
+												},
+												"stockLow": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 1000000
+												},
+												"ticketWaitHours": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 168
+												}
+											},
+											"required": [
+												"digestTime",
+												"allocationPercent",
+												"stockLow",
+												"ticketWaitHours"
+											]
+										},
+										"staffTopic": {
+											"type": "boolean",
+											"description": "The notice topic is open in the current support group (topic mode opens it with the first notice)"
+										},
+										"staffEventCatalogue": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"key": {
+														"type": "string",
+														"enum": [
+															"staff.daily_digest",
+															"proxy.server_offline",
+															"proxy.server_recovered",
+															"proxy.traffic_quota",
+															"proxy.server_expiring",
+															"staff.relay_port_moved",
+															"staff.node_version",
+															"staff.node_upgrade",
+															"proxy.dns_provider_down",
+															"proxy.dns_attention",
+															"proxy.dns_recovered",
+															"staff.order_paid",
+															"billing.allocation_backlog",
+															"staff.allocation_low",
+															"staff.stock_low",
+															"staff.checkout_failed",
+															"billing.payment_unclaimed",
+															"billing.exchange_failed",
+															"billing.withdrawal_requested",
+															"staff.user_signed_up",
+															"staff.ticket_waiting",
+															"staff.provider_paused",
+															"staff.jobs_failed",
+															"staff.ruleset_failed",
+															"staff.member_changed"
+														]
+													},
+													"group": {
+														"type": "string",
+														"enum": [
+															"digest",
+															"servers",
+															"dns",
+															"billing",
+															"referral",
+															"users",
+															"system"
+														]
+													},
+													"groupOnly": {
+														"type": "boolean",
+														"description": "Not emailed to staff when it doesn't go to the group (when false, staff with the permission get it by email)"
+													},
+													"default": {
+														"type": "boolean"
+													},
+													"templateEnabled": {
+														"type": "boolean",
+														"description": "false when the template is switched off: not sent anywhere"
+													}
+												},
+												"required": [
+													"key",
+													"group",
+													"groupOnly",
+													"default",
+													"templateEnabled"
+												]
+											},
+											"description": "Every staff event in display order"
+										},
 										"webhookUrl": {
 											"type": "string",
 											"format": "uri"
@@ -22088,6 +22229,11 @@
 										"supportChatId",
 										"announcementChatId",
 										"topics",
+										"staffNotices",
+										"staffEvents",
+										"staffThresholds",
+										"staffTopic",
+										"staffEventCatalogue",
 										"webhookUrl",
 										"registration"
 									]
@@ -22174,6 +22320,75 @@
 									},
 									"topics": {
 										"type": "boolean"
+									},
+									"staffNotices": {
+										"type": "boolean",
+										"description": "Staff notices go to the support group (its notice topic in topic mode) instead of to each staff member"
+									},
+									"staffEvents": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"staff.daily_digest",
+												"proxy.server_offline",
+												"proxy.server_recovered",
+												"proxy.traffic_quota",
+												"proxy.server_expiring",
+												"staff.relay_port_moved",
+												"staff.node_version",
+												"staff.node_upgrade",
+												"proxy.dns_provider_down",
+												"proxy.dns_attention",
+												"proxy.dns_recovered",
+												"staff.order_paid",
+												"billing.allocation_backlog",
+												"staff.allocation_low",
+												"staff.stock_low",
+												"staff.checkout_failed",
+												"billing.payment_unclaimed",
+												"billing.exchange_failed",
+												"billing.withdrawal_requested",
+												"staff.user_signed_up",
+												"staff.ticket_waiting",
+												"staff.provider_paused",
+												"staff.jobs_failed",
+												"staff.ruleset_failed",
+												"staff.member_changed"
+											]
+										},
+										"maxItems": 25,
+										"description": "Staff events sent to the support group, see staffEventCatalogue"
+									},
+									"staffThresholds": {
+										"type": "object",
+										"properties": {
+											"digestTime": {
+												"type": "string",
+												"pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+											},
+											"allocationPercent": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 99
+											},
+											"stockLow": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 1000000
+											},
+											"ticketWaitHours": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 168
+											}
+										},
+										"required": [
+											"digestTime",
+											"allocationPercent",
+											"stockLow",
+											"ticketWaitHours"
+										]
 									}
 								},
 								"required": [
@@ -22217,6 +22432,147 @@
 										},
 										"topics": {
 											"type": "boolean"
+										},
+										"staffNotices": {
+											"type": "boolean"
+										},
+										"staffEvents": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"staff.daily_digest",
+													"proxy.server_offline",
+													"proxy.server_recovered",
+													"proxy.traffic_quota",
+													"proxy.server_expiring",
+													"staff.relay_port_moved",
+													"staff.node_version",
+													"staff.node_upgrade",
+													"proxy.dns_provider_down",
+													"proxy.dns_attention",
+													"proxy.dns_recovered",
+													"staff.order_paid",
+													"billing.allocation_backlog",
+													"staff.allocation_low",
+													"staff.stock_low",
+													"staff.checkout_failed",
+													"billing.payment_unclaimed",
+													"billing.exchange_failed",
+													"billing.withdrawal_requested",
+													"staff.user_signed_up",
+													"staff.ticket_waiting",
+													"staff.provider_paused",
+													"staff.jobs_failed",
+													"staff.ruleset_failed",
+													"staff.member_changed"
+												]
+											},
+											"maxItems": 25,
+											"description": "Staff events sent to the support group, see staffEventCatalogue"
+										},
+										"staffThresholds": {
+											"type": "object",
+											"properties": {
+												"digestTime": {
+													"type": "string",
+													"pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+												},
+												"allocationPercent": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 99
+												},
+												"stockLow": {
+													"type": "integer",
+													"minimum": 0,
+													"maximum": 1000000
+												},
+												"ticketWaitHours": {
+													"type": "integer",
+													"minimum": 1,
+													"maximum": 168
+												}
+											},
+											"required": [
+												"digestTime",
+												"allocationPercent",
+												"stockLow",
+												"ticketWaitHours"
+											]
+										},
+										"staffTopic": {
+											"type": "boolean",
+											"description": "The notice topic is open in the current support group (topic mode opens it with the first notice)"
+										},
+										"staffEventCatalogue": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"key": {
+														"type": "string",
+														"enum": [
+															"staff.daily_digest",
+															"proxy.server_offline",
+															"proxy.server_recovered",
+															"proxy.traffic_quota",
+															"proxy.server_expiring",
+															"staff.relay_port_moved",
+															"staff.node_version",
+															"staff.node_upgrade",
+															"proxy.dns_provider_down",
+															"proxy.dns_attention",
+															"proxy.dns_recovered",
+															"staff.order_paid",
+															"billing.allocation_backlog",
+															"staff.allocation_low",
+															"staff.stock_low",
+															"staff.checkout_failed",
+															"billing.payment_unclaimed",
+															"billing.exchange_failed",
+															"billing.withdrawal_requested",
+															"staff.user_signed_up",
+															"staff.ticket_waiting",
+															"staff.provider_paused",
+															"staff.jobs_failed",
+															"staff.ruleset_failed",
+															"staff.member_changed"
+														]
+													},
+													"group": {
+														"type": "string",
+														"enum": [
+															"digest",
+															"servers",
+															"dns",
+															"billing",
+															"referral",
+															"users",
+															"system"
+														]
+													},
+													"groupOnly": {
+														"type": "boolean",
+														"description": "Not emailed to staff when it doesn't go to the group (when false, staff with the permission get it by email)"
+													},
+													"default": {
+														"type": "boolean"
+													},
+													"templateEnabled": {
+														"type": "boolean",
+														"description": "false when the template is switched off: not sent anywhere"
+													}
+												},
+												"required": [
+													"key",
+													"group",
+													"groupOnly",
+													"default",
+													"templateEnabled"
+												]
+											},
+											"description": "Every staff event in display order"
 										},
 										"webhookUrl": {
 											"type": "string",
@@ -22270,6 +22626,11 @@
 										"supportChatId",
 										"announcementChatId",
 										"topics",
+										"staffNotices",
+										"staffEvents",
+										"staffThresholds",
+										"staffTopic",
+										"staffEventCatalogue",
 										"webhookUrl",
 										"registration",
 										"registrationJobId"
@@ -22570,6 +22931,75 @@
 									},
 									"topics": {
 										"type": "boolean"
+									},
+									"staffNotices": {
+										"type": "boolean",
+										"description": "Staff notices go to the support group (its notice topic in topic mode) instead of to each staff member"
+									},
+									"staffEvents": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"staff.daily_digest",
+												"proxy.server_offline",
+												"proxy.server_recovered",
+												"proxy.traffic_quota",
+												"proxy.server_expiring",
+												"staff.relay_port_moved",
+												"staff.node_version",
+												"staff.node_upgrade",
+												"proxy.dns_provider_down",
+												"proxy.dns_attention",
+												"proxy.dns_recovered",
+												"staff.order_paid",
+												"billing.allocation_backlog",
+												"staff.allocation_low",
+												"staff.stock_low",
+												"staff.checkout_failed",
+												"billing.payment_unclaimed",
+												"billing.exchange_failed",
+												"billing.withdrawal_requested",
+												"staff.user_signed_up",
+												"staff.ticket_waiting",
+												"staff.provider_paused",
+												"staff.jobs_failed",
+												"staff.ruleset_failed",
+												"staff.member_changed"
+											]
+										},
+										"maxItems": 25,
+										"description": "Staff events sent to the support group, see staffEventCatalogue"
+									},
+									"staffThresholds": {
+										"type": "object",
+										"properties": {
+											"digestTime": {
+												"type": "string",
+												"pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$"
+											},
+											"allocationPercent": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 99
+											},
+											"stockLow": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 1000000
+											},
+											"ticketWaitHours": {
+												"type": "integer",
+												"minimum": 1,
+												"maximum": 168
+											}
+										},
+										"required": [
+											"digestTime",
+											"allocationPercent",
+											"stockLow",
+											"ticketWaitHours"
+										]
 									}
 								},
 								"required": [
