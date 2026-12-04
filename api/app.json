@@ -2339,13 +2339,13 @@
 						],
 						"enum": [
 							"disabled",
-							"unverified",
 							"already_bound",
 							"expired",
 							"has_paid_order",
+							"unverified",
 							null
 						],
-						"description": "Why binding is refused, checked in this order: disabled (referrals are off), unverified (no verified email or phone), already_bound (I have an inviter), expired (past bindUntil), has_paid_order (I already paid for an order). null when canBind"
+						"description": "Why binding is refused, checked in this order: disabled (referrals are off), already_bound (I have an inviter), expired (past bindUntil), has_paid_order (I already paid for an order), unverified (no verified email or phone, the one that verifying lifts). null when canBind"
 					},
 					"invitees": {
 						"type": "integer"
