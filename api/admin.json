@@ -1427,6 +1427,21 @@
 					}
 				]
 			},
+			"ProviderDescription": {
+				"type": "object",
+				"properties": {
+					"en-US": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"zh-CN": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					}
+				}
+			},
 			"LocalizedName": {
 				"type": "object",
 				"properties": {
@@ -1481,6 +1496,9 @@
 					},
 					"name": {
 						"type": "string"
+					},
+					"description": {
+						"$ref": "#/components/schemas/ProviderDescription"
 					},
 					"enabled": {
 						"type": "boolean"
@@ -14076,6 +14094,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -14337,6 +14358,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"
@@ -14852,6 +14876,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -15113,6 +15140,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"
@@ -19245,6 +19275,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -19506,6 +19539,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"
@@ -20038,6 +20074,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -20299,6 +20338,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"
@@ -23888,6 +23930,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -24149,6 +24194,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"
@@ -38137,6 +38185,9 @@
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
 									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
 									"enabled": {
 										"type": "boolean",
 										"default": true
@@ -38398,6 +38449,9 @@
 								"properties": {
 									"name": {
 										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
 									},
 									"enabled": {
 										"type": "boolean"

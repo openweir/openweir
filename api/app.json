@@ -2104,6 +2104,12 @@
 					"name": {
 						"type": "string"
 					},
+					"description": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
 					"logoVersion": {
 						"type": [
 							"integer",
@@ -2118,6 +2124,7 @@
 					"id",
 					"type",
 					"name",
+					"description",
 					"logoVersion",
 					"currency"
 				]
