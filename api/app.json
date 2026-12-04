@@ -850,19 +850,6 @@
 							"staff"
 						]
 					},
-					"senderTag": {
-						"type": [
-							"string",
-							"null"
-						]
-					},
-					"source": {
-						"type": "string",
-						"enum": [
-							"web",
-							"telegram"
-						]
-					},
 					"body": {
 						"type": "string"
 					},
@@ -880,8 +867,6 @@
 				"required": [
 					"id",
 					"role",
-					"senderTag",
-					"source",
 					"body",
 					"attachments",
 					"createdAt"
@@ -1571,6 +1556,15 @@
 					},
 					"discountPercent": {
 						"type": "integer"
+					},
+					"commissionPercent": {
+						"type": [
+							"number",
+							"null"
+						]
+					},
+					"internal": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -1578,7 +1572,9 @@
 					"name",
 					"minSpent",
 					"minDays",
-					"discountPercent"
+					"discountPercent",
+					"commissionPercent",
+					"internal"
 				]
 			},
 			"BillingWallet": {
@@ -1636,18 +1632,28 @@
 									"default"
 								],
 								"description": "Where commissionPercent comes from: a personal rate an admin set, the level's rate, or the site default"
+							},
+							"scope": {
+								"type": "string",
+								"enum": [
+									"all",
+									"first"
+								],
+								"description": "Which of an invitee's payments earn it: every one, or only their first"
 							}
 						},
 						"required": [
 							"enabled",
 							"commissionPercent",
-							"source"
+							"source",
+							"scope"
 						],
 						"description": "Read-only referral terms; reading them doesn't issue an invite code (GET /billing/referral does)",
 						"example": {
 							"enabled": true,
 							"commissionPercent": 14,
-							"source": "personal"
+							"source": "personal",
+							"scope": "all"
 						}
 					}
 				},
@@ -2359,12 +2365,23 @@
 					"percent": {
 						"type": "number"
 					},
+					"source": {
+						"type": "string",
+						"enum": [
+							"personal",
+							"level",
+							"default"
+						]
+					},
 					"scope": {
 						"type": "string",
 						"enum": [
 							"all",
 							"first"
 						]
+					},
+					"purchaseRequired": {
+						"type": "boolean"
 					},
 					"holdDays": {
 						"type": "integer"
@@ -2415,7 +2432,9 @@
 					"withdrawable",
 					"totalEarned",
 					"percent",
+					"source",
 					"scope",
+					"purchaseRequired",
 					"holdDays",
 					"withdraw"
 				]

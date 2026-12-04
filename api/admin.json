@@ -967,6 +967,10 @@
 											"minimum": 0,
 											"maximum": 100,
 											"default": null
+										},
+										"internal": {
+											"type": "boolean",
+											"default": false
 										}
 									},
 									"required": [
@@ -1017,6 +1021,10 @@
 											"first"
 										],
 										"default": "all"
+									},
+									"requirePurchase": {
+										"type": "boolean",
+										"default": false
 									},
 									"bindDays": {
 										"type": "integer",
@@ -2312,10 +2320,26 @@
 												},
 												"author": {
 													"$ref": "#/components/schemas/UserRef"
+												},
+												"senderTag": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "How a reply from the Telegram support group was signed; staff only"
+												},
+												"source": {
+													"type": "string",
+													"enum": [
+														"web",
+														"telegram"
+													]
 												}
 											},
 											"required": [
-												"author"
+												"author",
+												"senderTag",
+												"source"
 											]
 										}
 									]
@@ -2525,19 +2549,6 @@
 							"staff"
 						]
 					},
-					"senderTag": {
-						"type": [
-							"string",
-							"null"
-						]
-					},
-					"source": {
-						"type": "string",
-						"enum": [
-							"web",
-							"telegram"
-						]
-					},
 					"body": {
 						"type": "string"
 					},
@@ -2555,8 +2566,6 @@
 				"required": [
 					"id",
 					"role",
-					"senderTag",
-					"source",
 					"body",
 					"attachments",
 					"createdAt"
@@ -10498,18 +10507,28 @@
 									"default"
 								],
 								"description": "Where commissionPercent comes from: a personal rate an admin set, the level's rate, or the site default"
+							},
+							"scope": {
+								"type": "string",
+								"enum": [
+									"all",
+									"first"
+								],
+								"description": "Which of an invitee's payments earn it: every one, or only their first"
 							}
 						},
 						"required": [
 							"enabled",
 							"commissionPercent",
-							"source"
+							"source",
+							"scope"
 						],
 						"description": "Read-only referral terms; reading them doesn't issue an invite code (GET /billing/referral does)",
 						"example": {
 							"enabled": true,
 							"commissionPercent": 14,
-							"source": "personal"
+							"source": "personal",
+							"scope": "all"
 						}
 					}
 				},
@@ -10553,6 +10572,15 @@
 					},
 					"discountPercent": {
 						"type": "integer"
+					},
+					"commissionPercent": {
+						"type": [
+							"number",
+							"null"
+						]
+					},
+					"internal": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -10560,7 +10588,9 @@
 					"name",
 					"minSpent",
 					"minDays",
-					"discountPercent"
+					"discountPercent",
+					"commissionPercent",
+					"internal"
 				]
 			},
 			"BillingOrderAdmin": {
@@ -12652,6 +12682,10 @@
 																"minimum": 0,
 																"maximum": 100,
 																"default": null
+															},
+															"internal": {
+																"type": "boolean",
+																"default": false
 															}
 														},
 														"required": [
@@ -12704,6 +12738,10 @@
 																"first"
 															],
 															"default": "all"
+														},
+														"requirePurchase": {
+															"type": "boolean",
+															"default": false
 														},
 														"bindDays": {
 															"type": "integer",
@@ -13058,6 +13096,10 @@
 																"minimum": 0,
 																"maximum": 100,
 																"default": null
+															},
+															"internal": {
+																"type": "boolean",
+																"default": false
 															}
 														},
 														"required": [
@@ -13110,6 +13152,10 @@
 																"first"
 															],
 															"default": "all"
+														},
+														"requirePurchase": {
+															"type": "boolean",
+															"default": false
 														},
 														"bindDays": {
 															"type": "integer",
