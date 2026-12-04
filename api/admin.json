@@ -10580,6 +10580,12 @@
 							"user": {
 								"$ref": "#/components/schemas/UserRef"
 							},
+							"guestEmail": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
 							"providerRef": {
 								"type": [
 									"string",
@@ -10633,6 +10639,7 @@
 						"required": [
 							"userId",
 							"user",
+							"guestEmail",
 							"providerRef",
 							"facts",
 							"charges",

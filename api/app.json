@@ -255,6 +255,9 @@
 					"hasMemberDiscount": {
 						"type": "boolean"
 					},
+					"guestCheckout": {
+						"type": "boolean"
+					},
 					"policyRevisions": {
 						"type": "object",
 						"properties": {
@@ -415,6 +418,7 @@
 					"publicUrl",
 					"trial",
 					"hasMemberDiscount",
+					"guestCheckout",
 					"policyRevisions",
 					"footer",
 					"images",
@@ -2110,6 +2114,129 @@
 					"name",
 					"logoVersion",
 					"currency"
+				]
+			},
+			"BillingGuestOrder": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"pending",
+							"completed",
+							"cancelled",
+							"refunded"
+						]
+					},
+					"expired": {
+						"type": "boolean"
+					},
+					"planId": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"planName": {
+						"type": "string"
+					},
+					"period": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"month",
+							"quarter",
+							"half_year",
+							"year",
+							"one_time",
+							null
+						]
+					},
+					"currency": {
+						"type": "string"
+					},
+					"price": {
+						"type": "integer"
+					},
+					"codeDiscount": {
+						"type": "integer"
+					},
+					"amount": {
+						"type": "integer"
+					},
+					"expiresAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"email": {
+						"type": "string"
+					},
+					"channelId": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"waiting": {
+						"type": "boolean"
+					},
+					"subscription": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"url": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"urls": {
+								"type": [
+									"array",
+									"null"
+								],
+								"items": {
+									"type": "string"
+								}
+							},
+							"expireAt": {
+								"type": [
+									"string",
+									"null"
+								],
+								"format": "date-time"
+							}
+						},
+						"required": [
+							"url",
+							"urls",
+							"expireAt"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"status",
+					"expired",
+					"planId",
+					"planName",
+					"period",
+					"currency",
+					"price",
+					"codeDiscount",
+					"amount",
+					"expiresAt",
+					"email",
+					"channelId",
+					"waiting",
+					"subscription"
 				]
 			},
 			"BillingExchangePublic": {
@@ -8114,6 +8241,506 @@
 					},
 					"413": {
 						"description": "Request body is larger than 1 MB"
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/guest/orders": {
+			"post": {
+				"tags": [
+					"billing-guest"
+				],
+				"summary": "Buy a plan with only an email, then pay it",
+				"description": "No account is made until the order is paid: then it goes to the account with this email, made when there is none. The plan is priced for everyone (no level, balance or points); a code counts for that account. Counts as signing up for the captcha (sign_up) and rate limits. Places the order and starts paying it through the channel in one call; the same email's pending order for the same plan and period is picked up again",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"email": {
+										"type": "string",
+										"maxLength": 254,
+										"format": "email"
+									},
+									"planId": {
+										"type": "string",
+										"maxLength": 64
+									},
+									"period": {
+										"type": "string",
+										"enum": [
+											"month",
+											"quarter",
+											"half_year",
+											"year"
+										]
+									},
+									"code": {
+										"type": "string",
+										"pattern": "^[a-zA-Z0-9_-]{1,64}$"
+									},
+									"channelId": {
+										"type": "string",
+										"maxLength": 64
+									},
+									"returnUrl": {
+										"type": "string",
+										"maxLength": 2000,
+										"description": "Where the provider sends the visitor back: this site or a trusted origin; {orderId} and {token} are filled in"
+									},
+									"locale": {
+										"type": "string",
+										"enum": [
+											"en-US",
+											"zh-CN"
+										]
+									}
+								},
+								"required": [
+									"email",
+									"planId",
+									"period",
+									"channelId",
+									"returnUrl"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"url": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"charge": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"currency": {
+													"type": "string"
+												},
+												"amount": {
+													"type": "integer"
+												},
+												"rate": {
+													"type": "number"
+												}
+											},
+											"required": [
+												"currency",
+												"amount",
+												"rate"
+											]
+										},
+										"id": {
+											"type": "string"
+										},
+										"token": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"url",
+										"charge",
+										"id",
+										"token"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "The site doesn't take new accounts or can't email them: sign in to buy (GUEST_CHECKOUT_CLOSED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Sold out, or this email has bought the plan as many times as allowed (SOLD_OUT, PURCHASE_LIMIT)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/guest/orders/{id}": {
+			"get": {
+				"tags": [
+					"billing-guest"
+				],
+				"summary": "A visitor's order, through its token",
+				"description": "Once it's paid and open, with the subscription's links",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"minLength": 20,
+							"maxLength": 200,
+							"description": "The order's token, from when it was placed"
+						},
+						"required": true,
+						"description": "The order's token, from when it was placed",
+						"name": "token",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingGuestOrder"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/guest/orders/{id}/checkout": {
+			"post": {
+				"tags": [
+					"billing-guest"
+				],
+				"summary": "Pay a visitor's pending order through a channel (again, or another one)",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"token": {
+										"type": "string",
+										"minLength": 20,
+										"maxLength": 200,
+										"description": "The order's token, from when it was placed"
+									},
+									"channelId": {
+										"type": "string",
+										"maxLength": 64
+									},
+									"returnUrl": {
+										"type": "string",
+										"maxLength": 2000,
+										"description": "Where the provider sends the visitor back: this site or a trusted origin; {orderId} and {token} are filled in"
+									}
+								},
+								"required": [
+									"token",
+									"channelId",
+									"returnUrl"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"url": {
+											"type": [
+												"string",
+												"null"
+											]
+										},
+										"charge": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"currency": {
+													"type": "string"
+												},
+												"amount": {
+													"type": "integer"
+												},
+												"rate": {
+													"type": "number"
+												}
+											},
+											"required": [
+												"currency",
+												"amount",
+												"rate"
+											]
+										}
+									},
+									"required": [
+										"url",
+										"charge"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The order was paid, cancelled or expired in the meantime (ORDER_NOT_PENDING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/app/billing/guest/orders/{id}/cancel": {
+			"post": {
+				"tags": [
+					"billing-guest"
+				],
+				"summary": "Cancel a visitor's pending order",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"token": {
+										"type": "string",
+										"minLength": 20,
+										"maxLength": 200,
+										"description": "The order's token, from when it was placed"
+									}
+								},
+								"required": [
+									"token"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/BillingGuestOrder"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "The order is no longer waiting for payment (ORDER_NOT_PENDING)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
