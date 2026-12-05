@@ -165,7 +165,26 @@
 								"type": "integer"
 							},
 							"refunds": {
-								"type": "integer"
+								"type": "object",
+								"properties": {
+									"total": {
+										"type": "integer"
+									},
+									"channel": {
+										"type": "integer",
+										"description": "Of total, sent back through payment channels (orders refunded the way they were paid)"
+									},
+									"balance": {
+										"type": "integer",
+										"description": "Of total, credited to balances (balance refunds, and what original refunds give back to the balance an order used)"
+									}
+								},
+								"required": [
+									"total",
+									"channel",
+									"balance"
+								],
+								"description": "Orders refunded in the range, by when they were refunded: what they paid from the balance and through channels"
 							},
 							"payouts": {
 								"type": "integer"
@@ -10619,6 +10638,9 @@
 					{
 						"type": "object",
 						"properties": {
+							"refund": {
+								"$ref": "#/components/schemas/BillingOrderRefundAdmin"
+							},
 							"userId": {
 								"type": [
 									"string",
@@ -10708,6 +10730,66 @@
 					null
 				],
 				"description": "Why a waiting order has no place yet"
+			},
+			"BillingOrderRefundAdmin": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"method": {
+						"$ref": "#/components/schemas/RefundMethod"
+					},
+					"amount": {
+						"type": "integer"
+					},
+					"channelAmount": {
+						"type": "integer",
+						"description": "Of amount, what goes back through the payment channel (refunded there, outside the system); 0 for balance refunds"
+					},
+					"balanceAmount": {
+						"type": "integer",
+						"description": "Of amount, what was credited to the balance"
+					},
+					"at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"actorId": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"actor": {
+						"$ref": "#/components/schemas/UserRef"
+					},
+					"reference": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"method",
+					"amount",
+					"channelAmount",
+					"balanceAmount",
+					"at",
+					"actorId",
+					"actor",
+					"reference"
+				],
+				"description": "How a refunded order's money went back, who refunded it and their note"
+			},
+			"RefundMethod": {
+				"type": "string",
+				"enum": [
+					"original",
+					"balance"
+				],
+				"description": "original: back the way it was paid (the channel payment through its payment channel, refunded there by staff; the balance part to the balance); balance: all of it to the balance"
 			},
 			"BillingOrder": {
 				"allOf": [
@@ -10815,6 +10897,9 @@
 								],
 								"format": "date-time"
 							},
+							"refund": {
+								"$ref": "#/components/schemas/BillingOrderRefund"
+							},
 							"createdAt": {
 								"type": "string",
 								"format": "date-time"
@@ -10837,11 +10922,46 @@
 							"channelId",
 							"expiresAt",
 							"paidAt",
+							"refund",
 							"createdAt",
 							"updatedAt"
 						]
 					}
 				]
+			},
+			"BillingOrderRefund": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"method": {
+						"$ref": "#/components/schemas/RefundMethod"
+					},
+					"amount": {
+						"type": "integer"
+					},
+					"channelAmount": {
+						"type": "integer",
+						"description": "Of amount, what goes back through the payment channel (refunded there, outside the system); 0 for balance refunds"
+					},
+					"balanceAmount": {
+						"type": "integer",
+						"description": "Of amount, what was credited to the balance"
+					},
+					"at": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"method",
+					"amount",
+					"channelAmount",
+					"balanceAmount",
+					"at"
+				],
+				"description": "How a refunded order's money went back; null unless refunded"
 			},
 			"BillingOrderQuote": {
 				"type": "object",
@@ -37298,7 +37418,8 @@
 				"tags": [
 					"billing-orders"
 				],
-				"summary": "Refund a completed order to the user's balance",
+				"summary": "Refund a completed order, back the way it was paid or to the balance",
+				"description": "method original (the default) records a refund staff made in the payment channel: nothing is added to the balance for the channel payment, while what the order paid from the balance goes back there. method balance credits everything the order paid to the user's balance (when it couldn't be delivered, for example). Either way points spent come back, points earned and the inviter's commission are taken back, and the order keeps the method, the amounts, the time, who refunded it and the reference",
 				"parameters": [
 					{
 						"schema": {
@@ -37315,13 +37436,16 @@
 							"schema": {
 								"type": "object",
 								"properties": {
+									"method": {
+										"$ref": "#/components/schemas/RefundMethod"
+									},
+									"reference": {
+										"type": "string",
+										"maxLength": 200
+									},
 									"revoke": {
 										"type": "boolean",
 										"default": false
-									},
-									"note": {
-										"type": "string",
-										"maxLength": 200
 									}
 								}
 							}

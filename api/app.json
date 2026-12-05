@@ -2064,6 +2064,9 @@
 								],
 								"format": "date-time"
 							},
+							"refund": {
+								"$ref": "#/components/schemas/BillingOrderRefund"
+							},
 							"createdAt": {
 								"type": "string",
 								"format": "date-time"
@@ -2086,11 +2089,54 @@
 							"channelId",
 							"expiresAt",
 							"paidAt",
+							"refund",
 							"createdAt",
 							"updatedAt"
 						]
 					}
 				]
+			},
+			"BillingOrderRefund": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"method": {
+						"$ref": "#/components/schemas/RefundMethod"
+					},
+					"amount": {
+						"type": "integer"
+					},
+					"channelAmount": {
+						"type": "integer",
+						"description": "Of amount, what goes back through the payment channel (refunded there, outside the system); 0 for balance refunds"
+					},
+					"balanceAmount": {
+						"type": "integer",
+						"description": "Of amount, what was credited to the balance"
+					},
+					"at": {
+						"type": "string",
+						"format": "date-time"
+					}
+				},
+				"required": [
+					"method",
+					"amount",
+					"channelAmount",
+					"balanceAmount",
+					"at"
+				],
+				"description": "How a refunded order's money went back; null unless refunded"
+			},
+			"RefundMethod": {
+				"type": "string",
+				"enum": [
+					"original",
+					"balance"
+				],
+				"description": "original: back the way it was paid (the channel payment through its payment channel, refunded there by staff; the balance part to the balance); balance: all of it to the balance"
 			},
 			"BillingPaymentChannel": {
 				"type": "object",
@@ -2143,6 +2189,18 @@
 							"cancelled",
 							"refunded"
 						]
+					},
+					"refundMethod": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"original",
+							"balance",
+							null
+						],
+						"description": "How it was refunded: original (back the way it was paid) or balance; null unless refunded"
 					},
 					"expired": {
 						"type": "boolean"
@@ -2237,6 +2295,7 @@
 				"required": [
 					"id",
 					"status",
+					"refundMethod",
 					"expired",
 					"planId",
 					"planName",
