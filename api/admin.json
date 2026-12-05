@@ -19606,6 +19606,21 @@
 						"schema": {
 							"type": "string",
 							"enum": [
+								"updated",
+								"newest",
+								"oldest"
+							],
+							"description": "updated (the default): latest activity first; newest or oldest by when the ticket was opened. A cursor only continues the sort it came from"
+						},
+						"required": false,
+						"description": "updated (the default): latest activity first; newest or oldest by when the ticket was opened. A cursor only continues the sort it came from",
+						"name": "sort",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
 								"user",
 								"guest",
 								"telegram"
@@ -24511,7 +24526,7 @@
 				"tags": [
 					"jobs"
 				],
-				"summary": "List job records",
+				"summary": "List job records, newest first unless sort says otherwise",
 				"parameters": [
 					{
 						"schema": {
@@ -24571,6 +24586,20 @@
 						},
 						"required": false,
 						"name": "userId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"newest",
+								"oldest"
+							],
+							"description": "newest (the default) or oldest by creation time"
+						},
+						"required": false,
+						"description": "newest (the default) or oldest by creation time",
+						"name": "sort",
 						"in": "query"
 					}
 				],
@@ -38243,7 +38272,7 @@
 				"tags": [
 					"billing-orders"
 				],
-				"summary": "List orders, newest first",
+				"summary": "List orders, newest first unless sort says otherwise",
 				"description": "Without kind, withdrawals are left out (list them with kind=withdrawal). from and to filter on the creation time as a half-open range [from, to), so an order created exactly at to belongs to the next range. Filters combine with AND",
 				"parameters": [
 					{
@@ -38356,6 +38385,21 @@
 						},
 						"required": false,
 						"name": "planId",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"newest",
+								"oldest",
+								"amount"
+							],
+							"description": "newest (the default) or oldest by creation time; amount: the order amount (price after discounts and credit), highest first"
+						},
+						"required": false,
+						"description": "newest (the default) or oldest by creation time; amount: the order amount (price after discounts and credit), highest first",
+						"name": "sort",
 						"in": "query"
 					},
 					{
