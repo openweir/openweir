@@ -9915,6 +9915,10 @@
 					"port": {
 						"type": "integer"
 					},
+					"landing_address": {
+						"type": "string",
+						"description": "Relay nodes: host:port the relay forwards to on the landing server; absent on direct nodes"
+					},
 					"params": {
 						"type": "object",
 						"additionalProperties": {}
