@@ -3,7 +3,7 @@
 	"info": {
 		"title": "App API",
 		"version": "1.0.0",
-		"description": "Built-in labels and descriptions follow the `Accept-Language` request header (`en-US` or `zh-CN`, English by default). Fixed codes in responses (statuses, categories, actions, roles, module keys…) are enums: map them to text in the frontend"
+		"description": "Built-in labels, descriptions and user-facing error messages follow the `Accept-Language` request header (matched against enabled languages, falling back to the default for this API). Error codes identify failures. Fixed values such as statuses, categories, actions, roles and module keys are enums for clients to display in their own language. Any endpoint can answer 503 `DATABASE_UNAVAILABLE` with `Retry-After` (seconds) while the database is briefly unavailable"
 	},
 	"components": {
 		"schemas": {
@@ -66,7 +66,8 @@
 						"type": "string"
 					},
 					"message": {
-						"type": "string"
+						"type": "string",
+						"description": "User-facing explanation localized according to Accept-Language"
 					},
 					"details": {}
 				},
@@ -102,8 +103,16 @@
 							"null"
 						],
 						"enum": [
+							"de-DE",
 							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
 							"zh-CN",
+							"zh-TW",
 							null
 						],
 						"description": "The user's language, for what the site shows and sends them; change it with POST /api/auth/update-user"
@@ -205,9 +214,50 @@
 					"defaultLocale": {
 						"type": "string",
 						"enum": [
+							"de-DE",
 							"en-US",
-							"zh-CN"
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
 						]
+					},
+					"adminDefaultLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
+					"locales": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"de-DE",
+								"en-US",
+								"es-ES",
+								"fr-FR",
+								"it-IT",
+								"pt-BR",
+								"ko-KR",
+								"ja-JP",
+								"zh-CN",
+								"zh-TW"
+							]
+						}
 					},
 					"guestTicketsEnabled": {
 						"type": "boolean"
@@ -413,6 +463,8 @@
 					"description",
 					"keywords",
 					"defaultLocale",
+					"adminDefaultLocale",
+					"locales",
 					"guestTicketsEnabled",
 					"publicUrl",
 					"trial",
@@ -895,13 +947,6 @@
 							"null"
 						]
 					},
-					"imageSide": {
-						"type": "string",
-						"enum": [
-							"left",
-							"right"
-						]
-					},
 					"body": {
 						"type": [
 							"string",
@@ -954,7 +999,6 @@
 					"highlight",
 					"subtitle",
 					"imageAlt",
-					"imageSide",
 					"body",
 					"button",
 					"imageFileId"
@@ -1541,7 +1585,7 @@
 					"page": {
 						"type": "string",
 						"maxLength": 500,
-						"example": "/zh-CN/pricing",
+						"example": "/pricing",
 						"description": "Path of the page, without its query"
 					},
 					"referrer": {
@@ -3657,7 +3701,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (STAFF_ACCOUNT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3752,7 +3796,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_AVATAR_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -3957,13 +4001,13 @@
 						}
 					},
 					"400": {
-						"description": "Unknown or required notification keys (BAD_REQUEST)",
+						"description": "Unknown or required notification keys (REQUIRED_NOTIFICATIONS)",
 						"content": {
 							"application/json": {
 								"examples": {
 									"notAllowed": {
 										"value": {
-											"code": "BAD_REQUEST",
+											"code": "REQUIRED_NOTIFICATIONS",
 											"message": "These notifications can't be turned off",
 											"details": {
 												"fields": {
@@ -4765,7 +4809,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CURSOR_SORT_MISMATCH, INVALID_CURSOR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -4876,7 +4920,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_TICKET_REFERENCE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5240,7 +5284,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5361,7 +5405,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid image or closed ticket (INVALID_IMAGE_TYPE, IMAGE_TYPE_MISMATCH, TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5401,7 +5445,7 @@
 						}
 					},
 					"413": {
-						"description": "Image too large",
+						"description": "Image too large (FILE_TOO_LARGE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5585,7 +5629,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CAPTCHA_FAILED, INVALID_CONTACT_EMAIL, INVALID_TICKET_REFERENCE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5816,7 +5860,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid image or closed ticket (INVALID_IMAGE_TYPE, IMAGE_TYPE_MISMATCH, TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -5856,7 +5900,7 @@
 						}
 					},
 					"413": {
-						"description": "Image too large",
+						"description": "Image too large (FILE_TOO_LARGE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6194,7 +6238,7 @@
 						"description": "Return to the guest ticket"
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -6809,6 +6853,16 @@
 					"304": {
 						"description": "Not modified"
 					},
+					"400": {
+						"description": "Invalid request (INVALID_LOGO_SIZE, INVALID_LOGO_SVG, INVALID_LOGO_TYPE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
 					"404": {
 						"description": "No logo for this type",
 						"content": {
@@ -7327,7 +7381,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, INVALID_SUBSCRIPTION_TEMPLATE, RULESET_COMMENT_TOO_LONG, RULESET_POLICY_UNSUPPORTED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -8424,7 +8478,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PERIOD, INVALID_TOP_UP_AMOUNT, PERIOD_UNAVAILABLE, PLAN_REQUIRED, PLAN_UNAVAILABLE, RENEW_PLAN_MISMATCH, SUBSCRIPTION_DISABLED, SUBSCRIPTION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -8503,7 +8557,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, INVALID_PERIOD, INVALID_TOP_UP_AMOUNT, PERIOD_UNAVAILABLE, PLAN_REQUIRED, PLAN_UNAVAILABLE, RENEW_PLAN_MISMATCH, SUBSCRIPTION_DISABLED, SUBSCRIPTION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -8784,7 +8838,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, NOT_AN_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9000,7 +9054,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request, captcha or missing subscription (REDEEM_SUBSCRIPTION_REQUIRED, CAPTCHA_FAILED, VALIDATION_ERROR)",
+						"description": "Invalid request, captcha or missing subscription (REDEEM_SUBSCRIPTION_REQUIRED, CAPTCHA_FAILED, VALIDATION_ERROR, INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"examples": {
@@ -9019,7 +9073,7 @@
 									"validation": {
 										"value": {
 											"code": "VALIDATION_ERROR",
-											"message": "Validation failed",
+											"message": "requestId: Use the expected format",
 											"details": {
 												"properties": {
 													"requestId": {
@@ -9175,7 +9229,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request, or this channel can't take the order now: disabled, missing an exchange rate, or charging in a different currency than the price locked on the order (VALIDATION_ERROR, CHANNEL_UNAVAILABLE)",
+						"description": "Invalid request, or this channel can't take the order now: disabled, missing an exchange rate, or charging in a different currency than the price locked on the order (VALIDATION_ERROR, CHANNEL_UNAVAILABLE, INVALID_PAYMENT_RETURN_URL)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9336,8 +9390,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									}
 								},
@@ -9406,7 +9468,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CAPTCHA_FAILED, CHANNEL_UNAVAILABLE, INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, INVALID_PAYMENT_RETURN_URL, INVALID_PERIOD, INVALID_TOP_UP_AMOUNT, PERIOD_UNAVAILABLE, PLAN_REQUIRED, PLAN_UNAVAILABLE, RENEW_PLAN_MISMATCH, SUBSCRIPTION_DISABLED, SUBSCRIPTION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9636,7 +9698,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CHANNEL_UNAVAILABLE, INVALID_PAYMENT_RETURN_URL)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9737,7 +9799,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -10131,7 +10193,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -10326,7 +10388,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BELOW_MINIMUM, COMMISSION_ON_HOLD, INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, INVALID_PAYOUT_METHOD)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -10406,7 +10468,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"schema": {

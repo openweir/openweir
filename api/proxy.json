@@ -3,7 +3,7 @@
 	"info": {
 		"title": "Proxy node API",
 		"version": "1.0.0",
-		"description": "Built-in labels and descriptions follow the `Accept-Language` request header (`en-US` or `zh-CN`, English by default). Fixed codes in responses (statuses, categories, actions, roles, module keys…) are enums: map them to text in the frontend"
+		"description": "Built-in labels, descriptions and user-facing error messages follow the `Accept-Language` request header (matched against enabled languages, falling back to the default for this API). Error codes identify failures. Fixed values such as statuses, categories, actions, roles and module keys are enums for clients to display in their own language. Any endpoint can answer 503 `DATABASE_UNAVAILABLE` with `Retry-After` (seconds) while the database is briefly unavailable"
 	},
 	"components": {
 		"securitySchemes": {
@@ -48,7 +48,8 @@
 						"type": "string"
 					},
 					"message": {
-						"type": "string"
+						"type": "string",
+						"description": "User-facing explanation localized according to Accept-Language"
 					},
 					"details": {}
 				},

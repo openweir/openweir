@@ -3,7 +3,7 @@
 	"info": {
 		"title": "Admin API",
 		"version": "1.0.0",
-		"description": "Built-in labels and descriptions follow the `Accept-Language` request header (`en-US` or `zh-CN`, English by default). Fixed codes in responses (statuses, categories, actions, roles, module keys…) are enums: map them to text in the frontend"
+		"description": "Built-in labels, descriptions and user-facing error messages follow the `Accept-Language` request header (matched against enabled languages, falling back to the default for this API). Error codes identify failures. Fixed values such as statuses, categories, actions, roles and module keys are enums for clients to display in their own language. Any endpoint can answer 503 `DATABASE_UNAVAILABLE` with `Retry-After` (seconds) while the database is briefly unavailable"
 	},
 	"components": {
 		"schemas": {
@@ -34,8 +34,16 @@
 							"null"
 						],
 						"enum": [
+							"de-DE",
 							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
 							"zh-CN",
+							"zh-TW",
 							null
 						],
 						"description": "The user's language, for what the site shows and sends them; change it with POST /api/auth/update-user"
@@ -55,7 +63,8 @@
 						"type": "string"
 					},
 					"message": {
-						"type": "string"
+						"type": "string",
+						"description": "User-facing explanation localized according to Accept-Language"
 					},
 					"details": {}
 				},
@@ -812,40 +821,30 @@
 								"type": "string"
 							},
 							"description": {
-								"type": "object",
-								"properties": {
-									"en-US": {
-										"type": "string",
-										"maxLength": 500
-									},
-									"zh-CN": {
-										"type": "string",
-										"maxLength": 500
-									}
-								}
+								"type": "string",
+								"maxLength": 500
 							},
 							"keywords": {
-								"type": "object",
-								"properties": {
-									"en-US": {
-										"type": "string",
-										"maxLength": 300
-									},
-									"zh-CN": {
-										"type": "string",
-										"maxLength": 300
-									}
-								}
+								"type": "string",
+								"maxLength": 300
+							},
+							"sourceLocale": {
+								"type": "string",
+								"enum": [
+									"de-DE",
+									"en-US",
+									"es-ES",
+									"fr-FR",
+									"it-IT",
+									"pt-BR",
+									"ko-KR",
+									"ja-JP",
+									"zh-CN",
+									"zh-TW"
+								]
 							},
 							"timezone": {
 								"type": "string"
-							},
-							"defaultLocale": {
-								"type": "string",
-								"enum": [
-									"en-US",
-									"zh-CN"
-								]
 							}
 						}
 					},
@@ -894,20 +893,25 @@
 											"type": "string",
 											"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 										},
-										"names": {
-											"type": "object",
-											"properties": {
-												"en-US": {
-													"type": "string",
-													"minLength": 1,
-													"maxLength": 32
-												},
-												"zh-CN": {
-													"type": "string",
-													"minLength": 1,
-													"maxLength": 32
-												}
-											}
+										"name": {
+											"type": "string",
+											"minLength": 1,
+											"maxLength": 32
+										},
+										"sourceLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
 										},
 										"minSpent": {
 											"type": [
@@ -947,7 +951,7 @@
 									},
 									"required": [
 										"id",
-										"names"
+										"name"
 									]
 								},
 								"maxItems": 20
@@ -1027,25 +1031,30 @@
 															"type": "string",
 															"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 														},
-														"names": {
-															"type": "object",
-															"properties": {
-																"en-US": {
-																	"type": "string",
-																	"minLength": 1,
-																	"maxLength": 32
-																},
-																"zh-CN": {
-																	"type": "string",
-																	"minLength": 1,
-																	"maxLength": 32
-																}
-															}
+														"name": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 32
+														},
+														"sourceLocale": {
+															"type": "string",
+															"enum": [
+																"de-DE",
+																"en-US",
+																"es-ES",
+																"fr-FR",
+																"it-IT",
+																"pt-BR",
+																"ko-KR",
+																"ja-JP",
+																"zh-CN",
+																"zh-TW"
+															]
 														}
 													},
 													"required": [
 														"id",
-														"names"
+														"name"
 													]
 												},
 												"maxItems": 10,
@@ -1179,7 +1188,7 @@
 					"code": {
 						"type": "string",
 						"enum": [
-							"BAD_REQUEST"
+							"INVALID_SITE_ADDRESSES"
 						]
 					},
 					"message": {
@@ -1256,7 +1265,7 @@
 					"details"
 				],
 				"example": {
-					"code": "BAD_REQUEST",
+					"code": "INVALID_SITE_ADDRESSES",
 					"message": "Invalid addresses",
 					"details": {
 						"fields": {
@@ -1338,6 +1347,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -1345,67 +1369,28 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"columns": {
 						"type": "array",
@@ -1413,36 +1398,16 @@
 							"type": "object",
 							"properties": {
 								"badge": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 20,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 20,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									},
-									"default": {}
+									"type": "string",
+									"maxLength": 20,
+									"pattern": "^[^\\r\\n]*$",
+									"default": ""
 								},
 								"title": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									},
-									"default": {}
+									"type": "string",
+									"maxLength": 40,
+									"pattern": "^[^\\r\\n]*$",
+									"default": ""
 								},
 								"items": {
 									"type": "array",
@@ -1450,19 +1415,10 @@
 										"type": "object",
 										"properties": {
 											"text": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string",
-														"maxLength": 60,
-														"pattern": "^[^\\r\\n]*$"
-													},
-													"zh-CN": {
-														"type": "string",
-														"maxLength": 60,
-														"pattern": "^[^\\r\\n]*$"
-													}
-												}
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 60,
+												"pattern": "^[^\\r\\n]*$"
 											},
 											"mark": {
 												"type": "string",
@@ -1505,6 +1461,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -1512,67 +1483,28 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"items": {
 						"type": "array",
@@ -1601,35 +1533,16 @@
 									]
 								},
 								"title": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 24,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"text": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 80,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 80,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									},
-									"default": {}
+									"type": "string",
+									"maxLength": 80,
+									"pattern": "^[^\\r\\n]*$",
+									"default": ""
 								}
 							},
 							"required": [
@@ -1659,6 +1572,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -1666,67 +1594,28 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"items": {
 						"type": "array",
@@ -1734,34 +1623,16 @@
 							"type": "object",
 							"properties": {
 								"title": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 24,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"text": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 100,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 100,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 100,
+									"pattern": "^[^\\r\\n]*$"
 								}
 							},
 							"required": [
@@ -1791,6 +1662,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -1798,67 +1684,28 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"items": {
 						"type": "array",
@@ -1866,34 +1713,16 @@
 							"type": "object",
 							"properties": {
 								"value": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 12,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 12,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 12,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"label": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 24,
+									"pattern": "^[^\\r\\n]*$"
 								}
 							},
 							"required": [
@@ -1923,6 +1752,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -1930,67 +1774,28 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"items": {
 						"type": "array",
@@ -1998,50 +1803,22 @@
 							"type": "object",
 							"properties": {
 								"quote": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 140,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 140,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 140,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"name": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 24,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 24,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"role": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									},
-									"default": {}
+									"type": "string",
+									"maxLength": 40,
+									"pattern": "^[^\\r\\n]*$",
+									"default": ""
 								}
 							},
 							"required": [
@@ -2071,6 +1848,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -2078,123 +1870,48 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"imageAlt": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 80,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 80,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
-					},
-					"imageSide": {
 						"type": "string",
-						"enum": [
-							"left",
-							"right"
-						]
+						"maxLength": 80,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"body": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 600
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 600
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 600,
+						"default": ""
 					},
 					"button": {
 						"type": "object",
 						"properties": {
 							"label": {
-								"type": "object",
-								"properties": {
-									"en-US": {
-										"type": "string",
-										"maxLength": 16,
-										"pattern": "^[^\\r\\n]*$"
-									},
-									"zh-CN": {
-										"type": "string",
-										"maxLength": 16,
-										"pattern": "^[^\\r\\n]*$"
-									}
-								},
-								"default": {}
+								"type": "string",
+								"maxLength": 16,
+								"pattern": "^[^\\r\\n]*$",
+								"default": ""
 							},
 							"href": {
 								"anyOf": [
@@ -2225,7 +1942,6 @@
 					"enabled",
 					"type",
 					"title",
-					"imageSide",
 					"button",
 					"imageFileId"
 				]
@@ -2240,6 +1956,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -2247,85 +1978,37 @@
 						]
 					},
 					"eyebrow": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 32,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 32,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"title": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						}
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 60,
+						"pattern": "^[^\\r\\n]*$"
 					},
 					"highlight": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 30,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 30,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"subtitle": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 160,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 160,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					},
 					"button": {
 						"type": "object",
 						"properties": {
 							"label": {
-								"type": "object",
-								"properties": {
-									"en-US": {
-										"type": "string",
-										"maxLength": 16,
-										"pattern": "^[^\\r\\n]*$"
-									},
-									"zh-CN": {
-										"type": "string",
-										"maxLength": 16,
-										"pattern": "^[^\\r\\n]*$"
-									}
-								}
+								"type": "string",
+								"minLength": 1,
+								"maxLength": 16,
+								"pattern": "^[^\\r\\n]*$"
 							},
 							"href": {
 								"type": "string",
@@ -2355,6 +2038,21 @@
 					},
 					"enabled": {
 						"type": "boolean"
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
 					},
 					"type": {
 						"type": "string",
@@ -2410,6 +2108,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -2432,19 +2145,10 @@
 									]
 								},
 								"label": {
-									"type": "object",
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										},
-										"zh-CN": {
-											"type": "string",
-											"maxLength": 40,
-											"pattern": "^[^\\r\\n]*$"
-										}
-									}
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 40,
+									"pattern": "^[^\\r\\n]*$"
 								},
 								"value": {
 									"type": "string",
@@ -2477,6 +2181,21 @@
 					"enabled": {
 						"type": "boolean"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"type": {
 						"type": "string",
 						"enum": [
@@ -2484,20 +2203,10 @@
 						]
 					},
 					"text": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 300,
-								"pattern": "^[^\\r\\n]*$"
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 300,
-								"pattern": "^[^\\r\\n]*$"
-							}
-						},
-						"default": {}
+						"type": "string",
+						"maxLength": 300,
+						"pattern": "^[^\\r\\n]*$",
+						"default": ""
 					}
 				},
 				"required": [
@@ -2614,7 +2323,7 @@
 			"AuthProviderAccount": {
 				"allOf": [
 					{
-						"$ref": "#/components/schemas/ProviderAccount"
+						"$ref": "#/components/schemas/TranslatableProviderAccount"
 					},
 					{
 						"type": "object",
@@ -2624,40 +2333,6 @@
 							}
 						}
 					}
-				]
-			},
-			"ProviderDescription": {
-				"type": "object",
-				"properties": {
-					"en-US": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 120
-					},
-					"zh-CN": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 120
-					}
-				}
-			},
-			"LocalizedName": {
-				"type": "object",
-				"properties": {
-					"en-US": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64
-					},
-					"zh-CN": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64
-					}
-				},
-				"required": [
-					"en-US",
-					"zh-CN"
 				]
 			},
 			"AuthProviderStatus": {
@@ -2684,6 +2359,238 @@
 					"redirectUris"
 				]
 			},
+			"TranslatableProviderAccount": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"config": {
+						"type": "object",
+						"additionalProperties": {},
+						"default": {}
+					},
+					"secrets": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						},
+						"default": {}
+					},
+					"builtin": {
+						"type": "boolean"
+					},
+					"status": {
+						"type": "object",
+						"additionalProperties": {}
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"name",
+					"enabled",
+					"builtin"
+				]
+			},
+			"InternalProviderAccount": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"config": {
+						"type": "object",
+						"additionalProperties": {},
+						"default": {}
+					},
+					"secrets": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						},
+						"default": {}
+					},
+					"builtin": {
+						"type": "boolean"
+					},
+					"status": {
+						"type": "object",
+						"additionalProperties": {}
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"name",
+					"enabled",
+					"builtin"
+				]
+			},
+			"CaptchaScenes": {
+				"type": "object",
+				"properties": {
+					"scenes": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/CaptchaScene"
+						}
+					}
+				},
+				"required": [
+					"scenes"
+				]
+			},
+			"CaptchaScene": {
+				"type": "string",
+				"enum": [
+					"sign_up",
+					"sign_in",
+					"password_reset",
+					"send_code",
+					"magic_link",
+					"ticket_submit",
+					"code_redeem"
+				]
+			},
+			"AiProviderAccount": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/ProviderAccount"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"status": {
+								"type": "object",
+								"properties": {
+									"modelCount": {
+										"type": "integer"
+									},
+									"fetchedAt": {
+										"type": [
+											"string",
+											"null"
+										],
+										"format": "date-time"
+									}
+								},
+								"required": [
+									"modelCount",
+									"fetchedAt"
+								]
+							}
+						}
+					}
+				]
+			},
+			"ProviderDescription": {
+				"type": "object",
+				"properties": {
+					"de-DE": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"en-US": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"es-ES": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"fr-FR": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"it-IT": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"pt-BR": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"ko-KR": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"ja-JP": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"zh-CN": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					},
+					"zh-TW": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 120
+					}
+				}
+			},
+			"LocalizedName": {
+				"type": "object",
+				"properties": {
+					"en-US": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					},
+					"zh-CN": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64
+					}
+				},
+				"required": [
+					"en-US",
+					"zh-CN"
+				]
+			},
 			"ProviderAccount": {
 				"type": "object",
 				"properties": {
@@ -2696,8 +2603,30 @@
 					"name": {
 						"type": "string"
 					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
 					"description": {
-						"$ref": "#/components/schemas/ProviderDescription"
+						"anyOf": [
+							{
+								"type": "string"
+							},
+							{
+								"$ref": "#/components/schemas/ProviderDescription"
+							}
+						]
 					},
 					"enabled": {
 						"type": "boolean"
@@ -2730,34 +2659,75 @@
 					"type",
 					"name",
 					"enabled",
-					"names",
 					"builtin"
 				]
 			},
-			"CaptchaScenes": {
+			"AiModelCatalog": {
 				"type": "object",
 				"properties": {
-					"scenes": {
+					"models": {
 						"type": "array",
 						"items": {
-							"$ref": "#/components/schemas/CaptchaScene"
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256
+								},
+								"name": {
+									"type": "string",
+									"maxLength": 256
+								},
+								"createdAt": {
+									"type": "string",
+									"format": "date-time"
+								}
+							},
+							"required": [
+								"id"
+							]
 						}
+					},
+					"fetchedAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
 					}
 				},
 				"required": [
-					"scenes"
+					"models",
+					"fetchedAt"
 				]
 			},
-			"CaptchaScene": {
-				"type": "string",
-				"enum": [
-					"sign_up",
-					"sign_in",
-					"password_reset",
-					"send_code",
-					"magic_link",
-					"ticket_submit",
-					"code_redeem"
+			"AiConnectionTest": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean",
+						"enum": [
+							true
+						]
+					},
+					"model": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 256
+					},
+					"ms": {
+						"type": "integer"
+					},
+					"modelCount": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"ok",
+					"model",
+					"ms",
+					"modelCount"
 				]
 			},
 			"ContentRecord": {
@@ -2777,40 +2747,28 @@
 					"audienceDays": {
 						"type": "integer"
 					},
-					"titles": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 200
-							},
-							"zh-CN": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 200
-							}
-						},
-						"required": [
-							"en-US",
-							"zh-CN"
-						]
+					"title": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 200
 					},
-					"bodies": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"maxLength": 60000
-							},
-							"zh-CN": {
-								"type": "string",
-								"maxLength": 60000
-							}
-						},
-						"required": [
+					"body": {
+						"type": "string",
+						"maxLength": 60000
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
 							"en-US",
-							"zh-CN"
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
 						]
 					},
 					"visibility": {
@@ -2840,22 +2798,10 @@
 						"default": false,
 						"description": "Questions only: also list it in the questions on the pricing and plan pages"
 					},
-					"summaries": {
+					"summary": {
 						"type": [
-							"object",
+							"string",
 							"null"
-						],
-						"properties": {
-							"en-US": {
-								"type": "string"
-							},
-							"zh-CN": {
-								"type": "string"
-							}
-						},
-						"required": [
-							"en-US",
-							"zh-CN"
 						]
 					},
 					"coverFileId": {
@@ -2928,9 +2874,10 @@
 				"required": [
 					"audience",
 					"audienceDays",
-					"titles",
-					"bodies",
-					"summaries",
+					"title",
+					"body",
+					"sourceLocale",
+					"summary",
 					"publishAt",
 					"id",
 					"policyType",
@@ -3110,8 +3057,16 @@
 							"null"
 						],
 						"enum": [
+							"de-DE",
 							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
 							"zh-CN",
+							"zh-TW",
 							null
 						]
 					},
@@ -3353,8 +3308,16 @@
 					"locale": {
 						"type": "string",
 						"enum": [
+							"de-DE",
 							"en-US",
-							"zh-CN"
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
 						]
 					}
 				}
@@ -3454,6 +3417,17 @@
 					{
 						"type": "object",
 						"properties": {
+							"subjectTranslation": {
+								"type": [
+									"string",
+									"null"
+								],
+								"description": "The subject in the request's language, once translated; null otherwise"
+							},
+							"requesterLocale": {
+								"type": "string",
+								"description": "The language the requester reads: their account's, or the guest's when they wrote in"
+							},
 							"user": {
 								"$ref": "#/components/schemas/UserRef"
 							},
@@ -3489,6 +3463,8 @@
 							}
 						},
 						"required": [
+							"subjectTranslation",
+							"requesterLocale",
 							"user",
 							"assignee",
 							"guestEmail",
@@ -3607,6 +3583,10 @@
 							"visitor": {
 								"$ref": "#/components/schemas/TicketVisitor"
 							},
+							"ticketTranslation": {
+								"type": "boolean",
+								"description": "Automatic ticket translation is on"
+							},
 							"messages": {
 								"type": "array",
 								"items": {
@@ -3625,6 +3605,10 @@
 														"note"
 													]
 												},
+												"body": {
+													"type": "string",
+													"description": "As written"
+												},
 												"author": {
 													"$ref": "#/components/schemas/UserRef"
 												},
@@ -3641,12 +3625,44 @@
 														"web",
 														"telegram"
 													]
+												},
+												"locale": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "The language body is written in; a requester message without one is taken to be in requesterLocale; null when unknown"
+												},
+												"translation": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "body in the request's language, once translated; null otherwise"
+												},
+												"deliveredLocale": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "Staff replies: the language the requester received it in; null when they received body"
+												},
+												"deliveredText": {
+													"type": [
+														"string",
+														"null"
+													],
+													"description": "Staff replies: the translation the requester received"
 												}
 											},
 											"required": [
 												"author",
 												"senderTag",
-												"source"
+												"source",
+												"locale",
+												"translation",
+												"deliveredLocale",
+												"deliveredText"
 											]
 										}
 									]
@@ -3665,6 +3681,7 @@
 						"required": [
 							"sourceIp",
 							"visitor",
+							"ticketTranslation",
 							"messages",
 							"olderMessagesCursor"
 						]
@@ -3878,10 +3895,137 @@
 					"createdAt"
 				]
 			},
+			"TicketTranslations": {
+				"type": "object",
+				"properties": {
+					"subject": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "The subject's translation, newly made or stored; null when there is none"
+					},
+					"messages": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"id",
+								"text"
+							]
+						},
+						"description": "Messages translated by this request"
+					},
+					"failed": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"id": {
+									"type": "string"
+								},
+								"failure": {
+									"$ref": "#/components/schemas/TicketTranslationFailure"
+								}
+							},
+							"required": [
+								"id",
+								"failure"
+							]
+						},
+						"description": "Message IDs, or subject, that couldn't be translated; not stored"
+					}
+				},
+				"required": [
+					"subject",
+					"messages",
+					"failed"
+				]
+			},
+			"TicketTranslationFailure": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": [
+									"ai"
+								]
+							},
+							"code": {
+								"type": "string",
+								"description": "The AI error code, such as AI_RATE_LIMITED"
+							},
+							"providerStatus": {
+								"type": "integer"
+							},
+							"retryAfterSeconds": {
+								"type": "integer"
+							},
+							"accountName": {
+								"type": "string"
+							},
+							"model": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"kind",
+							"code",
+							"accountName",
+							"model"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": [
+									"check"
+								]
+							},
+							"reason": {
+								"type": "string",
+								"description": "Why the translation was refused, as on the translations page"
+							}
+						},
+						"required": [
+							"kind",
+							"reason"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"kind": {
+								"type": "string",
+								"enum": [
+									"unavailable"
+								]
+							}
+						},
+						"required": [
+							"kind"
+						]
+					}
+				],
+				"description": "ai: the last translation model to fail; check: the translation failed the checks; unavailable: no translation model can be used now"
+			},
 			"NotifyProviderAccount": {
 				"allOf": [
 					{
-						"$ref": "#/components/schemas/ProviderAccount"
+						"$ref": "#/components/schemas/InternalProviderAccount"
 					},
 					{
 						"type": "object",
@@ -4132,8 +4276,16 @@
 					"locale": {
 						"type": "string",
 						"enum": [
+							"de-DE",
 							"en-US",
-							"zh-CN"
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
 						]
 					},
 					"category": {
@@ -4182,6 +4334,21 @@
 							"body": {
 								"type": "string"
 							},
+							"sourceLocale": {
+								"type": "string",
+								"enum": [
+									"de-DE",
+									"en-US",
+									"es-ES",
+									"fr-FR",
+									"it-IT",
+									"pt-BR",
+									"ko-KR",
+									"ja-JP",
+									"zh-CN",
+									"zh-TW"
+								]
+							},
 							"updatedBy": {
 								"type": [
 									"string",
@@ -4194,6 +4361,7 @@
 						},
 						"required": [
 							"body",
+							"sourceLocale",
 							"updatedAt"
 						]
 					},
@@ -4402,6 +4570,66 @@
 					"createdAt"
 				]
 			},
+			"TranslationSettings": {
+				"type": "object",
+				"properties": {
+					"enabled": {
+						"type": "boolean",
+						"description": "Translate business content automatically"
+					},
+					"tickets": {
+						"type": "boolean",
+						"description": "Translate ticket conversations: staff replies into the requester's language when sent, requester messages into the reading staff member's language"
+					},
+					"models": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"accountId": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 64
+								},
+								"model": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256
+								}
+							},
+							"required": [
+								"accountId",
+								"model"
+							]
+						},
+						"maxItems": 5
+					}
+				},
+				"required": [
+					"enabled",
+					"tickets",
+					"models"
+				]
+			},
+			"TranslationTrial": {
+				"type": "object",
+				"properties": {
+					"translation": {
+						"type": "string"
+					},
+					"model": {
+						"type": "string"
+					},
+					"ms": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"translation",
+					"model",
+					"ms"
+				]
+			},
 			"AuditLog": {
 				"type": "object",
 				"properties": {
@@ -4423,6 +4651,7 @@
 					"action": {
 						"type": "string",
 						"enum": [
+							"DELETE /ai/providers/{id}",
 							"DELETE /auth-settings/providers/{id}",
 							"DELETE /auth-settings/providers/{id}/logo",
 							"DELETE /billing/payments/providers/{id}",
@@ -4432,10 +4661,10 @@
 							"DELETE /captcha/providers/{id}",
 							"DELETE /content/{id}",
 							"DELETE /files/{id}",
-							"DELETE /notify/email/layout/{locale}",
+							"DELETE /notify/email/layout",
 							"DELETE /notify/email/providers/{id}",
 							"DELETE /notify/sms/providers/{id}",
-							"DELETE /notify/templates/{key}/{channel}/{locale}",
+							"DELETE /notify/templates/{key}/{channel}",
 							"DELETE /proxy/domains/allocations/{id}",
 							"DELETE /proxy/domains/configurations/{id}",
 							"DELETE /proxy/domains/providers/{id}",
@@ -4450,6 +4679,7 @@
 							"DELETE /users/{id}/accounts/{accountId}",
 							"DELETE /users/{id}/avatar",
 							"DELETE /users/{id}/sessions/{sessionId}",
+							"PATCH /ai/providers/{id}",
 							"PATCH /auth-settings/providers/{id}",
 							"PATCH /billing/payments/providers/{id}",
 							"PATCH /billing/plans/{id}",
@@ -4466,6 +4696,9 @@
 							"PATCH /proxy/servers/{id}",
 							"PATCH /proxy/subscriptions/templates/{id}",
 							"PATCH /users/{id}",
+							"POST /ai/providers",
+							"POST /ai/providers/{id}/models/refresh",
+							"POST /ai/providers/{id}/test",
 							"POST /audit/exports",
 							"POST /auth-settings/providers",
 							"POST /auth/organization/accept-invitation",
@@ -4502,6 +4735,8 @@
 							"POST /content",
 							"POST /content/{id}/audience-preview",
 							"POST /files",
+							"POST /i18n/translations",
+							"POST /i18n/trial",
 							"POST /jobs/abandon",
 							"POST /jobs/{id}/retry",
 							"POST /notify/email/providers",
@@ -4561,6 +4796,7 @@
 							"POST /users/{id}/reset-password",
 							"POST /users/{id}/revoke-sessions",
 							"POST /users/{id}/unban",
+							"PUT /ai/providers/order",
 							"PUT /auth-settings/providers/order",
 							"PUT /auth-settings/providers/{id}/logo",
 							"PUT /billing/exchange",
@@ -4572,11 +4808,13 @@
 							"PUT /captcha/scenes",
 							"PUT /content/order",
 							"PUT /downloads/clients",
-							"PUT /notify/email/layout/{locale}",
+							"PUT /i18n",
+							"PUT /i18n/translation",
+							"PUT /notify/email/layout",
 							"PUT /notify/email/providers/order",
 							"PUT /notify/sms/providers/order",
 							"PUT /notify/templates/{key}/enabled",
-							"PUT /notify/templates/{key}/{channel}/{locale}",
+							"PUT /notify/templates/{key}/{channel}",
 							"PUT /proxy/domains/providers/order",
 							"PUT /proxy/domains/zones/{providerId}/{zoneId}/records/{recordId}",
 							"PUT /proxy/nodes/naming",
@@ -10582,31 +10820,29 @@
 			"BillingPlanListItem": {
 				"type": "object",
 				"properties": {
-					"names": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 64
-							},
-							"zh-CN": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 64
-							}
-						}
+					"name": {
+						"type": "string"
 					},
-					"descriptions": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string"
-							},
-							"zh-CN": {
-								"type": "string"
-							}
-						}
+					"description": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
 					},
 					"prices": {
 						"type": "array",
@@ -10690,15 +10926,6 @@
 							"traffic_pack"
 						]
 					},
-					"name": {
-						"type": "string"
-					},
-					"description": {
-						"type": [
-							"string",
-							"null"
-						]
-					},
 					"sort": {
 						"type": "integer"
 					},
@@ -10730,8 +10957,9 @@
 					}
 				},
 				"required": [
-					"names",
-					"descriptions",
+					"name",
+					"description",
+					"sourceLocale",
 					"prices",
 					"trafficBytes",
 					"speedLimit",
@@ -10745,8 +10973,6 @@
 					"featured",
 					"id",
 					"kind",
-					"name",
-					"description",
 					"sort",
 					"createdAt",
 					"updatedAt",
@@ -10805,31 +11031,29 @@
 			"BillingPlan": {
 				"type": "object",
 				"properties": {
-					"names": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 64
-							},
-							"zh-CN": {
-								"type": "string",
-								"minLength": 1,
-								"maxLength": 64
-							}
-						}
+					"name": {
+						"type": "string"
 					},
-					"descriptions": {
-						"type": "object",
-						"properties": {
-							"en-US": {
-								"type": "string"
-							},
-							"zh-CN": {
-								"type": "string"
-							}
-						}
+					"description": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
 					},
 					"details": {
 						"type": "array",
@@ -10838,21 +11062,10 @@
 							"properties": {
 								"title": {
 									"type": [
-										"object",
+										"string",
 										"null"
 									],
-									"properties": {
-										"en-US": {
-											"type": "string",
-											"minLength": 1,
-											"description": "Single line, up to 40 Unicode code points after trimming"
-										},
-										"zh-CN": {
-											"type": "string",
-											"minLength": 1,
-											"description": "Single line, up to 40 Unicode code points after trimming"
-										}
-									}
+									"description": "Single line, up to 40 Unicode code points after trimming"
 								},
 								"items": {
 									"type": "array",
@@ -10860,19 +11073,8 @@
 										"type": "object",
 										"properties": {
 											"label": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string",
-														"minLength": 1,
-														"description": "Single line, up to 60 Unicode code points after trimming"
-													},
-													"zh-CN": {
-														"type": "string",
-														"minLength": 1,
-														"description": "Single line, up to 60 Unicode code points after trimming"
-													}
-												}
+												"type": "string",
+												"description": "Single line, up to 60 Unicode code points after trimming"
 											},
 											"included": {
 												"type": "boolean"
@@ -10977,15 +11179,6 @@
 							"traffic_pack"
 						]
 					},
-					"name": {
-						"type": "string"
-					},
-					"description": {
-						"type": [
-							"string",
-							"null"
-						]
-					},
 					"sort": {
 						"type": "integer"
 					},
@@ -10999,8 +11192,9 @@
 					}
 				},
 				"required": [
-					"names",
-					"descriptions",
+					"name",
+					"description",
+					"sourceLocale",
 					"details",
 					"prices",
 					"trafficBytes",
@@ -11015,8 +11209,6 @@
 					"featured",
 					"id",
 					"kind",
-					"name",
-					"description",
 					"sort",
 					"createdAt",
 					"updatedAt"
@@ -12549,7 +12741,7 @@
 			"PaymentProviderAccount": {
 				"allOf": [
 					{
-						"$ref": "#/components/schemas/ProviderAccount"
+						"$ref": "#/components/schemas/PaymentSourceProviderAccount"
 					},
 					{
 						"type": "object",
@@ -12604,6 +12796,68 @@
 					"currency",
 					"payable",
 					"unusable"
+				]
+			},
+			"PaymentSourceProviderAccount": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string"
+					},
+					"name": {
+						"type": "string"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"config": {
+						"type": "object",
+						"additionalProperties": {},
+						"default": {}
+					},
+					"secrets": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						},
+						"default": {}
+					},
+					"builtin": {
+						"type": "boolean"
+					},
+					"status": {
+						"type": "object",
+						"additionalProperties": {}
+					},
+					"sourceLocale": {
+						"type": "string",
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW"
+						]
+					},
+					"description": {
+						"type": "string",
+						"maxLength": 120
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"name",
+					"enabled",
+					"builtin"
 				]
 			},
 			"UnclaimedPayment": {
@@ -13412,7 +13666,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_INSIGHT_RANGE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -13844,56 +14098,6 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"site": {
-											"type": "object",
-											"properties": {
-												"name": {
-													"type": "string",
-													"default": "OpenWeir"
-												},
-												"description": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 500
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 500
-														}
-													},
-													"default": {}
-												},
-												"keywords": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 300
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 300
-														}
-													},
-													"default": {}
-												},
-												"timezone": {
-													"type": "string",
-													"default": "UTC"
-												},
-												"defaultLocale": {
-													"type": "string",
-													"enum": [
-														"en-US",
-														"zh-CN"
-													],
-													"default": "en-US"
-												}
-											},
-											"default": {}
-										},
 										"audit": {
 											"type": "object",
 											"properties": {
@@ -13945,20 +14149,25 @@
 																"type": "string",
 																"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 															},
-															"names": {
-																"type": "object",
-																"properties": {
-																	"en-US": {
-																		"type": "string",
-																		"minLength": 1,
-																		"maxLength": 32
-																	},
-																	"zh-CN": {
-																		"type": "string",
-																		"minLength": 1,
-																		"maxLength": 32
-																	}
-																}
+															"name": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 32
+															},
+															"sourceLocale": {
+																"type": "string",
+																"enum": [
+																	"de-DE",
+																	"en-US",
+																	"es-ES",
+																	"fr-FR",
+																	"it-IT",
+																	"pt-BR",
+																	"ko-KR",
+																	"ja-JP",
+																	"zh-CN",
+																	"zh-TW"
+																]
 															},
 															"minSpent": {
 																"type": [
@@ -13998,7 +14207,7 @@
 														},
 														"required": [
 															"id",
-															"names"
+															"name"
 														]
 													},
 													"maxItems": 20,
@@ -14080,25 +14289,30 @@
 																				"type": "string",
 																				"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 																			},
-																			"names": {
-																				"type": "object",
-																				"properties": {
-																					"en-US": {
-																						"type": "string",
-																						"minLength": 1,
-																						"maxLength": 32
-																					},
-																					"zh-CN": {
-																						"type": "string",
-																						"minLength": 1,
-																						"maxLength": 32
-																					}
-																				}
+																			"name": {
+																				"type": "string",
+																				"minLength": 1,
+																				"maxLength": 32
+																			},
+																			"sourceLocale": {
+																				"type": "string",
+																				"enum": [
+																					"de-DE",
+																					"en-US",
+																					"es-ES",
+																					"fr-FR",
+																					"it-IT",
+																					"pt-BR",
+																					"ko-KR",
+																					"ja-JP",
+																					"zh-CN",
+																					"zh-TW"
+																				]
 																			}
 																		},
 																		"required": [
 																			"id",
-																			"names"
+																			"name"
 																		]
 																	},
 																	"maxItems": 10,
@@ -14133,6 +14347,45 @@
 														}
 													},
 													"default": {}
+												}
+											},
+											"default": {}
+										},
+										"site": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"default": "OpenWeir"
+												},
+												"description": {
+													"type": "string",
+													"maxLength": 500,
+													"default": ""
+												},
+												"keywords": {
+													"type": "string",
+													"maxLength": 300,
+													"default": ""
+												},
+												"sourceLocale": {
+													"type": "string",
+													"enum": [
+														"de-DE",
+														"en-US",
+														"es-ES",
+														"fr-FR",
+														"it-IT",
+														"pt-BR",
+														"ko-KR",
+														"ja-JP",
+														"zh-CN",
+														"zh-TW"
+													]
+												},
+												"timezone": {
+													"type": "string",
+													"default": "UTC"
 												}
 											},
 											"default": {}
@@ -14207,56 +14460,6 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"site": {
-											"type": "object",
-											"properties": {
-												"name": {
-													"type": "string",
-													"default": "OpenWeir"
-												},
-												"description": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 500
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 500
-														}
-													},
-													"default": {}
-												},
-												"keywords": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 300
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 300
-														}
-													},
-													"default": {}
-												},
-												"timezone": {
-													"type": "string",
-													"default": "UTC"
-												},
-												"defaultLocale": {
-													"type": "string",
-													"enum": [
-														"en-US",
-														"zh-CN"
-													],
-													"default": "en-US"
-												}
-											},
-											"default": {}
-										},
 										"audit": {
 											"type": "object",
 											"properties": {
@@ -14308,20 +14511,25 @@
 																"type": "string",
 																"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 															},
-															"names": {
-																"type": "object",
-																"properties": {
-																	"en-US": {
-																		"type": "string",
-																		"minLength": 1,
-																		"maxLength": 32
-																	},
-																	"zh-CN": {
-																		"type": "string",
-																		"minLength": 1,
-																		"maxLength": 32
-																	}
-																}
+															"name": {
+																"type": "string",
+																"minLength": 1,
+																"maxLength": 32
+															},
+															"sourceLocale": {
+																"type": "string",
+																"enum": [
+																	"de-DE",
+																	"en-US",
+																	"es-ES",
+																	"fr-FR",
+																	"it-IT",
+																	"pt-BR",
+																	"ko-KR",
+																	"ja-JP",
+																	"zh-CN",
+																	"zh-TW"
+																]
 															},
 															"minSpent": {
 																"type": [
@@ -14361,7 +14569,7 @@
 														},
 														"required": [
 															"id",
-															"names"
+															"name"
 														]
 													},
 													"maxItems": 20,
@@ -14443,25 +14651,30 @@
 																				"type": "string",
 																				"pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
 																			},
-																			"names": {
-																				"type": "object",
-																				"properties": {
-																					"en-US": {
-																						"type": "string",
-																						"minLength": 1,
-																						"maxLength": 32
-																					},
-																					"zh-CN": {
-																						"type": "string",
-																						"minLength": 1,
-																						"maxLength": 32
-																					}
-																				}
+																			"name": {
+																				"type": "string",
+																				"minLength": 1,
+																				"maxLength": 32
+																			},
+																			"sourceLocale": {
+																				"type": "string",
+																				"enum": [
+																					"de-DE",
+																					"en-US",
+																					"es-ES",
+																					"fr-FR",
+																					"it-IT",
+																					"pt-BR",
+																					"ko-KR",
+																					"ja-JP",
+																					"zh-CN",
+																					"zh-TW"
+																				]
 																			}
 																		},
 																		"required": [
 																			"id",
-																			"names"
+																			"name"
 																		]
 																	},
 																	"maxItems": 10,
@@ -14496,6 +14709,45 @@
 														}
 													},
 													"default": {}
+												}
+											},
+											"default": {}
+										},
+										"site": {
+											"type": "object",
+											"properties": {
+												"name": {
+													"type": "string",
+													"default": "OpenWeir"
+												},
+												"description": {
+													"type": "string",
+													"maxLength": 500,
+													"default": ""
+												},
+												"keywords": {
+													"type": "string",
+													"maxLength": 300,
+													"default": ""
+												},
+												"sourceLocale": {
+													"type": "string",
+													"enum": [
+														"de-DE",
+														"en-US",
+														"es-ES",
+														"fr-FR",
+														"it-IT",
+														"pt-BR",
+														"ko-KR",
+														"ja-JP",
+														"zh-CN",
+														"zh-TW"
+													]
+												},
+												"timezone": {
+													"type": "string",
+													"default": "UTC"
 												}
 											},
 											"default": {}
@@ -14675,7 +14927,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid addresses; every problem is listed by field",
+						"description": "Invalid addresses; every problem is listed by field (INVALID_SITE_ADDRESSES)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -14833,7 +15085,7 @@
 				"tags": [
 					"site"
 				],
-				"summary": "Display sections of the public site, with text in both languages",
+				"summary": "Display sections of the public site, with their source text",
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -14964,7 +15216,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (MEDIA_IMAGE_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15104,7 +15356,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_LOGO_SIZE, INVALID_LOGO_SVG, INVALID_LOGO_TYPE, INVALID_SHARE_IMAGE_SIZE, INVALID_SHARE_IMAGE_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15390,10 +15642,13 @@
 										"type": "string"
 									},
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean",
@@ -15410,6 +15665,21 @@
 											"type": "string"
 										},
 										"default": {}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								},
 								"required": [
@@ -15431,7 +15701,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, INVALID_OIDC_PROVIDER_ID, LAST_SIGN_IN_METHOD, NOTICE_PROVIDER_REQUIRED, TELEGRAM_CLIENT_ID_MISMATCH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15471,10 +15741,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -15522,7 +15794,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER, INVALID_OIDC_PROVIDER_ID, LAST_SIGN_IN_METHOD, NOTICE_PROVIDER_REQUIRED, TELEGRAM_CLIENT_ID_MISMATCH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15655,10 +15927,13 @@
 								"type": "object",
 								"properties": {
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean"
@@ -15672,6 +15947,21 @@
 										"additionalProperties": {
 											"type": "string"
 										}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								}
 							}
@@ -15690,7 +15980,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, INVALID_OIDC_PROVIDER_ID, LAST_SIGN_IN_METHOD, NOTICE_PROVIDER_REQUIRED, TELEGRAM_CLIENT_ID_MISMATCH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15769,7 +16059,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER, INVALID_OIDC_PROVIDER_ID, LAST_SIGN_IN_METHOD, NOTICE_PROVIDER_REQUIRED, TELEGRAM_CLIENT_ID_MISMATCH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15890,7 +16180,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_LOGO_SIZE, INVALID_LOGO_SVG, INVALID_LOGO_TYPE, LOGO_UPLOAD_UNSUPPORTED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -15990,7 +16280,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LOGO_UPLOAD_UNSUPPORTED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16109,7 +16399,7 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/InternalProviderAccount"
 									}
 								}
 							}
@@ -16172,10 +16462,13 @@
 										"type": "string"
 									},
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean",
@@ -16192,6 +16485,21 @@
 											"type": "string"
 										},
 										"default": {}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								},
 								"required": [
@@ -16207,13 +16515,13 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/InternalProviderAccount"
 								}
 							}
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, ONE_CAPTCHA_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16253,10 +16561,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -16297,14 +16607,14 @@
 								"schema": {
 									"type": "array",
 									"items": {
-										"$ref": "#/components/schemas/ProviderAccount"
+										"$ref": "#/components/schemas/InternalProviderAccount"
 									}
 								}
 							}
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER, ONE_CAPTCHA_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16368,7 +16678,7 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/InternalProviderAccount"
 								}
 							}
 						}
@@ -16437,10 +16747,13 @@
 								"type": "object",
 								"properties": {
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean"
@@ -16454,6 +16767,21 @@
 										"additionalProperties": {
 											"type": "string"
 										}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								}
 							}
@@ -16466,13 +16794,13 @@
 						"content": {
 							"application/json": {
 								"schema": {
-									"$ref": "#/components/schemas/ProviderAccount"
+									"$ref": "#/components/schemas/InternalProviderAccount"
 								}
 							}
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, ONE_CAPTCHA_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16551,7 +16879,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER, ONE_CAPTCHA_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16679,6 +17007,795 @@
 					},
 					"400": {
 						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/provider-types": {
+			"get": {
+				"tags": [
+					"ai"
+				],
+				"summary": "List available ai provider types",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/ProviderType"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers": {
+			"get": {
+				"tags": [
+					"ai"
+				],
+				"summary": "List ai providers in priority order",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/AiProviderAccount"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Add a ai provider",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"type": {
+										"type": "string"
+									},
+									"name": {
+										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
+									"enabled": {
+										"type": "boolean",
+										"default": true
+									},
+									"config": {
+										"type": "object",
+										"additionalProperties": {},
+										"default": {}
+									},
+									"secrets": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "string"
+										},
+										"default": {}
+									}
+								},
+								"required": [
+									"type"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiProviderAccount"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Provider already exists (PROVIDER_EXISTS)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers/order": {
+			"put": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Reorder ai providers",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"ids": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										}
+									}
+								},
+								"required": [
+									"ids"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/AiProviderAccount"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (INVALID_PROVIDER_ORDER)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers/{id}": {
+			"get": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Get a ai provider",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiProviderAccount"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"patch": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Update a ai provider (omit secrets or send ******** to keep them)",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"name": {
+										"$ref": "#/components/schemas/LocalizedName"
+									},
+									"description": {
+										"$ref": "#/components/schemas/ProviderDescription"
+									},
+									"enabled": {
+										"type": "boolean"
+									},
+									"config": {
+										"type": "object",
+										"additionalProperties": {}
+									},
+									"secrets": {
+										"type": "object",
+										"additionalProperties": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiProviderAccount"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Remove a ai provider (built-in types can only be disabled)",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean",
+											"enum": [
+												true
+											]
+										}
+									},
+									"required": [
+										"ok"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (BUILTIN_PROVIDER)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers/{id}/models": {
+			"get": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Read the cached model catalog",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiModelCatalog"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers/{id}/models/refresh": {
+			"post": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Refresh the model catalog from the provider",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiModelCatalog"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "AI provider request failed (AI_AUTH, AI_RATE_LIMITED, AI_QUOTA, AI_BAD_REQUEST, AI_OUTPUT_LIMIT, AI_UNAVAILABLE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/ai/providers/{id}/test": {
+			"post": {
+				"tags": [
+					"ai"
+				],
+				"summary": "Test a model and refresh the model catalog",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"model": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 256
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiConnectionTest"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "AI provider request failed (AI_AUTH, AI_RATE_LIMITED, AI_QUOTA, AI_BAD_REQUEST, AI_OUTPUT_LIMIT, AI_UNAVAILABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -16927,40 +18044,28 @@
 										"minimum": 1,
 										"maximum": 365
 									},
-									"titles": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 200
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 200
-											}
-										},
-										"required": [
-											"en-US",
-											"zh-CN"
-										]
+									"title": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
 									},
-									"bodies": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"maxLength": 60000
-											},
-											"zh-CN": {
-												"type": "string",
-												"maxLength": 60000
-											}
-										},
-										"required": [
+									"body": {
+										"type": "string",
+										"maxLength": 60000
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									},
 									"visibility": {
@@ -16996,27 +18101,14 @@
 										"default": false,
 										"description": "Questions only: also list it in the questions on the pricing and plan pages"
 									},
-									"summaries": {
+									"summary": {
 										"type": [
-											"object",
+											"string",
 											"null"
 										],
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"maxLength": 120
-											},
-											"zh-CN": {
-												"type": "string",
-												"maxLength": 120
-											}
-										},
+										"maxLength": 120,
 										"default": null,
-										"required": [
-											"en-US",
-											"zh-CN"
-										],
-										"description": "Blog posts only: the summary on cards and in search results, at most 120 characters per language; an empty one shows the body's first words instead"
+										"description": "Blog posts only: the summary on cards and in search results, at most 120 characters; an empty one shows the body's first words instead"
 									},
 									"coverFileId": {
 										"type": [
@@ -17044,8 +18136,8 @@
 									}
 								},
 								"required": [
-									"titles",
-									"bodies",
+									"title",
+									"body",
 									"kind"
 								],
 								"additionalProperties": false
@@ -17065,7 +18157,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ANNOUNCEMENT_AUDIENCE_REQUIRED, ANNOUNCEMENT_CATEGORY_UNSUPPORTED, ANNOUNCEMENT_NOTIFICATION_REQUIRED, BLOG_FIELDS_UNSUPPORTED, BUILTIN_POLICY_CATEGORY, CONTENT_BODY_REQUIRED, COVER_IMAGE_UNSUPPORTED, FAQ_ANSWER_TOO_LONG, INVALID_ANNOUNCEMENT_TELEGRAM, INVALID_BLOG_PLACEMENT, INVALID_COVER_IMAGE, INVALID_DOCUMENT_PLACEMENT, INVALID_QUESTION_PLACEMENT, POLICY_MUST_BE_PUBLIC, POST_NOT_PUBLISHED, PRICING_QUESTION_REQUIRED, PUBLICATION_IN_FUTURE, RESERVED_POLICY_CATEGORY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17269,7 +18361,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_CONTENT_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17415,7 +18507,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (NOTICE_AUDIENCE_UNSUPPORTED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17567,40 +18659,28 @@
 										"minimum": 1,
 										"maximum": 365
 									},
-									"titles": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 200
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 200
-											}
-										},
-										"required": [
-											"en-US",
-											"zh-CN"
-										]
+									"title": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 200
 									},
-									"bodies": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"maxLength": 60000
-											},
-											"zh-CN": {
-												"type": "string",
-												"maxLength": 60000
-											}
-										},
-										"required": [
+									"body": {
+										"type": "string",
+										"maxLength": 60000
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									},
 									"visibility": {
@@ -17631,25 +18711,12 @@
 									"onPricing": {
 										"type": "boolean"
 									},
-									"summaries": {
+									"summary": {
 										"type": [
-											"object",
+											"string",
 											"null"
 										],
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"maxLength": 120
-											},
-											"zh-CN": {
-												"type": "string",
-												"maxLength": 120
-											}
-										},
-										"required": [
-											"en-US",
-											"zh-CN"
-										]
+										"maxLength": 120
 									},
 									"coverFileId": {
 										"type": [
@@ -17686,7 +18753,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ANNOUNCEMENT_AUDIENCE_REQUIRED, ANNOUNCEMENT_CATEGORY_UNSUPPORTED, ANNOUNCEMENT_NOTIFICATION_REQUIRED, BLOG_FIELDS_UNSUPPORTED, BUILTIN_POLICY_CATEGORY, CONTENT_BODY_REQUIRED, COVER_IMAGE_UNSUPPORTED, FAQ_ANSWER_TOO_LONG, INVALID_ANNOUNCEMENT_TELEGRAM, INVALID_BLOG_PLACEMENT, INVALID_COVER_IMAGE, INVALID_DOCUMENT_PLACEMENT, INVALID_QUESTION_PLACEMENT, POLICY_MUST_BE_PUBLIC, POST_NOT_PUBLISHED, PRICING_QUESTION_REQUIRED, PUBLICATION_IN_FUTURE, RESERVED_POLICY_CATEGORY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -17786,7 +18853,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_POLICY_DELETE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18032,7 +19099,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PASSWORD_LENGTH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18348,7 +19415,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ROOT_ACCOUNT, SELF_DELETE_REQUIRES_PROFILE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18599,7 +19666,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LAST_ACCOUNT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -18694,7 +19761,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_AVATAR_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -19397,7 +20464,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (TICKET_SELECTION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -19738,7 +20805,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CURSOR_SORT_MISMATCH, INVALID_CURSOR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20053,6 +21120,7 @@
 				],
 				"operationId": "replyToTicket",
 				"summary": "Reply to a support ticket",
+				"description": "With automatic ticket translation on, a reply written in another language than the requester's is translated first; the requester receives the translation, staff keep the original",
 				"parameters": [
 					{
 						"schema": {
@@ -20078,6 +21146,10 @@
 										"pattern": "\\S",
 										"description": "Trimmed, then 1–10000 Unicode code points (not UTF-16 code units); blank text is rejected",
 										"example": "The Tokyo nodes time out since this morning"
+									},
+									"translate": {
+										"type": "boolean",
+										"description": "With automatic ticket translation on (the default true): translate the reply into the requester's language before sending, and send nothing if that fails. false sends the original"
 									}
 								},
 								"required": [
@@ -20148,6 +21220,111 @@
 								}
 							}
 						}
+					},
+					"503": {
+						"description": "The reply couldn't be translated and wasn't sent; details has locale and failure (TicketTranslationFailure) (TICKET_TRANSLATION_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/tickets/{id}/translations": {
+			"get": {
+				"tags": [
+					"tickets"
+				],
+				"operationId": "translateTicket",
+				"summary": "Translate a ticket for the staff member reading it",
+				"description": "Translates the requester's messages and the subject that have no translation in the request's language yet, keeps the translations and returns them with what failed. Failures aren't kept: ask again to retry",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 4000,
+							"description": "Only these, comma-separated: message IDs and subject. Default: every requester message and the subject",
+							"example": "subject,1f0c8a52-6d5e-4b8a-9a62-0c1d2e3f4a5b"
+						},
+						"required": false,
+						"description": "Only these, comma-separated: message IDs and subject. Default: every requester message and the subject",
+						"name": "ids",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TicketTranslations"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Automatic ticket translation is off (TICKET_TRANSLATION_OFF)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -20197,7 +21374,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_TICKET_ASSIGNEE, TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20280,7 +21457,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20401,7 +21578,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid image or closed ticket (INVALID_IMAGE_TYPE, IMAGE_TYPE_MISMATCH, TICKET_NOT_OPEN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20441,7 +21618,7 @@
 						}
 					},
 					"413": {
-						"description": "Image too large",
+						"description": "Image too large (FILE_TOO_LARGE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20687,10 +21864,13 @@
 										"type": "string"
 									},
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean",
@@ -20707,6 +21887,21 @@
 											"type": "string"
 										},
 										"default": {}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								},
 								"required": [
@@ -20728,7 +21923,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20768,10 +21963,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -20819,7 +22016,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -20952,10 +22149,13 @@
 								"type": "object",
 								"properties": {
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean"
@@ -20969,6 +22169,21 @@
 										"additionalProperties": {
 											"type": "string"
 										}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								}
 							}
@@ -20987,7 +22202,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21066,7 +22281,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21128,8 +22343,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									},
 									"type": {
@@ -21260,8 +22483,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									}
 								},
@@ -21486,10 +22717,13 @@
 										"type": "string"
 									},
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean",
@@ -21506,6 +22740,21 @@
 											"type": "string"
 										},
 										"default": {}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								},
 								"required": [
@@ -21527,7 +22776,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21567,10 +22816,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -21618,7 +22869,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21751,10 +23002,13 @@
 								"type": "object",
 								"properties": {
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean"
@@ -21768,6 +23022,21 @@
 										"additionalProperties": {
 											"type": "string"
 										}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								}
 							}
@@ -21786,7 +23055,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21865,7 +23134,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -21927,8 +23196,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									},
 									"type": {
@@ -22059,8 +23336,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									}
 								},
@@ -22330,7 +23615,7 @@
 				"tags": [
 					"notify-templates"
 				],
-				"summary": "Template catalogue with channels, languages and which ones are customized",
+				"summary": "Template catalogue with each channel’s source language and override status",
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -22377,32 +23662,33 @@
 																"telegram"
 															]
 														},
-														"locales": {
-															"type": "array",
-															"items": {
-																"type": "object",
-																"properties": {
-																	"locale": {
-																		"type": "string",
-																		"enum": [
-																			"en-US",
-																			"zh-CN"
-																		]
-																	},
-																	"customized": {
-																		"type": "boolean"
-																	}
-																},
-																"required": [
-																	"locale",
-																	"customized"
-																]
-															}
+														"sourceLocale": {
+															"type": [
+																"string",
+																"null"
+															],
+															"enum": [
+																"de-DE",
+																"en-US",
+																"es-ES",
+																"fr-FR",
+																"it-IT",
+																"pt-BR",
+																"ko-KR",
+																"ja-JP",
+																"zh-CN",
+																"zh-TW",
+																null
+															]
+														},
+														"customized": {
+															"type": "boolean"
 														}
 													},
 													"required": [
 														"channel",
-														"locales"
+														"sourceLocale",
+														"customized"
 													]
 												}
 											}
@@ -22463,7 +23749,7 @@
 				}
 			}
 		},
-		"/api/v1/admin/notify/templates/{key}/{channel}/{locale}": {
+		"/api/v1/admin/notify/templates/{key}/{channel}": {
 			"get": {
 				"tags": [
 					"notify-templates"
@@ -22489,18 +23775,6 @@
 						},
 						"required": true,
 						"name": "channel",
-						"in": "path"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
 						"in": "path"
 					}
 				],
@@ -22583,18 +23857,6 @@
 						"required": true,
 						"name": "channel",
 						"in": "path"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
-						"in": "path"
 					}
 				],
 				"requestBody": {
@@ -22608,6 +23870,21 @@
 									},
 									"body": {
 										"type": "string"
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									},
 									"expectedUpdatedAt": {
 										"type": [
@@ -22640,6 +23917,21 @@
 										"body": {
 											"type": "string"
 										},
+										"sourceLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
 										"updatedBy": {
 											"type": [
 												"string",
@@ -22652,6 +23944,7 @@
 									},
 									"required": [
 										"body",
+										"sourceLocale",
 										"updatedAt"
 									]
 								}
@@ -22659,7 +23952,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid template; details lists each problem with its position (BAD_REQUEST)",
+						"description": "Invalid template; details lists each problem with its position (INVALID_TEMPLATE) (EMAIL_SUBJECT_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -22733,18 +24026,6 @@
 						},
 						"required": true,
 						"name": "channel",
-						"in": "path"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
 						"in": "path"
 					},
 					{
@@ -22887,7 +24168,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (REQUIRED_TEMPLATE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -22929,26 +24210,12 @@
 				}
 			}
 		},
-		"/api/v1/admin/notify/email/layout/{locale}": {
+		"/api/v1/admin/notify/email/layout": {
 			"get": {
 				"tags": [
 					"notify-templates"
 				],
 				"summary": "Shared email layout: built-in default and admin override",
-				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
-						"in": "path"
-					}
-				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -22959,6 +24226,21 @@
 									"properties": {
 										"default": {
 											"type": "string"
+										},
+										"locale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
 										},
 										"custom": {
 											"type": [
@@ -22972,6 +24254,21 @@
 												"body": {
 													"type": "string"
 												},
+												"sourceLocale": {
+													"type": "string",
+													"enum": [
+														"de-DE",
+														"en-US",
+														"es-ES",
+														"fr-FR",
+														"it-IT",
+														"pt-BR",
+														"ko-KR",
+														"ja-JP",
+														"zh-CN",
+														"zh-TW"
+													]
+												},
 												"updatedBy": {
 													"type": [
 														"string",
@@ -22984,6 +24281,7 @@
 											},
 											"required": [
 												"body",
+												"sourceLocale",
 												"updatedAt"
 											]
 										},
@@ -22996,6 +24294,7 @@
 									},
 									"required": [
 										"default",
+										"locale",
 										"custom",
 										"variables"
 									]
@@ -23050,20 +24349,6 @@
 					"notify-templates"
 				],
 				"summary": "Save the email layout override (must include {{ content }})",
-				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
-						"in": "path"
-					}
-				],
 				"requestBody": {
 					"content": {
 						"application/json": {
@@ -23072,6 +24357,21 @@
 								"properties": {
 									"body": {
 										"type": "string"
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									},
 									"expectedUpdatedAt": {
 										"type": [
@@ -23104,6 +24404,21 @@
 										"body": {
 											"type": "string"
 										},
+										"sourceLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
 										"updatedBy": {
 											"type": [
 												"string",
@@ -23116,6 +24431,7 @@
 									},
 									"required": [
 										"body",
+										"sourceLocale",
 										"updatedAt"
 									]
 								}
@@ -23123,7 +24439,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid template; details lists each problem with its position (BAD_REQUEST)",
+						"description": "Invalid template; details lists each problem with its position (INVALID_TEMPLATE) (LAYOUT_CONTENT_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -23178,18 +24494,6 @@
 				],
 				"summary": "Remove the layout override",
 				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
-								"en-US",
-								"zh-CN"
-							]
-						},
-						"required": true,
-						"name": "locale",
-						"in": "path"
-					},
 					{
 						"schema": {
 							"type": "string",
@@ -23304,8 +24608,16 @@
 									"locale": {
 										"type": "string",
 										"enum": [
+											"de-DE",
 											"en-US",
-											"zh-CN"
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
 										]
 									},
 									"draft": {
@@ -23355,7 +24667,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request or draft template; template problems carry positions (BAD_REQUEST)",
+						"description": "Invalid request or draft template; template problems carry positions (INVALID_TEMPLATE) (TEST_RECIPIENT_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -24054,7 +25366,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (TELEGRAM_CHATS_MUST_DIFFER, TELEGRAM_CHAT_CHECK_FAILED, TELEGRAM_CLIENT_ID_MISMATCH, TELEGRAM_SUPPORT_CHAT_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -24801,7 +26113,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (JOB_ABANDON_UNSAFE, JOB_NOT_ABANDONABLE, JOB_RUNNING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -24928,7 +26240,1571 @@
 						}
 					},
 					"400": {
+						"description": "Invalid request (JOB_CHANGED, JOB_NOT_RETRYABLE, JOB_PAYLOAD_UNAVAILABLE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Get language settings",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"locales": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"de-DE",
+													"en-US",
+													"es-ES",
+													"fr-FR",
+													"it-IT",
+													"pt-BR",
+													"ko-KR",
+													"ja-JP",
+													"zh-CN",
+													"zh-TW"
+												]
+											},
+											"minItems": 1,
+											"maxItems": 10
+										},
+										"defaultLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
+										"adminDefaultLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
+										"version": {
+											"type": "integer",
+											"minimum": 0
+										},
+										"languages": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"locale": {
+														"type": "string",
+														"enum": [
+															"de-DE",
+															"en-US",
+															"es-ES",
+															"fr-FR",
+															"it-IT",
+															"pt-BR",
+															"ko-KR",
+															"ja-JP",
+															"zh-CN",
+															"zh-TW"
+														]
+													},
+													"enabled": {
+														"type": "boolean"
+													},
+													"userDefault": {
+														"type": "boolean"
+													},
+													"adminDefault": {
+														"type": "boolean"
+													},
+													"userPrefix": {
+														"type": "string"
+													},
+													"adminPrefix": {
+														"type": "string"
+													},
+													"accounts": {
+														"type": "integer",
+														"minimum": 0
+													}
+												},
+												"required": [
+													"locale",
+													"enabled",
+													"userDefault",
+													"adminDefault",
+													"userPrefix",
+													"adminPrefix",
+													"accounts"
+												]
+											}
+										}
+									},
+									"required": [
+										"locales",
+										"defaultLocale",
+										"adminDefaultLocale",
+										"version",
+										"languages"
+									]
+								}
+							}
+						}
+					},
+					"400": {
 						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Update language settings",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 40,
+							"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+							"example": "\"3\""
+						},
+						"required": true,
+						"description": "Version this write expects (\"3\" or 3, as returned in the record's version). On mismatch nothing changes and 412 PRECONDITION_FAILED returns details.version",
+						"name": "if-match",
+						"in": "header"
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"locales": {
+										"type": "array",
+										"items": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
+										"minItems": 1,
+										"maxItems": 10
+									},
+									"defaultLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
+									},
+									"adminDefaultLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
+									}
+								},
+								"required": [
+									"locales",
+									"defaultLocale",
+									"adminDefaultLocale"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"locales": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"enum": [
+													"de-DE",
+													"en-US",
+													"es-ES",
+													"fr-FR",
+													"it-IT",
+													"pt-BR",
+													"ko-KR",
+													"ja-JP",
+													"zh-CN",
+													"zh-TW"
+												]
+											},
+											"minItems": 1,
+											"maxItems": 10
+										},
+										"defaultLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
+										"adminDefaultLocale": {
+											"type": "string",
+											"enum": [
+												"de-DE",
+												"en-US",
+												"es-ES",
+												"fr-FR",
+												"it-IT",
+												"pt-BR",
+												"ko-KR",
+												"ja-JP",
+												"zh-CN",
+												"zh-TW"
+											]
+										},
+										"version": {
+											"type": "integer",
+											"minimum": 0
+										},
+										"languages": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"locale": {
+														"type": "string",
+														"enum": [
+															"de-DE",
+															"en-US",
+															"es-ES",
+															"fr-FR",
+															"it-IT",
+															"pt-BR",
+															"ko-KR",
+															"ja-JP",
+															"zh-CN",
+															"zh-TW"
+														]
+													},
+													"enabled": {
+														"type": "boolean"
+													},
+													"userDefault": {
+														"type": "boolean"
+													},
+													"adminDefault": {
+														"type": "boolean"
+													},
+													"userPrefix": {
+														"type": "string"
+													},
+													"adminPrefix": {
+														"type": "string"
+													},
+													"accounts": {
+														"type": "integer",
+														"minimum": 0
+													}
+												},
+												"required": [
+													"locale",
+													"enabled",
+													"userDefault",
+													"adminDefault",
+													"userPrefix",
+													"adminPrefix",
+													"accounts"
+												]
+											}
+										}
+									},
+									"required": [
+										"locales",
+										"defaultLocale",
+										"adminDefaultLocale",
+										"version",
+										"languages"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"412": {
+						"description": "Language settings changed (PRECONDITION_FAILED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/accounts": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "List available accounts for automatic translation",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"id": {
+												"type": "string"
+											},
+											"name": {
+												"type": "string"
+											},
+											"enabled": {
+												"type": "boolean"
+											}
+										},
+										"required": [
+											"id",
+											"name",
+											"enabled"
+										]
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/accounts/{id}/models": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Read a translation account's cached model catalog",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string"
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/AiModelCatalog"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The AI account is unavailable (I18N_ACCOUNT_UNAVAILABLE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/translation": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Get the automatic translation settings",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TranslationSettings"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Update the automatic translation settings; turning it on needs an enabled AI account and a model from its catalog",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/TranslationSettings"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TranslationSettings"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Translation settings are incomplete or refer to an unavailable account or model (I18N_TRANSLATION_NOT_CONFIGURED, I18N_ACCOUNT_UNAVAILABLE, I18N_MODEL_UNAVAILABLE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Settings changed meanwhile (SETTINGS_CHANGED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/trial": {
+			"post": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Translate a text with the requested model, prompts and checks; nothing is saved",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"accountId": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
+									},
+									"model": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 256
+									},
+									"text": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 2000
+									},
+									"target": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
+									},
+									"category": {
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
+									},
+									"source": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
+									}
+								},
+								"required": [
+									"accountId",
+									"model",
+									"text",
+									"target",
+									"category"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/TranslationTrial"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The translation model is unavailable or the translation failed (I18N_MODEL_UNAVAILABLE, I18N_ACCOUNT_UNAVAILABLE, I18N_TRANSLATION_FAILED, AI_AUTH, AI_RATE_LIMITED, AI_QUOTA, AI_BAD_REQUEST, AI_OUTPUT_LIMIT, AI_UNAVAILABLE)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/status": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Get translation progress and the latest activity",
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"models": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"accountId": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 64
+													},
+													"model": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 256
+													},
+													"state": {
+														"type": "string",
+														"enum": [
+															"active",
+															"standby",
+															"paused",
+															"disabled",
+															"deleted"
+														]
+													},
+													"until": {
+														"type": "integer"
+													},
+													"code": {
+														"type": "string"
+													},
+													"providerStatus": {
+														"type": "integer"
+													},
+													"reason": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"accountId",
+													"model",
+													"state"
+												]
+											}
+										},
+										"languages": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"locale": {
+														"type": "string",
+														"enum": [
+															"de-DE",
+															"en-US",
+															"es-ES",
+															"fr-FR",
+															"it-IT",
+															"pt-BR",
+															"ko-KR",
+															"ja-JP",
+															"zh-CN",
+															"zh-TW"
+														]
+													},
+													"total": {
+														"type": "integer"
+													},
+													"translated": {
+														"type": "integer"
+													},
+													"failed": {
+														"type": "integer"
+													},
+													"queued": {
+														"type": "integer"
+													},
+													"translating": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"locale",
+													"total",
+													"translated",
+													"failed",
+													"queued",
+													"translating"
+												]
+											}
+										},
+										"failed": {
+											"type": "integer"
+										},
+										"lastRun": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"at": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"count": {
+													"type": "integer"
+												},
+												"ms": {
+													"type": "integer"
+												}
+											},
+											"required": [
+												"at",
+												"count",
+												"ms"
+											]
+										},
+										"lastError": {
+											"type": [
+												"object",
+												"null"
+											],
+											"properties": {
+												"at": {
+													"type": "string",
+													"format": "date-time"
+												},
+												"accountId": {
+													"type": "string"
+												},
+												"model": {
+													"type": "string"
+												},
+												"next": {
+													"type": [
+														"object",
+														"null"
+													],
+													"properties": {
+														"accountId": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 64
+														},
+														"model": {
+															"type": "string",
+															"minLength": 1,
+															"maxLength": 256
+														}
+													},
+													"required": [
+														"accountId",
+														"model"
+													]
+												},
+												"code": {
+													"type": "string"
+												},
+												"providerStatus": {
+													"type": "integer"
+												},
+												"reason": {
+													"type": "string"
+												},
+												"resolved": {
+													"type": "boolean"
+												},
+												"until": {
+													"type": "integer"
+												}
+											},
+											"required": [
+												"at",
+												"accountId",
+												"model",
+												"next",
+												"code",
+												"reason",
+												"resolved",
+												"until"
+											]
+										}
+									},
+									"required": [
+										"models",
+										"languages",
+										"failed",
+										"lastRun",
+										"lastError"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/i18n/translations": {
+			"get": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "List business translations and their source segments",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"default": 1
+						},
+						"required": false,
+						"name": "page",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 100,
+							"default": 20
+						},
+						"required": false,
+						"name": "pageSize",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"de-DE",
+								"en-US",
+								"es-ES",
+								"fr-FR",
+								"it-IT",
+								"pt-BR",
+								"ko-KR",
+								"ja-JP",
+								"zh-CN",
+								"zh-TW"
+							]
+						},
+						"required": true,
+						"name": "locale",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"maxLength": 200
+						},
+						"required": false,
+						"name": "q",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"ai",
+								"manual"
+							]
+						},
+						"required": false,
+						"name": "source",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"pending",
+								"ai",
+								"manual",
+								"failed"
+							]
+						},
+						"required": false,
+						"name": "status",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"key": {
+														"type": "string"
+													},
+													"locale": {
+														"type": "string",
+														"enum": [
+															"de-DE",
+															"en-US",
+															"es-ES",
+															"fr-FR",
+															"it-IT",
+															"pt-BR",
+															"ko-KR",
+															"ja-JP",
+															"zh-CN",
+															"zh-TW"
+														]
+													},
+													"sourceLocale": {
+														"type": "string",
+														"enum": [
+															"de-DE",
+															"en-US",
+															"es-ES",
+															"fr-FR",
+															"it-IT",
+															"pt-BR",
+															"ko-KR",
+															"ja-JP",
+															"zh-CN",
+															"zh-TW"
+														]
+													},
+													"text": {
+														"type": "string"
+													},
+													"category": {
+														"type": "string"
+													},
+													"paragraph": {
+														"type": [
+															"integer",
+															"null"
+														]
+													},
+													"location": {
+														"type": "object",
+														"properties": {
+															"path": {
+																"type": "string"
+															},
+															"name": {
+																"type": "string"
+															}
+														},
+														"required": [
+															"path"
+														]
+													},
+													"maxLength": {
+														"type": "integer"
+													},
+													"translation": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"reason": {
+														"type": [
+															"string",
+															"null"
+														]
+													},
+													"updatedAt": {
+														"type": [
+															"string",
+															"null"
+														],
+														"format": "date-time"
+													},
+													"status": {
+														"type": "string",
+														"enum": [
+															"pending",
+															"ai",
+															"manual",
+															"failed"
+														]
+													},
+													"source": {
+														"type": [
+															"string",
+															"null"
+														],
+														"enum": [
+															"ai",
+															"manual",
+															null
+														]
+													},
+													"queued": {
+														"type": "boolean"
+													}
+												},
+												"required": [
+													"key",
+													"locale",
+													"sourceLocale",
+													"text",
+													"category",
+													"paragraph",
+													"maxLength",
+													"translation",
+													"reason",
+													"updatedAt",
+													"status",
+													"source",
+													"queued"
+												]
+											}
+										},
+										"total": {
+											"type": "integer"
+										},
+										"counts": {
+											"type": "object",
+											"properties": {
+												"all": {
+													"type": "integer"
+												},
+												"pending": {
+													"type": "integer"
+												},
+												"ai": {
+													"type": "integer"
+												},
+												"manual": {
+													"type": "integer"
+												},
+												"failed": {
+													"type": "integer"
+												}
+											},
+											"required": [
+												"all",
+												"pending",
+												"ai",
+												"manual",
+												"failed"
+											]
+										}
+									},
+									"required": [
+										"items",
+										"total",
+										"counts"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"post": {
+				"tags": [
+					"i18n"
+				],
+				"summary": "Edit a translation, restore its AI version or request another attempt",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"allOf": [
+									{
+										"type": "object",
+										"properties": {
+											"locale": {
+												"type": "string",
+												"enum": [
+													"de-DE",
+													"en-US",
+													"es-ES",
+													"fr-FR",
+													"it-IT",
+													"pt-BR",
+													"ko-KR",
+													"ja-JP",
+													"zh-CN",
+													"zh-TW"
+												]
+											}
+										},
+										"required": [
+											"locale"
+										]
+									},
+									{
+										"oneOf": [
+											{
+												"type": "object",
+												"properties": {
+													"action": {
+														"type": "string",
+														"enum": [
+															"manual"
+														]
+													},
+													"key": {
+														"type": "string"
+													},
+													"text": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 60000
+													}
+												},
+												"required": [
+													"action",
+													"key",
+													"text"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"action": {
+														"type": "string",
+														"enum": [
+															"restore",
+															"retry"
+														]
+													},
+													"key": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"action",
+													"key"
+												]
+											},
+											{
+												"type": "object",
+												"properties": {
+													"action": {
+														"type": "string",
+														"enum": [
+															"retry_failed"
+														]
+													}
+												},
+												"required": [
+													"action"
+												]
+											}
+										]
+									}
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"accepted": {
+											"type": "integer"
+										}
+									},
+									"required": [
+										"accepted"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "The translation did not pass validation (I18N_TRANSLATION_FAILED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -25110,7 +27986,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INCOMPLETE_AUDIT_TARGET, INVALID_AUDIT_TARGET)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -25323,7 +28199,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (EMPTY_FILE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -25827,7 +28703,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, DNS_PROVIDER_MISSING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -25867,10 +28743,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -25918,7 +28796,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER, DNS_PROVIDER_MISSING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -26086,7 +28964,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR, DNS_PROVIDER_MISSING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -26165,7 +29043,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER, DNS_PROVIDER_MISSING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -27064,7 +29942,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (DNS_ALLOCATION_NOT_PUBLISHED, DNS_ALLOCATION_NO_CONFLICT, DNS_RECORD_NOT_ADOPTABLE, DNS_REMOTE_ADDRESS_MISSING)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -27154,7 +30032,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (DNS_ALLOCATION_NOT_RETRYABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -27235,7 +30113,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (DNS_ALLOCATION_NOT_RETRYABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -27531,7 +30409,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28018,7 +30896,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ENABLED_DNS_PROVIDER_REQUIRED, INVALID_DNS_LABEL_TEMPLATE, INVALID_DNS_PREFIX, INVALID_DNS_ZONE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28101,7 +30979,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28291,7 +31169,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ENABLED_DNS_PROVIDER_REQUIRED, INVALID_DNS_LABEL_TEMPLATE, INVALID_DNS_PREFIX, INVALID_DNS_ZONE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28871,7 +31749,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROTOCOL_SETTINGS, PROTOCOL_LISTENER_CONFLICT, UNKNOWN_PROTOCOL_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -28974,7 +31852,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROTOCOL_SETTINGS, PROTOCOL_LISTENER_CONFLICT, UNKNOWN_PROTOCOL_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29165,7 +32043,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROTOCOL_SETTINGS, PROTOCOL_LISTENER_CONFLICT, UNKNOWN_PROTOCOL_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29320,7 +32198,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (RULE_SOURCE_STORAGE_LIMIT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29414,7 +32292,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CATCH_ALL_MUST_BE_LAST, DUPLICATE_ROUTING_ID, DUPLICATE_STRATEGY_GROUP_NAME, IMPORT_INVALID, INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_PROTOCOL_SETTINGS, INVALID_PROXY_SETTINGS, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, INVALID_TEMPLATE, INVALID_UPSTREAM_RULE_URL, MANAGED_DNS_IP_REQUIRED, RESERVED_STRATEGY_GROUP_NAME, ROUTING_RULE_SOURCE_REQUIRED, RULESET_COMMENT_TOO_LONG, RULESET_POLICY_UNSUPPORTED, RULE_SOURCE_STORAGE_LIMIT, STRATEGY_GROUP_CYCLE, UNKNOWN_CANDIDATE_GROUP, UNKNOWN_PROTOCOL_TYPE, UNKNOWN_ROUTING_ITEM, UNKNOWN_RULE_SOURCE, UNKNOWN_TARGET_STRATEGY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29605,7 +32483,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LATEST_VERSION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -30429,7 +33307,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, INVALID_SERVER_ENDPOINTS, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -30517,7 +33395,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS, LATEST_VERSION_REQUIRED, PROTOCOL_NOT_FOUND)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -30621,7 +33499,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, INVALID_SERVER_ENDPOINTS, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -30921,7 +33799,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, MANAGED_DNS_IP_REQUIRED, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -31085,7 +33963,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_SERVER_ENDPOINTS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -31412,7 +34290,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LATEST_VERSION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -31715,7 +34593,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -31906,7 +34784,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LATEST_VERSION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32389,7 +35267,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32477,7 +35355,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS, LATEST_VERSION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32581,7 +35459,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, PUBLISHED_ADDRESS_GROUP_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -32909,7 +35787,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (ADDRESS_GROUP_IP_REQUIRED, DNS_REPLACEMENT_CONFIRMATION_REQUIRED, INVALID_GENERATED_DNS_NAME, INVALID_PROXY_SETTINGS, INVALID_RELAY_TARGETS, MANAGED_DNS_IP_REQUIRED, PUBLISHED_ADDRESS_GROUP_REQUIRED, RELAY_EXIT_IN_USE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -33073,7 +35951,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS, INVALID_RELAY_TARGETS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -33479,7 +36357,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (LATEST_VERSION_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -33912,7 +36790,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34031,7 +36909,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROXY_SETTINGS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34158,7 +37036,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CATCH_ALL_MUST_BE_LAST, DUPLICATE_ROUTING_ID, DUPLICATE_STRATEGY_GROUP_NAME, INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_OFFICIAL_RULE_GROUP, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, INVALID_UPSTREAM_RULE_URL, RESERVED_STRATEGY_GROUP_NAME, ROUTING_RULE_SOURCE_REQUIRED, RULESET_COMMENT_TOO_LONG, RULESET_POLICY_UNSUPPORTED, RULE_GROUP_SOURCE_IMMUTABLE, RULE_SOURCE_STORAGE_LIMIT, STRATEGY_GROUP_CYCLE, UNKNOWN_CANDIDATE_GROUP, UNKNOWN_ROUTING_ITEM, UNKNOWN_RULE_SOURCE, UNKNOWN_TARGET_STRATEGY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34338,7 +37216,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CATCH_ALL_MUST_BE_LAST, COMPOUND_RULE_UNSUPPORTED, DUPLICATE_ROUTING_ID, DUPLICATE_STRATEGY_GROUP_NAME, INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_JSON_RULE, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULESET_JSON, INVALID_RULESET_YAML, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, RESERVED_STRATEGY_GROUP_NAME, ROUTING_RULE_SOURCE_REQUIRED, RULESET_ARRAY_REQUIRED, RULESET_COMMENT_TOO_LONG, RULESET_ENTRY_LIMIT, RULESET_POLICY_UNSUPPORTED, RULESET_TOO_LARGE, RULE_SOURCE_STORAGE_LIMIT, STRATEGY_GROUP_CYCLE, UNKNOWN_CANDIDATE_GROUP, UNKNOWN_ROUTING_ITEM, UNKNOWN_RULE_SOURCE, UNKNOWN_TARGET_STRATEGY, UNSUPPORTED_JSON_RULE, UPSTREAM_RULE_GROUP_READ_ONLY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34433,7 +37311,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (CATCH_ALL_MUST_BE_LAST, DUPLICATE_ROUTING_ID, DUPLICATE_STRATEGY_GROUP_NAME, INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, RESERVED_STRATEGY_GROUP_NAME, ROUTING_RULE_SOURCE_REQUIRED, RULESET_COMMENT_TOO_LONG, RULESET_POLICY_UNSUPPORTED, RULE_SOURCE_STORAGE_LIMIT, STRATEGY_GROUP_CYCLE, UNKNOWN_CANDIDATE_GROUP, UNKNOWN_ROUTING_ITEM, UNKNOWN_RULE_SOURCE, UNKNOWN_TARGET_STRATEGY)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34614,7 +37492,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_TEMPLATE, TEMPLATE_PRIORITY_LIMIT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -34740,7 +37618,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_TEMPLATE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -35248,13 +38126,13 @@
 						}
 					},
 					"400": {
-						"description": "Invalid rules (BAD_REQUEST)",
+						"description": "Invalid rules (INVALID_NODE_RULES)",
 						"content": {
 							"application/json": {
 								"examples": {
 									"duplicate": {
 										"value": {
-											"code": "BAD_REQUEST",
+											"code": "INVALID_NODE_RULES",
 											"message": "Invalid node rules",
 											"details": {
 												"issues": [
@@ -35482,7 +38360,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_GEOGRAPHICAL_RULE, INVALID_IPV4_RANGE, INVALID_IPV6_RANGE, INVALID_RULESET_COMMENT, INVALID_RULESET_ENTRY, INVALID_RULE_DOMAIN, INVALID_RULE_PORT, INVALID_SUBSCRIPTION_TEMPLATE, RULESET_COMMENT_TOO_LONG, RULESET_POLICY_UNSUPPORTED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -35739,35 +38617,28 @@
 							"schema": {
 								"type": "object",
 								"properties": {
-									"names": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 64
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 64
-											}
-										}
+									"name": {
+										"type": "string",
+										"description": "Single line, up to 64 Unicode code points after trimming"
 									},
-									"descriptions": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"description": "Single line, up to 120 Unicode code points after trimming"
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"description": "Single line, up to 120 Unicode code points after trimming"
-											}
-										}
+									"description": {
+										"type": "string",
+										"description": "Single line, up to 120 Unicode code points after trimming"
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									},
 									"details": {
 										"type": "array",
@@ -35776,21 +38647,10 @@
 											"properties": {
 												"title": {
 													"type": [
-														"object",
+														"string",
 														"null"
 													],
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"minLength": 1,
-															"description": "Single line, up to 40 Unicode code points after trimming"
-														},
-														"zh-CN": {
-															"type": "string",
-															"minLength": 1,
-															"description": "Single line, up to 40 Unicode code points after trimming"
-														}
-													}
+													"description": "Single line, up to 40 Unicode code points after trimming"
 												},
 												"items": {
 													"type": "array",
@@ -35798,19 +38658,8 @@
 														"type": "object",
 														"properties": {
 															"label": {
-																"type": "object",
-																"properties": {
-																	"en-US": {
-																		"type": "string",
-																		"minLength": 1,
-																		"description": "Single line, up to 60 Unicode code points after trimming"
-																	},
-																	"zh-CN": {
-																		"type": "string",
-																		"minLength": 1,
-																		"description": "Single line, up to 60 Unicode code points after trimming"
-																	}
-																}
+																"type": "string",
+																"description": "Single line, up to 60 Unicode code points after trimming"
 															},
 															"included": {
 																"type": "boolean"
@@ -35918,7 +38767,7 @@
 									}
 								},
 								"required": [
-									"names",
+									"name",
 									"prices",
 									"kind"
 								]
@@ -35938,7 +38787,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PLAN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -36017,31 +38866,29 @@
 									"items": {
 										"type": "object",
 										"properties": {
-											"names": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 64
-													},
-													"zh-CN": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 64
-													}
-												}
+											"name": {
+												"type": "string"
 											},
-											"descriptions": {
-												"type": "object",
-												"properties": {
-													"en-US": {
-														"type": "string"
-													},
-													"zh-CN": {
-														"type": "string"
-													}
-												}
+											"description": {
+												"type": [
+													"string",
+													"null"
+												]
+											},
+											"sourceLocale": {
+												"type": "string",
+												"enum": [
+													"de-DE",
+													"en-US",
+													"es-ES",
+													"fr-FR",
+													"it-IT",
+													"pt-BR",
+													"ko-KR",
+													"ja-JP",
+													"zh-CN",
+													"zh-TW"
+												]
 											},
 											"prices": {
 												"type": "array",
@@ -36125,15 +38972,6 @@
 													"traffic_pack"
 												]
 											},
-											"name": {
-												"type": "string"
-											},
-											"description": {
-												"type": [
-													"string",
-													"null"
-												]
-											},
 											"sort": {
 												"type": "integer"
 											},
@@ -36147,8 +38985,9 @@
 											}
 										},
 										"required": [
-											"names",
-											"descriptions",
+											"name",
+											"description",
+											"sourceLocale",
 											"prices",
 											"trafficBytes",
 											"speedLimit",
@@ -36162,8 +39001,6 @@
 											"featured",
 											"id",
 											"kind",
-											"name",
-											"description",
 											"sort",
 											"createdAt",
 											"updatedAt"
@@ -36306,35 +39143,28 @@
 							"schema": {
 								"type": "object",
 								"properties": {
-									"names": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 64
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"maxLength": 64
-											}
-										}
+									"name": {
+										"type": "string",
+										"description": "Single line, up to 64 Unicode code points after trimming"
 									},
-									"descriptions": {
-										"type": "object",
-										"properties": {
-											"en-US": {
-												"type": "string",
-												"minLength": 1,
-												"description": "Single line, up to 120 Unicode code points after trimming"
-											},
-											"zh-CN": {
-												"type": "string",
-												"minLength": 1,
-												"description": "Single line, up to 120 Unicode code points after trimming"
-											}
-										}
+									"description": {
+										"type": "string",
+										"description": "Single line, up to 120 Unicode code points after trimming"
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									},
 									"details": {
 										"type": "array",
@@ -36343,21 +39173,10 @@
 											"properties": {
 												"title": {
 													"type": [
-														"object",
+														"string",
 														"null"
 													],
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"minLength": 1,
-															"description": "Single line, up to 40 Unicode code points after trimming"
-														},
-														"zh-CN": {
-															"type": "string",
-															"minLength": 1,
-															"description": "Single line, up to 40 Unicode code points after trimming"
-														}
-													}
+													"description": "Single line, up to 40 Unicode code points after trimming"
 												},
 												"items": {
 													"type": "array",
@@ -36365,19 +39184,8 @@
 														"type": "object",
 														"properties": {
 															"label": {
-																"type": "object",
-																"properties": {
-																	"en-US": {
-																		"type": "string",
-																		"minLength": 1,
-																		"description": "Single line, up to 60 Unicode code points after trimming"
-																	},
-																	"zh-CN": {
-																		"type": "string",
-																		"minLength": 1,
-																		"description": "Single line, up to 60 Unicode code points after trimming"
-																	}
-																}
+																"type": "string",
+																"description": "Single line, up to 60 Unicode code points after trimming"
 															},
 															"included": {
 																"type": "boolean"
@@ -36489,7 +39297,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PLAN)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -36820,7 +39628,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_SUBSCRIPTION_PLAN, USER_NOT_FOUND)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -37506,7 +40314,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (SUBSCRIPTION_OWNER_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -38215,7 +41023,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_LEVEL)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -38609,7 +41417,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, NOT_AN_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -38694,7 +41502,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, NOT_AN_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -38787,7 +41595,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS, NOT_AN_ORDER, NOT_REFUNDABLE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -39469,7 +42277,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (EXPIRY_NOT_IN_FUTURE, SUBSCRIPTION_PLAN_REQUIRED)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -40060,10 +42868,13 @@
 										"type": "string"
 									},
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean",
@@ -40080,6 +42891,21 @@
 											"type": "string"
 										},
 										"default": {}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								},
 								"required": [
@@ -40101,7 +42927,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, PROVIDER_NAME_REQUIRED, PROVIDER_LIMIT, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -40141,10 +42967,12 @@
 						}
 					},
 					"409": {
-						"description": "Conflict",
+						"description": "Provider already exists (PROVIDER_EXISTS)",
 						"content": {
 							"application/json": {
-								"schema": {}
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
 							}
 						}
 					}
@@ -40192,7 +43020,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PROVIDER_ORDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -40325,10 +43153,13 @@
 								"type": "object",
 								"properties": {
 									"name": {
-										"$ref": "#/components/schemas/LocalizedName"
+										"type": "string",
+										"minLength": 1,
+										"maxLength": 64
 									},
 									"description": {
-										"$ref": "#/components/schemas/ProviderDescription"
+										"type": "string",
+										"maxLength": 120
 									},
 									"enabled": {
 										"type": "boolean"
@@ -40342,6 +43173,21 @@
 										"additionalProperties": {
 											"type": "string"
 										}
+									},
+									"sourceLocale": {
+										"type": "string",
+										"enum": [
+											"de-DE",
+											"en-US",
+											"es-ES",
+											"fr-FR",
+											"it-IT",
+											"pt-BR",
+											"ko-KR",
+											"ja-JP",
+											"zh-CN",
+											"zh-TW"
+										]
 									}
 								}
 							}
@@ -40360,7 +43206,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (PROVIDER_DESCRIPTION_UNSUPPORTED, UNKNOWN_PROVIDER_TYPE, VALIDATION_ERROR)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -40439,7 +43285,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BUILTIN_PROVIDER)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -40830,7 +43676,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_LOGO_SIZE, INVALID_LOGO_SVG, INVALID_LOGO_TYPE)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -41108,7 +43954,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (BILLING_CURRENCY_RATE_UNNEEDED, CONFLICTING_RATE_CHANGES)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -41402,7 +44248,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -41497,7 +44343,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INSUFFICIENT_BALANCE, INSUFFICIENT_COMMISSION, INSUFFICIENT_POINTS)",
 						"content": {
 							"application/json": {
 								"schema": {
