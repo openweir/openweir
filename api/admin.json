@@ -2835,6 +2835,47 @@
 						"maxLength": 100,
 						"default": null
 					},
+					"onPricing": {
+						"type": "boolean",
+						"default": false,
+						"description": "Questions only: also list it in the questions on the pricing and plan pages"
+					},
+					"summaries": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"en-US": {
+								"type": "string"
+							},
+							"zh-CN": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"en-US",
+							"zh-CN"
+						]
+					},
+					"coverFileId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"minLength": 1,
+						"maxLength": 100,
+						"default": null,
+						"description": "Documents and blog posts only: a PNG, JPEG, GIF, WebP or AVIF from the files, shared by both languages"
+					},
+					"publishAt": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When it last turned visible (blog posts: as set); null while hidden"
+					},
 					"id": {
 						"type": "string"
 					},
@@ -2856,11 +2897,28 @@
 						"type": "string",
 						"enum": [
 							"announcement",
-							"doc"
+							"doc",
+							"faq",
+							"blog"
 						]
 					},
 					"position": {
 						"type": "integer"
+					},
+					"notifiedVia": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"enum": [
+								"email",
+								"telegram"
+							]
+						},
+						"description": "Announcements: the channels chosen when it was last published; empty when none was"
+					},
+					"updatedAt": {
+						"type": "string",
+						"format": "date-time"
 					},
 					"revision": {
 						"type": "string",
@@ -2872,12 +2930,44 @@
 					"audienceDays",
 					"titles",
 					"bodies",
+					"summaries",
+					"publishAt",
 					"id",
 					"policyType",
 					"kind",
 					"position",
+					"notifiedVia",
+					"updatedAt",
 					"revision"
 				]
+			},
+			"ContentSectionTotals": {
+				"type": "object",
+				"properties": {
+					"doc": {
+						"type": "integer"
+					},
+					"faq": {
+						"type": "integer"
+					},
+					"blog": {
+						"type": "integer"
+					},
+					"announcement": {
+						"type": "integer"
+					},
+					"policy": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"doc",
+					"faq",
+					"blog",
+					"announcement",
+					"policy"
+				],
+				"description": "How many of each the content center holds in every visibility, regardless of filters; doc leaves out the built-in policies, which policy counts"
 			},
 			"AdminUserListItem": {
 				"allOf": [
@@ -16662,18 +16752,6 @@
 						"schema": {
 							"type": "string",
 							"enum": [
-								"announcement",
-								"doc"
-							]
-						},
-						"required": true,
-						"name": "kind",
-						"in": "query"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
 								"terms",
 								"acceptableUse",
 								"serviceAgreement",
@@ -16713,11 +16791,25 @@
 								"only"
 							],
 							"default": "include",
-							"description": "Docs only: include the four built-in policy documents, leave them out, or list only them"
+							"description": "Docs only: include the five built-in policy documents, leave them out, or list only them"
 						},
 						"required": false,
-						"description": "Docs only: include the four built-in policy documents, leave them out, or list only them",
+						"description": "Docs only: include the five built-in policy documents, leave them out, or list only them",
 						"name": "policies",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"announcement",
+								"doc",
+								"faq",
+								"blog"
+							]
+						},
+						"required": true,
+						"name": "kind",
 						"in": "query"
 					},
 					{
@@ -16750,11 +16842,15 @@
 										},
 										"total": {
 											"type": "integer"
+										},
+										"sectionTotals": {
+											"$ref": "#/components/schemas/ContentSectionTotals"
 										}
 									},
 									"required": [
 										"items",
-										"total"
+										"total",
+										"sectionTotals"
 									]
 								}
 							}
@@ -16806,7 +16902,7 @@
 				"tags": [
 					"content"
 				],
-				"summary": "Create a help document or announcement",
+				"summary": "Create a document, question, blog post or announcement",
 				"requestBody": {
 					"description": "OK",
 					"required": true,
@@ -16895,11 +16991,55 @@
 										"maxLength": 100,
 										"default": null
 									},
+									"onPricing": {
+										"type": "boolean",
+										"default": false,
+										"description": "Questions only: also list it in the questions on the pricing and plan pages"
+									},
+									"summaries": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"en-US": {
+												"type": "string",
+												"maxLength": 120
+											},
+											"zh-CN": {
+												"type": "string",
+												"maxLength": 120
+											}
+										},
+										"default": null,
+										"required": [
+											"en-US",
+											"zh-CN"
+										],
+										"description": "Blog posts only: the summary on cards and in search results, at most 120 characters per language; an empty one shows the body's first words instead"
+									},
+									"coverFileId": {
+										"type": [
+											"string",
+											"null"
+										],
+										"minLength": 1,
+										"maxLength": 100,
+										"default": null,
+										"description": "Documents and blog posts only: a PNG, JPEG, GIF, WebP or AVIF from the files, shared by both languages"
+									},
+									"publishAt": {
+										"type": "string",
+										"format": "date-time",
+										"description": "Blog posts only, while visible: when it was published, which orders the blog; set automatically when it's first published, and can't be in the future"
+									},
 									"kind": {
 										"type": "string",
 										"enum": [
 											"announcement",
-											"doc"
+											"doc",
+											"faq",
+											"blog"
 										]
 									}
 								},
@@ -16972,7 +17112,22 @@
 				"tags": [
 					"content"
 				],
-				"summary": "List document categories",
+				"summary": "List the categories of documents or questions",
+				"parameters": [
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"doc",
+								"faq"
+							],
+							"default": "doc"
+						},
+						"required": false,
+						"name": "kind",
+						"in": "query"
+					}
+				],
 				"responses": {
 					"200": {
 						"description": "OK",
@@ -17057,7 +17212,7 @@
 				"tags": [
 					"content"
 				],
-				"summary": "Reorder documents in the same category",
+				"summary": "Reorder documents or questions in the same category",
 				"requestBody": {
 					"description": "OK",
 					"required": true,
@@ -17472,6 +17627,42 @@
 										],
 										"minLength": 1,
 										"maxLength": 100
+									},
+									"onPricing": {
+										"type": "boolean"
+									},
+									"summaries": {
+										"type": [
+											"object",
+											"null"
+										],
+										"properties": {
+											"en-US": {
+												"type": "string",
+												"maxLength": 120
+											},
+											"zh-CN": {
+												"type": "string",
+												"maxLength": 120
+											}
+										},
+										"required": [
+											"en-US",
+											"zh-CN"
+										]
+									},
+									"coverFileId": {
+										"type": [
+											"string",
+											"null"
+										],
+										"minLength": 1,
+										"maxLength": 100
+									},
+									"publishAt": {
+										"type": "string",
+										"format": "date-time",
+										"description": "Blog posts only, while visible: when it was published, which orders the blog; set automatically when it's first published, and can't be in the future"
 									},
 									"expectedRevision": {
 										"type": "string",

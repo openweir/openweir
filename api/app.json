@@ -1357,7 +1357,9 @@
 						"type": "string",
 						"enum": [
 							"announcement",
-							"doc"
+							"doc",
+							"faq",
+							"blog"
 						]
 					},
 					"title": {
@@ -1396,7 +1398,28 @@
 					"pinned": {
 						"type": "boolean"
 					},
+					"onPricing": {
+						"type": "boolean"
+					},
+					"summary": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Blog posts: the summary in this language, or null to show the excerpt"
+					},
+					"coverFileId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Documents and blog posts: the cover image, read from /api/v1/app/files/{id}; null when there's none or it was deleted"
+					},
 					"publishAt": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"updatedAt": {
 						"type": "string",
 						"format": "date-time"
 					}
@@ -1411,8 +1434,36 @@
 					"category",
 					"position",
 					"pinned",
-					"publishAt"
+					"onPricing",
+					"summary",
+					"coverFileId",
+					"publishAt",
+					"updatedAt"
 				]
+			},
+			"ContentKindTotals": {
+				"type": "object",
+				"properties": {
+					"announcement": {
+						"type": "integer"
+					},
+					"doc": {
+						"type": "integer"
+					},
+					"faq": {
+						"type": "integer"
+					},
+					"blog": {
+						"type": "integer"
+					}
+				},
+				"required": [
+					"announcement",
+					"doc",
+					"faq",
+					"blog"
+				],
+				"description": "Without kind: how many of each kind match"
 			},
 			"TicketSource": {
 				"type": "string",
@@ -4345,18 +4396,6 @@
 						"schema": {
 							"type": "string",
 							"enum": [
-								"announcement",
-								"doc"
-							]
-						},
-						"required": true,
-						"name": "kind",
-						"in": "query"
-					},
-					{
-						"schema": {
-							"type": "string",
-							"enum": [
 								"terms",
 								"acceptableUse",
 								"serviceAgreement",
@@ -4396,11 +4435,40 @@
 								"only"
 							],
 							"default": "include",
-							"description": "Docs only: include the four built-in policy documents, leave them out, or list only them"
+							"description": "Docs only: include the five built-in policy documents, leave them out, or list only them"
 						},
 						"required": false,
-						"description": "Docs only: include the four built-in policy documents, leave them out, or list only them",
+						"description": "Docs only: include the five built-in policy documents, leave them out, or list only them",
 						"name": "policies",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"announcement",
+								"doc",
+								"faq",
+								"blog"
+							],
+							"description": "Leave out to list every kind together, newest first (with q, title matches first), with each kind's count in kindTotals"
+						},
+						"required": false,
+						"description": "Leave out to list every kind together, newest first (with q, title matches first), with each kind's count in kindTotals",
+						"name": "kind",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "string",
+							"enum": [
+								"true"
+							],
+							"description": "Only the questions shown on the pricing page"
+						},
+						"required": false,
+						"description": "Only the questions shown on the pricing page",
+						"name": "onPricing",
 						"in": "query"
 					},
 					{
@@ -4435,6 +4503,9 @@
 										},
 										"total": {
 											"type": "integer"
+										},
+										"kindTotals": {
+											"$ref": "#/components/schemas/ContentKindTotals"
 										}
 									},
 									"required": [
