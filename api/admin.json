@@ -805,53 +805,6 @@
 			"SettingsPatch": {
 				"type": "object",
 				"properties": {
-					"footer": {
-						"type": "object",
-						"properties": {
-							"enabled": {
-								"type": "boolean"
-							},
-							"text": {
-								"type": "object",
-								"properties": {
-									"en-US": {
-										"type": "string",
-										"maxLength": 300
-									},
-									"zh-CN": {
-										"type": "string",
-										"maxLength": 300
-									}
-								}
-							},
-							"socialLinks": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"label": {
-											"type": "string",
-											"minLength": 1,
-											"maxLength": 80
-										},
-										"url": {
-											"type": "string",
-											"maxLength": 2048
-										},
-										"logoFileId": {
-											"type": "string",
-											"format": "uuid"
-										}
-									},
-									"required": [
-										"label",
-										"url"
-									]
-								},
-								"maxItems": 32
-							}
-						}
-					},
 					"site": {
 						"type": "object",
 						"properties": {
@@ -1324,6 +1277,1233 @@
 					"unreachable",
 					"redirected",
 					"not_connected"
+				]
+			},
+			"SiteSection": {
+				"oneOf": [
+					{
+						"$ref": "#/components/schemas/SiteSectionCompare"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionFeatures"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionSteps"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionStats"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionTestimonials"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionMedia"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionCta"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionSocial"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionContact"
+					},
+					{
+						"$ref": "#/components/schemas/SiteSectionCopyright"
+					}
+				],
+				"discriminator": {
+					"propertyName": "type",
+					"mapping": {
+						"compare": "#/components/schemas/SiteSectionCompare",
+						"features": "#/components/schemas/SiteSectionFeatures",
+						"steps": "#/components/schemas/SiteSectionSteps",
+						"stats": "#/components/schemas/SiteSectionStats",
+						"testimonials": "#/components/schemas/SiteSectionTestimonials",
+						"media": "#/components/schemas/SiteSectionMedia",
+						"cta": "#/components/schemas/SiteSectionCta",
+						"social": "#/components/schemas/SiteSectionSocial",
+						"contact": "#/components/schemas/SiteSectionContact",
+						"copyright": "#/components/schemas/SiteSectionCopyright"
+					}
+				}
+			},
+			"SiteSectionCompare": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"compare"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"columns": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"badge": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 20,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 20,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									},
+									"default": {}
+								},
+								"title": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									},
+									"default": {}
+								},
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"text": {
+												"type": "object",
+												"properties": {
+													"en-US": {
+														"type": "string",
+														"maxLength": 60,
+														"pattern": "^[^\\r\\n]*$"
+													},
+													"zh-CN": {
+														"type": "string",
+														"maxLength": 60,
+														"pattern": "^[^\\r\\n]*$"
+													}
+												}
+											},
+											"mark": {
+												"type": "string",
+												"enum": [
+													"yes",
+													"no"
+												]
+											}
+										},
+										"required": [
+											"text",
+											"mark"
+										]
+									},
+									"minItems": 1,
+									"maxItems": 8
+								}
+							},
+							"required": [
+								"items"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"columns"
+				]
+			},
+			"SiteSectionFeatures": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"features"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"icon": {
+									"type": "string",
+									"enum": [
+										"globe",
+										"users",
+										"chart-line",
+										"laptop",
+										"gauge",
+										"device-mobile",
+										"plug",
+										"path",
+										"wallet",
+										"question",
+										"shield-check",
+										"lightning",
+										"lock",
+										"clock",
+										"headset",
+										"house"
+									]
+								},
+								"title": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"text": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 80,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 80,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									},
+									"default": {}
+								}
+							},
+							"required": [
+								"icon",
+								"title"
+							]
+						},
+						"minItems": 3,
+						"maxItems": 9
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"items"
+				]
+			},
+			"SiteSectionSteps": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"steps"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"text": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 100,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 100,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								}
+							},
+							"required": [
+								"title",
+								"text"
+							]
+						},
+						"minItems": 2,
+						"maxItems": 6
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"items"
+				]
+			},
+			"SiteSectionStats": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"stats"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"value": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 12,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 12,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"label": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								}
+							},
+							"required": [
+								"value",
+								"label"
+							]
+						},
+						"minItems": 2,
+						"maxItems": 4
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"items"
+				]
+			},
+			"SiteSectionTestimonials": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"testimonials"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"quote": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 140,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 140,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"name": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 24,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"role": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									},
+									"default": {}
+								}
+							},
+							"required": [
+								"quote",
+								"name"
+							]
+						},
+						"minItems": 1,
+						"maxItems": 6
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"items"
+				]
+			},
+			"SiteSectionMedia": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"media"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"imageAlt": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 80,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 80,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"imageSide": {
+						"type": "string",
+						"enum": [
+							"left",
+							"right"
+						]
+					},
+					"body": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 600
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 600
+							}
+						},
+						"default": {}
+					},
+					"button": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "object",
+								"properties": {
+									"en-US": {
+										"type": "string",
+										"maxLength": 16,
+										"pattern": "^[^\\r\\n]*$"
+									},
+									"zh-CN": {
+										"type": "string",
+										"maxLength": 16,
+										"pattern": "^[^\\r\\n]*$"
+									}
+								},
+								"default": {}
+							},
+							"href": {
+								"anyOf": [
+									{
+										"type": "string",
+										"maxLength": 2048
+									},
+									{
+										"type": "string",
+										"enum": [
+											""
+										]
+									}
+								]
+							}
+						},
+						"required": [
+							"href"
+						]
+					},
+					"imageFileId": {
+						"type": "string",
+						"format": "uuid"
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"imageSide",
+					"button",
+					"imageFileId"
+				]
+			},
+			"SiteSectionCta": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"cta"
+						]
+					},
+					"eyebrow": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 32,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"title": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 60,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						}
+					},
+					"highlight": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 30,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"subtitle": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 160,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					},
+					"button": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "object",
+								"properties": {
+									"en-US": {
+										"type": "string",
+										"maxLength": 16,
+										"pattern": "^[^\\r\\n]*$"
+									},
+									"zh-CN": {
+										"type": "string",
+										"maxLength": 16,
+										"pattern": "^[^\\r\\n]*$"
+									}
+								}
+							},
+							"href": {
+								"type": "string",
+								"maxLength": 2048
+							}
+						},
+						"required": [
+							"label",
+							"href"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"title",
+					"button"
+				]
+			},
+			"SiteSectionSocial": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"social"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"platform": {
+									"type": "string",
+									"enum": [
+										"telegram",
+										"x",
+										"github",
+										"discord",
+										"youtube",
+										"facebook",
+										"instagram"
+									]
+								},
+								"url": {
+									"type": "string",
+									"maxLength": 2048
+								}
+							},
+							"required": [
+								"platform",
+								"url"
+							]
+						},
+						"minItems": 0,
+						"maxItems": 16
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"items"
+				]
+			},
+			"SiteSectionContact": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"contact"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"method": {
+									"type": "string",
+									"enum": [
+										"email",
+										"phone",
+										"telegram",
+										"whatsapp",
+										"web"
+									]
+								},
+								"label": {
+									"type": "object",
+									"properties": {
+										"en-US": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										},
+										"zh-CN": {
+											"type": "string",
+											"maxLength": 40,
+											"pattern": "^[^\\r\\n]*$"
+										}
+									}
+								},
+								"value": {
+									"type": "string",
+									"maxLength": 2048
+								}
+							},
+							"required": [
+								"method",
+								"label",
+								"value"
+							]
+						},
+						"maxItems": 16
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type",
+					"items"
+				]
+			},
+			"SiteSectionCopyright": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"pattern": "^[A-Za-z0-9_-]{1,32}$"
+					},
+					"enabled": {
+						"type": "boolean"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"copyright"
+						]
+					},
+					"text": {
+						"type": "object",
+						"properties": {
+							"en-US": {
+								"type": "string",
+								"maxLength": 300,
+								"pattern": "^[^\\r\\n]*$"
+							},
+							"zh-CN": {
+								"type": "string",
+								"maxLength": 300,
+								"pattern": "^[^\\r\\n]*$"
+							}
+						},
+						"default": {}
+					}
+				},
+				"required": [
+					"id",
+					"enabled",
+					"type"
 				]
 			},
 			"ProviderType": {
@@ -3279,7 +4459,6 @@
 							"POST /proxy/subscriptions/templates",
 							"POST /proxy/subscriptions/templates/{id}/default",
 							"POST /settings/addresses/check",
-							"POST /site/contact-logos",
 							"POST /telegram/check",
 							"POST /tickets/close",
 							"POST /tickets/{id}/assign",
@@ -3320,6 +4499,7 @@
 							"PUT /proxy/subscriptions/rules",
 							"PUT /settings",
 							"PUT /settings/addresses",
+							"PUT /site/sections",
 							"PUT /site/{image}",
 							"PUT /telegram",
 							"PUT /users/{id}/avatar",
@@ -9293,69 +10473,20 @@
 			"ProxyDeliveredNode": {
 				"allOf": [
 					{
-						"$ref": "#/components/schemas/ProxyMyNode"
+						"$ref": "#/components/schemas/ProxyNode"
 					},
 					{
 						"type": "object",
 						"properties": {
 							"globalName": {
-								"type": "string"
+								"type": "string",
+								"description": "The node's stored global name; name is the one this subscription gets"
 							}
 						},
 						"required": [
 							"globalName"
 						]
 					}
-				]
-			},
-			"ProxyMyNode": {
-				"type": "object",
-				"properties": {
-					"id": {
-						"type": "string"
-					},
-					"name": {
-						"type": "string"
-					},
-					"protocol": {
-						"type": "string"
-					},
-					"ratio": {
-						"type": "number"
-					},
-					"tags": {
-						"type": "array",
-						"items": {
-							"type": "string"
-						}
-					},
-					"source": {
-						"type": "string",
-						"enum": [
-							"direct",
-							"relay"
-						]
-					},
-					"status": {
-						"type": "string",
-						"enum": [
-							"online",
-							"offline",
-							"pending",
-							"active",
-							"maintenance",
-							"over_quota"
-						]
-					}
-				},
-				"required": [
-					"id",
-					"name",
-					"protocol",
-					"ratio",
-					"tags",
-					"source",
-					"status"
 				]
 			},
 			"BillingPlanListItem": {
@@ -12623,57 +13754,6 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"footer": {
-											"type": "object",
-											"properties": {
-												"enabled": {
-													"type": "boolean",
-													"default": true
-												},
-												"text": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 300
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 300
-														}
-													},
-													"default": {}
-												},
-												"socialLinks": {
-													"type": "array",
-													"items": {
-														"type": "object",
-														"properties": {
-															"label": {
-																"type": "string",
-																"minLength": 1,
-																"maxLength": 80
-															},
-															"url": {
-																"type": "string",
-																"maxLength": 2048
-															},
-															"logoFileId": {
-																"type": "string",
-																"format": "uuid"
-															}
-														},
-														"required": [
-															"label",
-															"url"
-														]
-													},
-													"maxItems": 32,
-													"default": []
-												}
-											},
-											"default": {}
-										},
 										"site": {
 											"type": "object",
 											"properties": {
@@ -13037,57 +14117,6 @@
 								"schema": {
 									"type": "object",
 									"properties": {
-										"footer": {
-											"type": "object",
-											"properties": {
-												"enabled": {
-													"type": "boolean",
-													"default": true
-												},
-												"text": {
-													"type": "object",
-													"properties": {
-														"en-US": {
-															"type": "string",
-															"maxLength": 300
-														},
-														"zh-CN": {
-															"type": "string",
-															"maxLength": 300
-														}
-													},
-													"default": {}
-												},
-												"socialLinks": {
-													"type": "array",
-													"items": {
-														"type": "object",
-														"properties": {
-															"label": {
-																"type": "string",
-																"minLength": 1,
-																"maxLength": 80
-															},
-															"url": {
-																"type": "string",
-																"maxLength": 2048
-															},
-															"logoFileId": {
-																"type": "string",
-																"format": "uuid"
-															}
-														},
-														"required": [
-															"label",
-															"url"
-														]
-													},
-													"maxItems": 32,
-													"default": []
-												}
-											},
-											"default": {}
-										},
 										"site": {
 											"type": "object",
 											"properties": {
@@ -13709,66 +14738,136 @@
 				}
 			}
 		},
-		"/api/v1/admin/site/contact-logos": {
-			"post": {
+		"/api/v1/admin/site/sections": {
+			"get": {
 				"tags": [
 					"site"
 				],
-				"summary": "Upload a contact logo (PNG, JPEG or WebP, up to 2 MB)",
-				"description": "Send the file as the raw request body with its Content-Type; the type is checked from the file's signature",
-				"parameters": [
-					{
-						"schema": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 255
-						},
-						"required": true,
-						"name": "name",
-						"in": "query"
-					}
-				],
-				"requestBody": {
-					"required": true,
-					"content": {
-						"image/png": {
-							"schema": {
-								"type": "string",
-								"maxLength": 2097152,
-								"format": "binary"
-							}
-						},
-						"image/jpeg": {
-							"schema": {
-								"type": "string",
-								"maxLength": 2097152,
-								"format": "binary"
-							}
-						},
-						"image/webp": {
-							"schema": {
-								"type": "string",
-								"maxLength": 2097152,
-								"format": "binary"
-							}
-						}
-					}
-				},
+				"summary": "Display sections of the public site, with text in both languages",
 				"responses": {
-					"201": {
+					"200": {
 						"description": "OK",
 						"content": {
 							"application/json": {
 								"schema": {
 									"type": "object",
 									"properties": {
-										"id": {
-											"type": "string",
-											"format": "uuid"
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/SiteSection"
+											},
+											"maxItems": 40
+										},
+										"revision": {
+											"type": "string"
 										}
 									},
 									"required": [
-										"id"
+										"items",
+										"revision"
+									]
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			},
+			"put": {
+				"tags": [
+					"site"
+				],
+				"summary": "Replace the display sections",
+				"description": "The whole list in display order (at most 40). Reordering, switching, copying and removing a section all save the list this way. A media section's image is a file of the files module the public site can show (PNG, JPEG, GIF, WebP or AVIF); another one returns 400. 409 SETTINGS_CHANGED when the list changed since expectedRevision (details.revision is the current one)",
+				"requestBody": {
+					"description": "OK",
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"items": {
+										"type": "array",
+										"items": {
+											"$ref": "#/components/schemas/SiteSection"
+										},
+										"maxItems": 40
+									},
+									"expectedRevision": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"items",
+									"expectedRevision"
+								]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"items": {
+											"type": "array",
+											"items": {
+												"$ref": "#/components/schemas/SiteSection"
+											},
+											"maxItems": 40
+										},
+										"revision": {
+											"type": "string"
+										}
+									},
+									"required": [
+										"items",
+										"revision"
 									]
 								}
 							}
@@ -13814,21 +14913,10 @@
 							}
 						}
 					},
-					"413": {
-						"description": "Over the upload limit: 2 MB (2,097,152 bytes) (FILE_TOO_LARGE)",
+					"409": {
+						"description": "Display sections changed (SETTINGS_CHANGED)",
 						"content": {
 							"application/json": {
-								"examples": {
-									"tooLarge": {
-										"value": {
-											"code": "FILE_TOO_LARGE",
-											"message": "The image is too large",
-											"details": {
-												"maxBytes": 2097152
-											}
-										}
-									}
-								},
 								"schema": {
 									"$ref": "#/components/schemas/Error"
 								}
@@ -34222,7 +35310,7 @@
 					"proxy-subscriptions"
 				],
 				"summary": "Inspect the nodes delivered to a subscription and their stored global names",
-				"description": "Uses the owned-server bypass for distribution rules with ASN, ISP or country conditions and also skips rules with User-Agent conditions. Template conditions still apply. If the subscription is unusable or its owner is banned, usable is false and the nodes it would receive are still listed",
+				"description": "Each node is the admin node list's row (addresses included, so node read permission is required too), with name as delivered to this subscription and globalName as stored. Uses the owned-server bypass for distribution rules with ASN, ISP or country conditions and also skips rules with User-Agent conditions. Template conditions still apply. If the subscription is unusable or its owner is banned, usable is false and the nodes it would receive are still listed",
 				"parameters": [
 					{
 						"schema": {

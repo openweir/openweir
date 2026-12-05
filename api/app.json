@@ -278,6 +278,12 @@
 							}
 						}
 					},
+					"sections": {
+						"type": "array",
+						"items": {
+							"$ref": "#/components/schemas/PublicSiteSection"
+						}
+					},
 					"footer": {
 						"type": "object",
 						"properties": {
@@ -321,17 +327,10 @@
 									"type": "object",
 									"properties": {
 										"label": {
-											"type": "string",
-											"minLength": 1,
-											"maxLength": 80
+											"type": "string"
 										},
 										"url": {
-											"type": "string",
-											"maxLength": 2048
-										},
-										"logoFileId": {
-											"type": "string",
-											"format": "uuid"
+											"type": "string"
 										}
 									},
 									"required": [
@@ -420,10 +419,729 @@
 					"hasMemberDiscount",
 					"guestCheckout",
 					"policyRevisions",
+					"sections",
 					"footer",
 					"images",
 					"imageVersions",
 					"currency"
+				]
+			},
+			"PublicSiteSection": {
+				"oneOf": [
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionCompare"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionFeatures"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionSteps"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionStats"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionTestimonials"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionMedia"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionCta"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionSocial"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionContact"
+					},
+					{
+						"$ref": "#/components/schemas/PublicSiteSectionCopyright"
+					}
+				],
+				"discriminator": {
+					"propertyName": "type",
+					"mapping": {
+						"compare": "#/components/schemas/PublicSiteSectionCompare",
+						"features": "#/components/schemas/PublicSiteSectionFeatures",
+						"steps": "#/components/schemas/PublicSiteSectionSteps",
+						"stats": "#/components/schemas/PublicSiteSectionStats",
+						"testimonials": "#/components/schemas/PublicSiteSectionTestimonials",
+						"media": "#/components/schemas/PublicSiteSectionMedia",
+						"cta": "#/components/schemas/PublicSiteSectionCta",
+						"social": "#/components/schemas/PublicSiteSectionSocial",
+						"contact": "#/components/schemas/PublicSiteSectionContact",
+						"copyright": "#/components/schemas/PublicSiteSectionCopyright"
+					}
+				}
+			},
+			"PublicSiteSectionCompare": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"compare"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"columns": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"badge": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"title": {
+									"type": [
+										"string",
+										"null"
+									]
+								},
+								"items": {
+									"type": "array",
+									"items": {
+										"type": "object",
+										"properties": {
+											"text": {
+												"type": "string"
+											},
+											"mark": {
+												"type": "string",
+												"enum": [
+													"yes",
+													"no"
+												]
+											}
+										},
+										"required": [
+											"text",
+											"mark"
+										]
+									},
+									"minItems": 1,
+									"maxItems": 8
+								}
+							},
+							"required": [
+								"badge",
+								"title",
+								"items"
+							]
+						}
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"columns"
+				]
+			},
+			"PublicSiteSectionFeatures": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"features"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"icon": {
+									"type": "string",
+									"enum": [
+										"globe",
+										"users",
+										"chart-line",
+										"laptop",
+										"gauge",
+										"device-mobile",
+										"plug",
+										"path",
+										"wallet",
+										"question",
+										"shield-check",
+										"lightning",
+										"lock",
+										"clock",
+										"headset",
+										"house"
+									]
+								},
+								"title": {
+									"type": "string"
+								},
+								"text": {
+									"type": [
+										"string",
+										"null"
+									]
+								}
+							},
+							"required": [
+								"icon",
+								"title",
+								"text"
+							]
+						},
+						"minItems": 3,
+						"maxItems": 9
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"items"
+				]
+			},
+			"PublicSiteSectionSteps": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"steps"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"title": {
+									"type": "string"
+								},
+								"text": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"title",
+								"text"
+							]
+						},
+						"minItems": 2,
+						"maxItems": 6
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"items"
+				]
+			},
+			"PublicSiteSectionStats": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"stats"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"value": {
+									"type": "string"
+								},
+								"label": {
+									"type": "string"
+								}
+							},
+							"required": [
+								"value",
+								"label"
+							]
+						},
+						"minItems": 2,
+						"maxItems": 4
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"items"
+				]
+			},
+			"PublicSiteSectionTestimonials": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"testimonials"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"quote": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"role": {
+									"type": [
+										"string",
+										"null"
+									]
+								}
+							},
+							"required": [
+								"quote",
+								"name",
+								"role"
+							]
+						},
+						"minItems": 1,
+						"maxItems": 6
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"items"
+				]
+			},
+			"PublicSiteSectionMedia": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"media"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"imageAlt": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"imageSide": {
+						"type": "string",
+						"enum": [
+							"left",
+							"right"
+						]
+					},
+					"body": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"button": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"href": {
+								"anyOf": [
+									{
+										"type": "string",
+										"maxLength": 2048
+									},
+									{
+										"type": "string",
+										"enum": [
+											""
+										]
+									}
+								]
+							}
+						},
+						"required": [
+							"label",
+							"href"
+						]
+					},
+					"imageFileId": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "uuid",
+						"description": "GET /api/v1/app/files/{id}; null once the image is gone from the files"
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"imageAlt",
+					"imageSide",
+					"body",
+					"button",
+					"imageFileId"
+				]
+			},
+			"PublicSiteSectionCta": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"cta"
+						]
+					},
+					"eyebrow": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"title": {
+						"type": "string"
+					},
+					"highlight": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"subtitle": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"button": {
+						"type": "object",
+						"properties": {
+							"label": {
+								"type": "string"
+							},
+							"href": {
+								"type": "string",
+								"maxLength": 2048
+							}
+						},
+						"required": [
+							"label",
+							"href"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"eyebrow",
+					"title",
+					"highlight",
+					"subtitle",
+					"button"
+				]
+			},
+			"PublicSiteSectionSocial": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"social"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"platform": {
+									"type": "string",
+									"enum": [
+										"telegram",
+										"x",
+										"github",
+										"discord",
+										"youtube",
+										"facebook",
+										"instagram"
+									]
+								},
+								"url": {
+									"type": "string",
+									"maxLength": 2048
+								}
+							},
+							"required": [
+								"platform",
+								"url"
+							]
+						},
+						"minItems": 0,
+						"maxItems": 16
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"items"
+				]
+			},
+			"PublicSiteSectionContact": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"contact"
+						]
+					},
+					"items": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"method": {
+									"type": "string",
+									"enum": [
+										"email",
+										"phone",
+										"telegram",
+										"whatsapp",
+										"web"
+									]
+								},
+								"label": {
+									"type": "string"
+								},
+								"value": {
+									"type": "string",
+									"maxLength": 2048
+								}
+							},
+							"required": [
+								"method",
+								"label",
+								"value"
+							]
+						},
+						"maxItems": 16
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"items"
+				]
+			},
+			"PublicSiteSectionCopyright": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string"
+					},
+					"type": {
+						"type": "string",
+						"enum": [
+							"copyright"
+						]
+					},
+					"text": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"id",
+					"type",
+					"text"
 				]
 			},
 			"Health": {
@@ -1067,6 +1785,9 @@
 					},
 					"soldOut": {
 						"type": "boolean"
+					},
+					"lowStock": {
+						"type": "boolean"
 					}
 				},
 				"required": [
@@ -1082,7 +1803,8 @@
 					"featured",
 					"description",
 					"details",
-					"soldOut"
+					"soldOut",
+					"lowStock"
 				]
 			},
 			"BillingPlanPrice": {
@@ -3380,7 +4102,7 @@
 					"site"
 				],
 				"summary": "Where to report a vulnerability, as security.txt (public)",
-				"description": "RFC 9116; both frontends serve it at /.well-known/security.txt. Its contacts are the emails in the footer and, while guests can write to support, the support page; 404 without any",
+				"description": "RFC 9116; both frontends serve it at /.well-known/security.txt. Its contacts are the first email of the enabled contact sections and, while guests can write to support, the support page; 404 without any",
 				"responses": {
 					"200": {
 						"description": "The file",
@@ -3440,7 +4162,7 @@
 				"tags": [
 					"site"
 				],
-				"summary": "Site name, description, images and currency (public)",
+				"summary": "Site name, description, images, currency and display sections (public)",
 				"responses": {
 					"200": {
 						"description": "OK",
