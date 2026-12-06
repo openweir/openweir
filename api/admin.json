@@ -27675,10 +27675,16 @@
 					"content": {
 						"application/json": {
 							"schema": {
-								"allOf": [
+								"oneOf": [
 									{
 										"type": "object",
 										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"manual"
+												]
+											},
 											"locale": {
 												"type": "string",
 												"enum": [
@@ -27693,71 +27699,70 @@
 													"zh-CN",
 													"zh-TW"
 												]
+											},
+											"key": {
+												"type": "string"
+											},
+											"text": {
+												"type": "string",
+												"minLength": 1,
+												"maxLength": 60000
 											}
 										},
 										"required": [
-											"locale"
+											"action",
+											"locale",
+											"key",
+											"text"
 										]
 									},
 									{
-										"oneOf": [
-											{
-												"type": "object",
-												"properties": {
-													"action": {
-														"type": "string",
-														"enum": [
-															"manual"
-														]
-													},
-													"key": {
-														"type": "string"
-													},
-													"text": {
-														"type": "string",
-														"minLength": 1,
-														"maxLength": 60000
-													}
-												},
-												"required": [
-													"action",
-													"key",
-													"text"
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"restore",
+													"retry"
 												]
 											},
-											{
-												"type": "object",
-												"properties": {
-													"action": {
-														"type": "string",
-														"enum": [
-															"restore",
-															"retry"
-														]
-													},
-													"key": {
-														"type": "string"
-													}
-												},
-												"required": [
-													"action",
-													"key"
+											"locale": {
+												"type": "string",
+												"enum": [
+													"de-DE",
+													"en-US",
+													"es-ES",
+													"fr-FR",
+													"it-IT",
+													"pt-BR",
+													"ko-KR",
+													"ja-JP",
+													"zh-CN",
+													"zh-TW"
 												]
 											},
-											{
-												"type": "object",
-												"properties": {
-													"action": {
-														"type": "string",
-														"enum": [
-															"retry_failed"
-														]
-													}
-												},
-												"required": [
-													"action"
+											"key": {
+												"type": "string"
+											}
+										},
+										"required": [
+											"action",
+											"locale",
+											"key"
+										]
+									},
+									{
+										"type": "object",
+										"properties": {
+											"action": {
+												"type": "string",
+												"enum": [
+													"retry_failed"
 												]
 											}
+										},
+										"required": [
+											"action"
 										]
 									}
 								]
