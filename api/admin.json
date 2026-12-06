@@ -5074,11 +5074,12 @@
 									"null"
 								]
 							},
-							"groupName": {
+							"groupAddress": {
 								"type": [
 									"string",
 									"null"
-								]
+								],
+								"description": "The group's address: IPv4, else IPv6, else domain; null without one"
 							},
 							"target": {
 								"type": [
@@ -5097,7 +5098,7 @@
 							"serverId",
 							"serverName",
 							"groupId",
-							"groupName",
+							"groupAddress",
 							"target"
 						],
 						"description": "A rule manages it: written through allocations"
@@ -6672,7 +6673,7 @@
 									}
 								},
 								"default": null,
-								"description": "Candidate landing servers: named ids, plus servers with any of the tags (the server's, an address group's, or region:<region>). null: every landing server. New servers that match become candidates by themselves"
+								"description": "Candidate landing servers: named ids, plus servers with any of the tags (the server's own, or region:<region>). null: every landing server. New servers that match become candidates by themselves"
 							},
 							"limit": {
 								"type": "integer",
@@ -7304,11 +7305,6 @@
 						"type": "string",
 						"pattern": "^[a-zA-Z0-9_-]{1,64}$"
 					},
-					"name": {
-						"type": "string",
-						"minLength": 1,
-						"maxLength": 64
-					},
 					"ipv4": {
 						"type": [
 							"string",
@@ -7331,16 +7327,6 @@
 						"maxLength": 253,
 						"pattern": "^(?=.{1,253}$)([a-zA-Z0-9-]{1,63}\\.)+[a-zA-Z]{2,63}$"
 					},
-					"tags": {
-						"type": "array",
-						"items": {
-							"type": "string",
-							"minLength": 1,
-							"maxLength": 32
-						},
-						"maxItems": 32,
-						"default": []
-					},
 					"published": {
 						"type": "boolean",
 						"default": false
@@ -7348,7 +7334,6 @@
 				},
 				"required": [
 					"id",
-					"name",
 					"ipv4",
 					"ipv6",
 					"domain"
@@ -10011,7 +9996,6 @@
 										"exit",
 										"source",
 										"ratio",
-										"line",
 										"route",
 										"protocol",
 										"number"
@@ -10537,17 +10521,12 @@
 												],
 												"description": "null: the whole server"
 											},
-											"groupName": {
+											"groupAddress": {
 												"type": [
 													"string",
 													"null"
-												]
-											},
-											"ipv4": {
-												"type": [
-													"string",
-													"null"
-												]
+												],
+												"description": "The group's address: IPv4, else IPv6, else domain; null without one or for a whole server"
 											},
 											"limit": {
 												"type": "integer"
@@ -10572,8 +10551,7 @@
 											"serverName",
 											"region",
 											"groupId",
-											"groupName",
-											"ipv4",
+											"groupAddress",
 											"limit",
 											"used",
 											"remaining",
@@ -20330,7 +20308,6 @@
 								"properties": {
 									"password": {
 										"type": "string",
-										"minLength": 8,
 										"maxLength": 128
 									}
 								},
@@ -20364,7 +20341,7 @@
 						}
 					},
 					"400": {
-						"description": "Invalid request",
+						"description": "Invalid request (INVALID_PASSWORD_LENGTH)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -29795,8 +29772,12 @@
 													"groupId": {
 														"type": "string"
 													},
-													"groupName": {
-														"type": "string"
+													"groupAddress": {
+														"type": [
+															"string",
+															"null"
+														],
+														"description": "The group's address: IPv4, else IPv6, else domain; null without one"
 													},
 													"addressPriority": {
 														"type": "array",
@@ -29824,7 +29805,7 @@
 													"serverId",
 													"serverName",
 													"groupId",
-													"groupName",
+													"groupAddress",
 													"addressPriority",
 													"domain",
 													"managed"
@@ -31837,7 +31818,7 @@
 									"keepOnServers": {
 										"type": "boolean",
 										"default": false,
-										"description": "When global turns off: true gives every landing server without an endpoint for it one with the defaults (same id as before, so nothing drops); false leaves it only on servers that have an endpoint"
+										"description": "When global turns off: true gives every landing server without an enabled endpoint for it one with the defaults (same id as the implicit one, so nothing drops); false leaves it only on servers with an enabled endpoint"
 									}
 								}
 							}
