@@ -9319,7 +9319,7 @@
 					"billing-guest"
 				],
 				"summary": "Buy a plan with only an email, then pay it",
-				"description": "No account is made until the order is paid: then it goes to the account with this email, made when there is none. The plan is priced for everyone (no level, balance or points); a code counts for that account. Counts as signing up for the captcha (sign_up) and rate limits. Places the order and starts paying it through the channel in one call; the same email's pending order for the same plan and period is picked up again",
+				"description": "No account is made until the order is paid: then it goes to the account with this email, made when there is none. The plan is priced for everyone (no level, balance or points); a code counts for that account. Counts as signing up for the captcha (sign_up) and rate limits. Places the order and starts paying it through the channel in one call; each call places an order of its own, so an email's earlier pending order stays with the token it was given",
 				"requestBody": {
 					"content": {
 						"application/json": {
