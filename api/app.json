@@ -337,15 +337,6 @@
 					"footer": {
 						"type": "object",
 						"properties": {
-							"enabled": {
-								"type": "boolean"
-							},
-							"text": {
-								"type": [
-									"string",
-									"null"
-								]
-							},
 							"policies": {
 								"type": "object",
 								"properties": {
@@ -370,31 +361,10 @@
 										"format": "uuid"
 									}
 								}
-							},
-							"socialLinks": {
-								"type": "array",
-								"items": {
-									"type": "object",
-									"properties": {
-										"label": {
-											"type": "string"
-										},
-										"url": {
-											"type": "string"
-										}
-									},
-									"required": [
-										"label",
-										"url"
-									]
-								}
 							}
 						},
 						"required": [
-							"enabled",
-							"text",
-							"policies",
-							"socialLinks"
+							"policies"
 						]
 					},
 					"images": {
@@ -9269,7 +9239,7 @@
 						}
 					},
 					"409": {
-						"description": "The order was paid, cancelled or expired in the meantime (ORDER_NOT_PENDING)",
+						"description": "The order was paid, cancelled or expired in the meantime, or its plan sold out (ORDER_NOT_PENDING, SOLD_OUT)",
 						"content": {
 							"application/json": {
 								"schema": {
@@ -9738,7 +9708,7 @@
 						}
 					},
 					"409": {
-						"description": "The order was paid, cancelled or expired in the meantime (ORDER_NOT_PENDING)",
+						"description": "The order was paid, cancelled or expired in the meantime, or its plan sold out (ORDER_NOT_PENDING, SOLD_OUT)",
 						"content": {
 							"application/json": {
 								"schema": {

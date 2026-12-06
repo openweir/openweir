@@ -466,6 +466,9 @@
 							"part"
 						]
 					},
+					"rejected_batch": {
+						"type": "string"
+					},
 					"rotate_secret": {
 						"type": "string",
 						"description": "New node secret: save it to the config file and use it from now on"
@@ -612,6 +615,10 @@
 						},
 						"maxItems": 1000,
 						"default": []
+					},
+					"rejected_batch": {
+						"type": "string",
+						"pattern": "^[0-9a-f]{32}$"
 					}
 				},
 				"required": [

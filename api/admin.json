@@ -7493,7 +7493,6 @@
 							"properties": {
 								"host": {
 									"type": "string",
-									"minLength": 1,
 									"maxLength": 253
 								},
 								"port": {
@@ -9527,7 +9526,6 @@
 									"properties": {
 										"host": {
 											"type": "string",
-											"minLength": 1,
 											"maxLength": 253
 										},
 										"port": {
@@ -35383,6 +35381,16 @@
 								}
 							}
 						}
+					},
+					"409": {
+						"description": "Targets kept changing while the batch was saved (CONFLICT)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
 					}
 				}
 			}
@@ -35972,6 +35980,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "Targets kept changing while these were saved (CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {

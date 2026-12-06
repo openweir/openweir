@@ -363,6 +363,9 @@
 							"part"
 						]
 					},
+					"rejected_batch": {
+						"type": "string"
+					},
 					"rotate_secret": {
 						"type": "string",
 						"description": "New node secret: save it to the config file and use it from now on"
