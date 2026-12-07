@@ -3428,6 +3428,10 @@
 								"type": "string",
 								"description": "The language the requester reads: their account's, or the guest's when they wrote in"
 							},
+							"replyLocale": {
+								"type": "string",
+								"description": "The language staff replies are translated into when ticket translation is on: the translation settings' ticketReplyLocale when set, otherwise requesterLocale"
+							},
 							"user": {
 								"$ref": "#/components/schemas/UserRef"
 							},
@@ -3465,6 +3469,7 @@
 						"required": [
 							"subjectTranslation",
 							"requesterLocale",
+							"replyLocale",
 							"user",
 							"assignee",
 							"guestEmail",
@@ -4579,7 +4584,27 @@
 					},
 					"tickets": {
 						"type": "boolean",
-						"description": "Translate ticket conversations: staff replies into the requester's language when sent, requester messages into the reading staff member's language"
+						"description": "Translate ticket conversations: staff replies into the requester's language (or ticketReplyLocale) when sent, requester messages into the reading staff member's language"
+					},
+					"ticketReplyLocale": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW",
+							null
+						],
+						"description": "An enabled language every staff reply is translated into, whatever the requester's; null translates each reply into its requester's language. Left out, the saved choice stays"
 					},
 					"models": {
 						"type": "array",
@@ -26939,7 +26964,7 @@
 						}
 					},
 					"400": {
-						"description": "Translation settings are incomplete or refer to an unavailable account or model (I18N_TRANSLATION_NOT_CONFIGURED, I18N_ACCOUNT_UNAVAILABLE, I18N_MODEL_UNAVAILABLE)",
+						"description": "Translation settings are incomplete or refer to an unavailable account, model or language (I18N_TRANSLATION_NOT_CONFIGURED, I18N_ACCOUNT_UNAVAILABLE, I18N_MODEL_UNAVAILABLE, I18N_LOCALE_DISABLED)",
 						"content": {
 							"application/json": {
 								"schema": {
