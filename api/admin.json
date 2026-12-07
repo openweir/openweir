@@ -6641,7 +6641,7 @@
 							"landing_group"
 						],
 						"default": "normal",
-						"description": "normal: grants the nodes it selects. landing_server: each subscription of its plans takes a place on one landing server and gets that landing's nodes, direct and through relays. landing_group: the same on one published address group of a landing, whose direct nodes it gets along with the landing's relayed ones"
+						"description": "normal: grants the nodes it selects. landing_server: each subscription of its plans takes a place on one landing server and gets that landing's nodes, direct and through relays. landing_group: the same on one published address group of a landing, whose direct nodes it gets along with the relayed nodes that forward to that group"
 					},
 					"allocation": {
 						"type": "object",
@@ -9901,6 +9901,13 @@
 					"landing_address": {
 						"type": "string",
 						"description": "Relay nodes: host:port the relay forwards to on the landing server; absent on direct nodes"
+					},
+					"landing_group_id": {
+						"type": [
+							"string",
+							"null"
+						],
+						"description": "Relay nodes: the landing's address group landing_address belongs to (a relay forwards to each published group); absent on direct nodes"
 					},
 					"params": {
 						"type": "object",
@@ -35832,6 +35839,13 @@
 										},
 										"maxItems": 64,
 										"description": "Address groups to give a managed domain once saved, in place of automatic allocation. Each must be published in `addresses` with an IP and no domain, and have no managed record yet"
+									},
+									"expectedExtraSources": {
+										"type": "array",
+										"items": {
+											"type": "string"
+										},
+										"description": "extraSources as read before changing them; when the stored list differs, nothing is written (409 CONFLICT)"
 									}
 								}
 							}
@@ -35881,6 +35895,16 @@
 					},
 					"404": {
 						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "extraSources changed since expectedExtraSources was read (CONFLICT)",
 						"content": {
 							"application/json": {
 								"schema": {

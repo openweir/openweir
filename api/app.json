@@ -1539,7 +1539,10 @@
 				]
 			},
 			"TicketVisitorInput": {
-				"type": "object",
+				"type": [
+					"object",
+					"null"
+				],
 				"properties": {
 					"id": {
 						"type": "string",
@@ -3070,12 +3073,17 @@
 									"null"
 								],
 								"format": "date-time"
+							},
+							"signInRequired": {
+								"type": "boolean",
+								"description": "The links changed since this order opened the subscription, so the order's token no longer shows them: url and urls are null, and the account shows them after signing in"
 							}
 						},
 						"required": [
 							"url",
 							"urls",
-							"expireAt"
+							"expireAt",
+							"signInRequired"
 						]
 					}
 				},
