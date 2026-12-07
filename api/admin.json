@@ -4582,9 +4582,33 @@
 						"type": "boolean",
 						"description": "Translate business content automatically"
 					},
+					"models": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"accountId": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 64
+								},
+								"model": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256
+								}
+							},
+							"required": [
+								"accountId",
+								"model"
+							]
+						},
+						"maxItems": 5,
+						"description": "Models for business content, in the order they are tried"
+					},
 					"tickets": {
 						"type": "boolean",
-						"description": "Translate ticket conversations: staff replies into the requester's language (or ticketReplyLocale) when sent, requester messages into the reading staff member's language"
+						"description": "Translate ticket conversations: staff replies into the reply language when sent, requester messages into the reading staff member's language"
 					},
 					"ticketReplyLocale": {
 						"type": [
@@ -4604,7 +4628,47 @@
 							"zh-TW",
 							null
 						],
-						"description": "An enabled language every staff reply is translated into, whatever the requester's; null translates each reply into its requester's language. Left out, the saved choice stays"
+						"description": "An enabled language every staff reply is translated into, whatever the requester's; null translates each reply into its requester's language"
+					},
+					"ticketModels": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"accountId": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 64
+								},
+								"model": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256
+								}
+							},
+							"required": [
+								"accountId",
+								"model"
+							]
+						},
+						"maxItems": 5,
+						"description": "Models for ticket conversations, in the order they are tried; a site that never saved them uses models"
+					}
+				},
+				"required": [
+					"enabled",
+					"models",
+					"tickets",
+					"ticketReplyLocale",
+					"ticketModels"
+				]
+			},
+			"TranslationSettingsPatch": {
+				"type": "object",
+				"properties": {
+					"enabled": {
+						"type": "boolean",
+						"description": "Translate business content automatically"
 					},
 					"models": {
 						"type": "array",
@@ -4627,14 +4691,59 @@
 								"model"
 							]
 						},
-						"maxItems": 5
+						"maxItems": 5,
+						"description": "Models for business content, in the order they are tried"
+					},
+					"tickets": {
+						"type": "boolean",
+						"description": "Translate ticket conversations: staff replies into the reply language when sent, requester messages into the reading staff member's language"
+					},
+					"ticketReplyLocale": {
+						"type": [
+							"string",
+							"null"
+						],
+						"enum": [
+							"de-DE",
+							"en-US",
+							"es-ES",
+							"fr-FR",
+							"it-IT",
+							"pt-BR",
+							"ko-KR",
+							"ja-JP",
+							"zh-CN",
+							"zh-TW",
+							null
+						],
+						"description": "An enabled language every staff reply is translated into, whatever the requester's; null translates each reply into its requester's language"
+					},
+					"ticketModels": {
+						"type": "array",
+						"items": {
+							"type": "object",
+							"properties": {
+								"accountId": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 64
+								},
+								"model": {
+									"type": "string",
+									"minLength": 1,
+									"maxLength": 256
+								}
+							},
+							"required": [
+								"accountId",
+								"model"
+							]
+						},
+						"maxItems": 5,
+						"description": "Models for ticket conversations, in the order they are tried; a site that never saved them uses models"
 					}
 				},
-				"required": [
-					"enabled",
-					"tickets",
-					"models"
-				]
+				"description": "Only the fields sent change; the rest keep their saved values"
 			},
 			"TranslationTrial": {
 				"type": "object",
@@ -26942,12 +27051,12 @@
 				"tags": [
 					"i18n"
 				],
-				"summary": "Update the automatic translation settings; turning it on needs an enabled AI account and a model from its catalog",
+				"summary": "Update the automatic translation settings; turning business content or tickets on needs an enabled AI account and a model from its catalog in that list",
 				"requestBody": {
 					"content": {
 						"application/json": {
 							"schema": {
-								"$ref": "#/components/schemas/TranslationSettings"
+								"$ref": "#/components/schemas/TranslationSettingsPatch"
 							}
 						}
 					}
@@ -27201,7 +27310,54 @@
 													"model",
 													"state"
 												]
-											}
+											},
+											"description": "Business content models, in order"
+										},
+										"ticketModels": {
+											"type": "array",
+											"items": {
+												"type": "object",
+												"properties": {
+													"accountId": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 64
+													},
+													"model": {
+														"type": "string",
+														"minLength": 1,
+														"maxLength": 256
+													},
+													"state": {
+														"type": "string",
+														"enum": [
+															"active",
+															"standby",
+															"paused",
+															"disabled",
+															"deleted"
+														]
+													},
+													"until": {
+														"type": "integer"
+													},
+													"code": {
+														"type": "string"
+													},
+													"providerStatus": {
+														"type": "integer"
+													},
+													"reason": {
+														"type": "string"
+													}
+												},
+												"required": [
+													"accountId",
+													"model",
+													"state"
+												]
+											},
+											"description": "Ticket conversation models, in order"
 										},
 										"languages": {
 											"type": "array",
@@ -27343,6 +27499,7 @@
 									},
 									"required": [
 										"models",
+										"ticketModels",
 										"languages",
 										"failed",
 										"lastRun",
