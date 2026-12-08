@@ -7,6 +7,195 @@
 	},
 	"components": {
 		"schemas": {
+			"ProxyTerminalEvent": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"connecting"
+								]
+							}
+						},
+						"required": [
+							"type"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"connected"
+								]
+							},
+							"hostKey": {
+								"type": "object",
+								"properties": {
+									"type": {
+										"type": "string"
+									},
+									"fingerprint": {
+										"type": "string"
+									}
+								},
+								"required": [
+									"type",
+									"fingerprint"
+								]
+							},
+							"recorded": {
+								"type": "boolean"
+							},
+							"resumed": {
+								"type": "boolean"
+							}
+						},
+						"required": [
+							"type",
+							"hostKey",
+							"recorded",
+							"resumed"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"failed"
+								]
+							},
+							"reason": {
+								"type": "string",
+								"enum": [
+									"auth_failed",
+									"password_disabled",
+									"unreachable",
+									"timeout",
+									"host_key_changed",
+									"failed"
+								]
+							},
+							"expected": {
+								"type": [
+									"string",
+									"null"
+								]
+							},
+							"presented": {
+								"type": [
+									"string",
+									"null"
+								]
+							}
+						},
+						"required": [
+							"type",
+							"reason",
+							"expected",
+							"presented"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"closed"
+								]
+							}
+						},
+						"required": [
+							"type"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"replaced"
+								]
+							}
+						},
+						"required": [
+							"type"
+						]
+					}
+				],
+				"description": "Text frames from the terminal WebSocket. Binary frames carry the shell's output. failed and closed end the connection, replaced means the same person opened it elsewhere"
+			},
+			"ProxyTerminalControl": {
+				"oneOf": [
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"resize"
+								]
+							},
+							"cols": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 1000
+							},
+							"rows": {
+								"type": "integer",
+								"minimum": 1,
+								"maximum": 500
+							}
+						},
+						"required": [
+							"type",
+							"cols",
+							"rows"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"ack"
+								]
+							},
+							"bytes": {
+								"type": "integer",
+								"minimum": 0
+							}
+						},
+						"required": [
+							"type",
+							"bytes"
+						]
+					},
+					{
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string",
+								"enum": [
+									"close"
+								]
+							}
+						},
+						"required": [
+							"type"
+						]
+					}
+				],
+				"description": "Text frames the browser sends; binary frames carry keyboard input. Output pauses while more than 1 MiB is unacknowledged"
+			},
 			"User": {
 				"type": "object",
 				"properties": {
@@ -4813,6 +5002,8 @@
 							"DELETE /users/{id}/accounts/{accountId}",
 							"DELETE /users/{id}/avatar",
 							"DELETE /users/{id}/sessions/{sessionId}",
+							"GET /proxy/relays/{id}/terminal",
+							"GET /proxy/servers/{id}/terminal",
 							"PATCH /ai/providers/{id}",
 							"PATCH /auth-settings/providers/{id}",
 							"PATCH /billing/payments/providers/{id}",
@@ -4900,6 +5091,7 @@
 							"POST /proxy/relays/{id}/addresses/preview",
 							"POST /proxy/relays/{id}/copy",
 							"POST /proxy/relays/{id}/install-command",
+							"POST /proxy/relays/{id}/ssh/test",
 							"POST /proxy/relays/{id}/targets/{targetId}/rotate-token",
 							"POST /proxy/relays/{id}/upgrade",
 							"POST /proxy/servers",
@@ -4912,6 +5104,7 @@
 							"POST /proxy/servers/{id}/addresses/preview",
 							"POST /proxy/servers/{id}/copy",
 							"POST /proxy/servers/{id}/install-command",
+							"POST /proxy/servers/{id}/ssh/test",
 							"POST /proxy/servers/{id}/upgrade",
 							"POST /proxy/subscriptions/preview",
 							"POST /proxy/subscriptions/routing/sources/{id}/copy",
@@ -8121,6 +8314,95 @@
 					"plugin_multiplexes"
 				]
 			},
+			"ProxySshTestResult": {
+				"type": "object",
+				"properties": {
+					"result": {
+						"type": "string",
+						"enum": [
+							"ok",
+							"auth_failed",
+							"password_disabled",
+							"unreachable",
+							"timeout",
+							"host_key_changed",
+							"failed"
+						]
+					},
+					"hostKey": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"type": {
+								"type": "string"
+							},
+							"fingerprint": {
+								"type": "string"
+							}
+						},
+						"required": [
+							"type",
+							"fingerprint"
+						]
+					},
+					"recorded": {
+						"type": [
+							"string",
+							"null"
+						]
+					}
+				},
+				"required": [
+					"result",
+					"hostKey",
+					"recorded"
+				]
+			},
+			"ProxySshTestInput": {
+				"type": "object",
+				"properties": {
+					"host": {
+						"anyOf": [
+							{
+								"type": "string",
+								"format": "ip"
+							},
+							{
+								"type": "string",
+								"format": "ip"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "IP address to sign in to; null uses the first address group's IPv4"
+					},
+					"port": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 65535
+					},
+					"username": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"pattern": "^\\S+$"
+					},
+					"password": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 1024,
+						"description": "Omit to use the stored password; required when none is stored"
+					}
+				},
+				"required": [
+					"host",
+					"port",
+					"username"
+				]
+			},
 			"ProxyAddressPreview": {
 				"type": "object",
 				"properties": {
@@ -8518,6 +8800,9 @@
 							"error"
 						]
 					},
+					"ssh": {
+						"$ref": "#/components/schemas/ProxyServerSsh"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -8582,6 +8867,7 @@
 					"publicIps",
 					"status",
 					"alert",
+					"ssh",
 					"createdAt",
 					"updatedAt",
 					"tags",
@@ -8724,6 +9010,116 @@
 					"load",
 					"error"
 				]
+			},
+			"ProxyServerSsh": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"host": {
+						"type": [
+							"string",
+							"null"
+						]
+					},
+					"port": {
+						"type": "integer"
+					},
+					"username": {
+						"type": "string"
+					},
+					"hostKey": {
+						"type": [
+							"object",
+							"null"
+						],
+						"properties": {
+							"type": {
+								"type": "string"
+							},
+							"fingerprint": {
+								"type": "string"
+							},
+							"host": {
+								"type": "string"
+							},
+							"port": {
+								"type": "integer"
+							},
+							"recordedAt": {
+								"type": "string",
+								"format": "date-time"
+							}
+						},
+						"required": [
+							"type",
+							"fingerprint",
+							"host",
+							"port",
+							"recordedAt"
+						],
+						"description": "Recorded on the first sign-in to host:port; a different key there stops the terminal"
+					}
+				},
+				"required": [
+					"host",
+					"port",
+					"username",
+					"hostKey"
+				],
+				"description": "Console terminal sign-in (password sign-in only); the password is never returned"
+			},
+			"ProxyServerSshInput": {
+				"type": [
+					"object",
+					"null"
+				],
+				"properties": {
+					"host": {
+						"anyOf": [
+							{
+								"type": "string",
+								"format": "ip"
+							},
+							{
+								"type": "string",
+								"format": "ip"
+							},
+							{
+								"type": "null"
+							}
+						],
+						"description": "IP address to sign in to; null uses the first address group's IPv4"
+					},
+					"port": {
+						"type": "integer",
+						"minimum": 1,
+						"maximum": 65535
+					},
+					"username": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 64,
+						"pattern": "^\\S+$"
+					},
+					"password": {
+						"type": "string",
+						"minLength": 1,
+						"maxLength": 1024,
+						"description": "Omit to use the stored password; required when none is stored"
+					},
+					"resetHostKey": {
+						"type": "boolean",
+						"description": "Forget the recorded host key: the next connection records the one the server presents"
+					}
+				},
+				"required": [
+					"host",
+					"port",
+					"username"
+				],
+				"description": "null removes the sign-in"
 			},
 			"ProxyServerBatchAction": {
 				"oneOf": [
@@ -9328,6 +9724,9 @@
 							"error"
 						]
 					},
+					"ssh": {
+						"$ref": "#/components/schemas/ProxyServerSsh"
+					},
 					"createdAt": {
 						"type": "string",
 						"format": "date-time"
@@ -9463,6 +9862,7 @@
 					"publicIps",
 					"status",
 					"alert",
+					"ssh",
 					"createdAt",
 					"updatedAt",
 					"route",
@@ -32709,6 +33109,204 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/servers/{id}/ssh/test": {
+			"post": {
+				"tags": [
+					"proxy-servers"
+				],
+				"summary": "Try an SSH sign-in without saving it",
+				"description": "Signs in with these values and disconnects at once. A failed sign-in still answers 200 with its reason; the host key is never recorded here",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ProxySshTestInput"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProxySshTestResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (SSH_PASSWORD_REQUIRED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No address to sign in to (SSH_NO_ADDRESS)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/servers/{id}/terminal": {
+			"get": {
+				"tags": [
+					"proxy-servers"
+				],
+				"summary": "Open the server's terminal (WebSocket)",
+				"description": "Upgrades to a WebSocket running a login shell over SSH. Binary frames carry terminal bytes both ways; text frames are ProxyTerminalEvent from the server and ProxyTerminalControl from the browser. The shell belongs to the signed-in person and this server: after the page goes away it keeps running for 5 minutes, and opening it again picks it up with recent output, taking it over from any other tab",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 1000,
+							"default": 80
+						},
+						"required": false,
+						"name": "cols",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 500,
+							"default": 24
+						},
+						"required": false,
+						"name": "rows",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"101": {
+						"description": "Switching to the terminal WebSocket"
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No sign-in configured or no address (SSH_NOT_CONFIGURED, SSH_NO_ADDRESS)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"426": {
+						"description": "Not a WebSocket request (UPGRADE_REQUIRED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/proxy/servers/{id}/addresses/preview": {
 			"post": {
 				"tags": [
@@ -33470,6 +34068,9 @@
 									},
 									"relayOnly": {
 										"type": "boolean"
+									},
+									"ssh": {
+										"$ref": "#/components/schemas/ProxyServerSshInput"
 									}
 								},
 								"required": [
@@ -33994,6 +34595,9 @@
 										},
 										"maxItems": 64,
 										"description": "Address groups to give a managed domain once saved, in place of automatic allocation. Each must be published in `addresses` with an IP and no domain, and have no managed record yet"
+									},
+									"ssh": {
+										"$ref": "#/components/schemas/ProxyServerSshInput"
 									}
 								}
 							}
@@ -35039,6 +35643,204 @@
 				}
 			}
 		},
+		"/api/v1/admin/proxy/relays/{id}/ssh/test": {
+			"post": {
+				"tags": [
+					"proxy-relays"
+				],
+				"summary": "Try an SSH sign-in without saving it",
+				"description": "Signs in with these values and disconnects at once. A failed sign-in still answers 200 with its reason; the host key is never recorded here",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					}
+				],
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/ProxySshTestInput"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "OK",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ProxySshTestResult"
+								}
+							}
+						}
+					},
+					"400": {
+						"description": "Invalid request (SSH_PASSWORD_REQUIRED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No address to sign in to (SSH_NO_ADDRESS)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/admin/proxy/relays/{id}/terminal": {
+			"get": {
+				"tags": [
+					"proxy-relays"
+				],
+				"summary": "Open the server's terminal (WebSocket)",
+				"description": "Upgrades to a WebSocket running a login shell over SSH. Binary frames carry terminal bytes both ways; text frames are ProxyTerminalEvent from the server and ProxyTerminalControl from the browser. The shell belongs to the signed-in person and this server: after the page goes away it keeps running for 5 minutes, and opening it again picks it up with recent output, taking it over from any other tab",
+				"parameters": [
+					{
+						"schema": {
+							"type": "integer",
+							"exclusiveMinimum": 0
+						},
+						"required": true,
+						"name": "id",
+						"in": "path"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 1000,
+							"default": 80
+						},
+						"required": false,
+						"name": "cols",
+						"in": "query"
+					},
+					{
+						"schema": {
+							"type": "integer",
+							"minimum": 1,
+							"maximum": 500,
+							"default": 24
+						},
+						"required": false,
+						"name": "rows",
+						"in": "query"
+					}
+				],
+				"responses": {
+					"101": {
+						"description": "Switching to the terminal WebSocket"
+					},
+					"400": {
+						"description": "Invalid request",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Not signed in",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"403": {
+						"description": "Permission denied",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "Not found",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "No sign-in configured or no address (SSH_NOT_CONFIGURED, SSH_NO_ADDRESS)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					},
+					"426": {
+						"description": "Not a WebSocket request (UPGRADE_REQUIRED)",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Error"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
 		"/api/v1/admin/proxy/relays/{id}/addresses/preview": {
 			"post": {
 				"tags": [
@@ -35459,6 +36261,9 @@
 											]
 										},
 										"maxItems": 32
+									},
+									"ssh": {
+										"$ref": "#/components/schemas/ProxyServerSshInput"
 									}
 								},
 								"required": [
@@ -36021,6 +36826,9 @@
 										},
 										"maxItems": 64,
 										"description": "Address groups to give a managed domain once saved, in place of automatic allocation. Each must be published in `addresses` with an IP and no domain, and have no managed record yet"
+									},
+									"ssh": {
+										"$ref": "#/components/schemas/ProxyServerSshInput"
 									},
 									"expectedExtraSources": {
 										"type": "array",
