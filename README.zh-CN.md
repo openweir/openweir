@@ -21,9 +21,6 @@ OpenWeir 是运行在 Cloudflare Workers 上的代理服务面板，配有两个
 |---|---|
 | [Releases](../../releases) | `proxy-vX.Y.Z`、`relay-vX.Y.Z`：linux amd64 / arm64 二进制和 `SHA256SUMS` |
 | [`versions.json`](versions.json) | 各组件的最新版本号，面板每天读取一次 |
-| [`api/`](api) | 面板和节点接口的 OpenAPI 文档 |
-
-`api/` 下的文件由面板仓库的 CI 自动同步过来，不要在这里直接修改。
 
 ## 安装节点
 
@@ -64,7 +61,7 @@ curl -fsSL https://<面板地址>/api/v1/node/<proxy|relay>/install.sh | sh -s -
 - 不要用 `releases/latest`。两个程序都在这里发布，GitHub 的"最新版本"可能是其中任意一个。最新版本号请看 `versions.json`：
 
   ```json
-  { "proxy": "1.3.0", "relay": "0.2.0", "api": "2.4.0" }
+  { "proxy": "1.3.0", "relay": "0.2.0" }
   ```
 
   一个版本的附件全部上传完成后，才会写进 `versions.json`。
@@ -76,24 +73,6 @@ curl -fsSL https://<面板地址>/api/v1/node/<proxy|relay>/install.sh | sh -s -
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 ```
-
-## API 文档
-
-`api/` 下是面板的 OpenAPI 3.1 文档：
-
-| 文件 | 内容 |
-|---|---|
-| `admin.json` | 后台接口 |
-| `app.json` | 用户端接口 |
-| `auth.json` | 登录与账号（包含全部登录方式） |
-| `proxy.json`、`relay.json` | 节点程序调用的接口 |
-
-- `main` 分支始终是最新的文档。
-- 面板每次发版时，还会打一个 `api-v<版本>` 标签。生成客户端时建议固定到某个标签：
-
-  ```
-  https://raw.githubusercontent.com/openweir/openweir/api-v2.4.0/api/admin.json
-  ```
 
 ## 许可
 

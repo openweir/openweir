@@ -21,9 +21,6 @@ The source repositories are separate.
 |---|---|
 | [Releases](../../releases) | `proxy-vX.Y.Z` and `relay-vX.Y.Z`: binaries for linux amd64 and arm64 with `SHA256SUMS` |
 | [`versions.json`](versions.json) | Latest version of each component, read by the panel every day |
-| [`api/`](api) | OpenAPI documents of the panel and the node API |
-
-Everything under `api/` is copied here by the panel's CI. Don't edit them in this repository.
 
 ## Install a node
 
@@ -64,7 +61,7 @@ curl -fsSL https://<panel>/api/v1/node/<proxy|relay>/install.sh | sh -s -- --uni
 - Don't use `releases/latest`. Both programs are released here, so the latest release can belong to either one. Read the latest versions from `versions.json` instead:
 
   ```json
-  { "proxy": "1.3.0", "relay": "0.2.0", "api": "2.4.0" }
+  { "proxy": "1.3.0", "relay": "0.2.0" }
   ```
 
   A version is written there only after all its assets are uploaded.
@@ -76,24 +73,6 @@ curl -fsSL https://<panel>/api/v1/node/<proxy|relay>/install.sh | sh -s -- --uni
 ```sh
 sha256sum --check --ignore-missing SHA256SUMS
 ```
-
-## API documents
-
-`api/` holds the panel's OpenAPI 3.1 documents:
-
-| File | Covers |
-|---|---|
-| `admin.json` | Admin console API |
-| `app.json` | User-facing API |
-| `auth.json` | Sign-in and accounts (every sign-in method) |
-| `proxy.json`, `relay.json` | APIs the node programs call |
-
-- `main` always has the newest documents.
-- Each panel release is also tagged `api-v<version>`. Pin a tag when you generate a client:
-
-  ```
-  https://raw.githubusercontent.com/openweir/openweir/api-v2.4.0/api/admin.json
-  ```
 
 ## Licenses
 
